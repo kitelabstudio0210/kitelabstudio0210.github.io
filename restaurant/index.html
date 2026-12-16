@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember & Saffron · Modern Indian kitchen</title>
+<meta name="description" content="Modern Indian small plates, a wood-fired tandoor and a natural wine list. Sample restaurant landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14100d;--panel:#1e1814;--ink:#f6eee4;--muted:#b9a995;--saffron:#f0a23b;--ember:#d9542b;--line:rgba(246,238,228,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.demo{background:#000;color:#ccc;text-align:center;font-size:13px;padding:8px}.demo a{text-decoration:underline}
+nav{position:absolute;left:0;right:0;z-index:5}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:84px}
+.logo{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;letter-spacing:.02em}
+.logo span{color:var(--saffron)}
+.links{display:flex;gap:32px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:2px;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--saffron);cursor:pointer;font-family:inherit;transition:.2s}
+.btn.p{background:var(--saffron);color:#1a1208}.btn.p:hover{background:#ffb653}
+.btn.o{color:var(--saffron);background:transparent}.btn.o:hover{background:rgba(240,162,59,.1)}
+.hero{position:relative;min-height:760px;display:flex;align-items:center;overflow:hidden;
+ background:#14100d;border-bottom:1px solid var(--line)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;width:100%}
+.kicker{color:var(--saffron);letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:700}
+h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.02}
+h1{font-size:92px;margin:18px 0 22px}h1 i{color:var(--saffron)}
+.lead{font-size:19px;color:var(--muted);max-width:500px}
+.cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.plate{width:100%;max-width:460px;aspect-ratio:1;justify-self:center}
+.meta{display:flex;gap:40px;margin-top:46px;color:var(--muted);font-size:14px}.meta b{display:block;color:var(--ink);font-size:15px}
+section{padding:110px 0}
+h2{font-size:58px;margin:12px 0 16px}
+.sub{color:var(--muted);font-size:18px;max-width:560px}
+.story .wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.quote{font-family:"Cormorant Garamond",serif;font-size:32px;font-style:italic;line-height:1.3;border-left:2px solid var(--saffron);padding-left:28px}
+.quote small{display:block;font-family:Manrope;font-style:normal;font-size:14px;color:var(--muted);margin-top:16px}
+.menu{background:var(--panel)}
+.tabs{display:flex;gap:6px;margin:34px 0 30px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:10px 20px;font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-radius:2px}
+.tabs button.on{border-color:var(--saffron);color:var(--saffron)}
+.dishes{display:grid;grid-template-columns:1fr 1fr;gap:0 70px}
+.dish{display:flex;gap:14px;align-items:baseline;padding:20px 0;border-bottom:1px dashed var(--line)}
+.dish h3{font-size:25px;margin:0;font-weight:700}.dish p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.dish .dots{flex:1}.dish .pr{color:var(--saffron);font-weight:700;font-size:17px;white-space:nowrap}
+.dish small{color:var(--saffron);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-left:8px;border:1px solid rgba(240,162,59,.4);padding:2px 6px;border-radius:2px}
+.pane{display:none}.pane.on{display:block}
+.tasting{margin-top:50px;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px 34px;border:1px solid var(--saffron);flex-wrap:wrap}
+.tasting h3{font-size:32px;margin:0}.tasting p{margin:4px 0 0;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:12px;margin-top:40px}
+.tile{border-radius:2px;position:relative;overflow:hidden}
+.tile span{position:absolute;left:16px;bottom:14px;font-family:"Cormorant Garamond",serif;font-size:22px}
+.t1{grid-row:span 2;background:radial-gradient(circle at 40% 40%,#f0a23b,#7a2e14 70%)}
+.t2{background:radial-gradient(circle at 60% 40%,#e9d7b9,#5a4632 75%)}
+.t3{background:radial-gradient(circle at 50% 50%,#9ac46b,#2f4220 75%)}
+.t4{grid-column:span 2;background:linear-gradient(120deg,#3b1d12,#d9542b 60%,#f0a23b)}
+.t5{grid-column:span 2;background:radial-gradient(circle at 30% 60%,#c43c2a,#2a0f0a 70%)}
+.press{display:flex;justify-content:space-around;flex-wrap:wrap;gap:30px;padding:50px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-family:"Cormorant Garamond",serif;font-size:22px;font-style:italic;text-align:center}
+.press b{display:block;font-style:normal;font-family:Manrope;font-size:12px;letter-spacing:.2em;color:var(--saffron);margin-bottom:6px}
+.res .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px}
+.hours div{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.hours span{color:var(--muted)}
+form{background:var(--panel);padding:38px;border:1px solid var(--line)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+input,select{width:100%;background:transparent;border:1px solid var(--line);color:var(--ink);padding:13px;font:inherit;border-radius:2px;color-scheme:dark}
+input:focus,select:focus{outline:1px solid var(--saffron)}
+form .btn{width:100%;margin-top:24px}
+.ok{display:none;margin-top:16px;color:var(--saffron)}
+.tonight{background:#f3e9d8;color:#2a1f17;padding:34px 34px 28px;max-width:430px;justify-self:end;width:100%;transform:rotate(1.2deg);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.tonight .th{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #2a1f17;padding-bottom:10px}
+.tonight h3{font-size:30px;margin:20px 0 8px;font-style:italic}
+.tonight ol{list-style:none;padding:0;margin:0}.tonight li{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px dotted #9c8a73}
+.tonight li b{font-weight:700;font-size:15px}.tonight li em{grid-column:1;font-style:normal;font-size:13px;color:#6d5a45}.tonight li span{grid-row:1/3;grid-column:2;align-self:center;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:700;color:#b5401c}
+.tonight .sign{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;text-align:right;margin:16px 0 0}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border-top:1px solid var(--saffron)}
+.ev div{padding:28px 28px 10px 0}.ev div+div{padding-left:28px;border-left:1px solid var(--line)}
+.ev small{color:var(--saffron);letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:700}.ev h3{font-size:32px;margin:10px 0 8px}.ev p{color:var(--muted);margin:0}
+@media(max-width:900px){.ev{grid-template-columns:1fr}.ev div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}.tonight{transform:none;justify-self:stretch}}
+footer{padding:50px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:900px){.hero .wrap,.story .wrap,.res .wrap,.dishes{grid-template-columns:1fr}h1{font-size:58px}h2{font-size:42px}.links{display:none}.plate{max-width:300px}.gallery{grid-template-columns:1fr 1fr}.t4,.t5{grid-column:span 2}section{padding:72px 0}.hero{padding:120px 0 60px}.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="demo">Concept site by Kite Lab · Ember &amp; Saffron is a fictional restaurant · <a href="../#ember">read the case study</a></div>
+<nav><div class="wrap"><a class="logo" href="#">Ember <span>&amp;</span> Saffron</a><div class="links"><a href="#story">Story</a><a href="#menu">Menu</a><a href="#evenings">Evenings</a><a href="#reserve">Visit</a></div><a class="btn o" href="#reserve">Reserve</a></div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <div class="kicker">Modern Indian · Wood-fired</div>
+    <h1>Fire, spice <i>&amp;</i> slow evenings.</h1>
+    <p class="lead">Small plates from the tandoor, regional curries cooked overnight and a natural wine list built to stand up to chilli.</p>
+    <div class="cta"><a class="btn p" href="#reserve">Book a table</a><a class="btn o" href="#menu">See the menu</a></div>
+    <div class="meta"><div><b>Tue–Sun</b>5pm until late</div><div><b>Chef's counter</b>8 seats, 9 courses</div><div><b>Walk-ins</b>always welcome at the bar</div></div>
+  </div>
+  <aside class="tonight" aria-label="Tonight's specials">
+    <div class="th"><span>Tonight · Wed 16 Dec</span><span>No. 214</span></div>
+    <h3>Off the coals</h3>
+    <ol>
+      <li><b>Hariyali lamb chops</b><em>coriander, green chilli, burnt lime</em><span>24</span></li>
+      <li><b>Kerala-style mussels</b><em>coconut, kokum, curry leaf, toast</em><span>17</span></li>
+      <li><b>Paneer shashlik</b><em>smoked peppers, mint yoghurt</em><span>15</span></li>
+    </ol>
+    <h3>By the glass</h3>
+    <ol>
+      <li><b>Grüner Veltliner '23</b><em>Weingut Hiedler, Kamptal</em><span>12</span></li>
+      <li><b>Gamay '22, lightly chilled</b><em>Jean Foillard, Morgon</em><span>14</span></li>
+    </ol>
+    <p class="sign">Ravi &amp; the kitchen</p>
+  </aside>
+</div></header>
+
+<section class="story" id="story"><div class="wrap">
+  <div>
+    <div class="kicker">Our story</div>
+    <h2>A kitchen built around one fire.</h2>
+    <p class="sub">Chef Ravi Kapoor grew up between his grandmother's kitchen in Lucknow and the night markets of Mumbai. Ember &amp; Saffron cooks that food over charcoal and oak, with produce from three farms within 40 miles.</p>
+  </div>
+  <div class="quote">"The best dal I've had outside India, and a tandoori cauliflower I still think about."<small>The City Table, restaurant of the month</small></div>
+</div></section>
+
+<section class="menu" id="menu"><div class="wrap">
+  <div class="kicker">The menu</div>
+  <h2>Made for sharing.</h2>
+  <p class="sub">Order three or four plates for two. Dishes arrive when they're ready.</p>
+  <div class="tabs" role="tablist"><button class="on" data-t="small">Small plates</button><button data-t="fire">From the fire</button><button data-t="pots">Pots &amp; breads</button><button data-t="sweet">Sweet</button></div>
+  <div class="pane on" id="small"><div class="dishes">
+    <div class="dish"><div><h3>Pani puri, mango &amp; mint<small>V</small></h3><p>Crisp shells, spiced water poured at the table</p></div><span class="dots"></span><span class="pr">$9</span></div>
+    <div class="dish"><div><h3>Beetroot &amp; goat cheese tikki</h3><p>Tamarind, pickled shallot, curry leaf</p></div><span class="dots"></span><span class="pr">$12</span></div>
+    <div class="dish"><div><h3>Chilli-butter prawns</h3><p>Kashmiri chilli, garlic, lime, pao</p></div><span class="dots"></span><span class="pr">$16</span></div>
+    <div class="dish"><div><h3>Burrata chaat<small>V</small></h3><p>Yoghurt, pomegranate, sev, green chutney</p></div><span class="dots"></span><span class="pr">$14</span></div>
+  </div></div>
+  <div class="pane" id="fire"><div class="dishes">
+    <div class="dish"><div><h3>Tandoori cauliflower<small>VG</small></h3><p>Whole roasted, cashew cream, chilli oil</p></div><span class="dots"></span><span class="pr">$18</span></div>
+    <div class="dish"><div><h3>Lamb seekh kebab</h3><p>Smoked over oak, onion salad, mint</p></div><span class="dots"></span><span class="pr">$22</span></div>
+    <div class="dish"><div><h3>Malai chicken tikka</h3><p>Cream cheese, cardamom, charred lime</p></div><span class="dots"></span><span class="pr">$19</span></div>
+    <div class="dish"><div><h3>Ember-roasted sea bass</h3><p>Green masala, coconut, curry leaf</p></div><span class="dots"></span><span class="pr">$28</span></div>
+  </div></div>
+  <div class="pane" id="pots"><div class="dishes">
+    <div class="dish"><div><h3>Dal Ember<small>V</small></h3><p>Black lentils cooked overnight on the coals</p></div><span class="dots"></span><span class="pr">$14</span></div>
+    <div class="dish"><div><h3>Old Delhi butter chicken</h3><p>Smoked tomato, fenugreek, cream</p></div><span class="dots"></span><span class="pr">$24</span></div>
+    <div class="dish"><div><h3>Garlic &amp; nigella naan<small>V</small></h3><p>From the tandoor, brushed with ghee</p></div><span class="dots"></span><span class="pr">$5</span></div>
+    <div class="dish"><div><h3>Saffron pulao<small>VG</small></h3><p>Aged basmati, fried onion, whole spice</p></div><span class="dots"></span><span class="pr">$7</span></div>
+  </div></div>
+  <div class="pane" id="sweet"><div class="dishes">
+    <div class="dish"><div><h3>Cardamom kulfi<small>V</small></h3><p>Pistachio, rose, falooda</p></div><span class="dots"></span><span class="pr">$9</span></div>
+    <div class="dish"><div><h3>Jaggery tart</h3><p>Brown butter, sea salt, chai cream</p></div><span class="dots"></span><span class="pr">$11</span></div>
+  </div></div>
+  <div class="tasting"><div><h3>Chef's counter · 9 courses</h3><p>Thursday to Saturday, two seatings. $85 per guest, wine pairing $55.</p></div><a class="btn p" href="#reserve">Reserve the counter</a></div>
+</div></section>
+
+<section id="evenings"><div class="wrap">
+  <div class="kicker">Evenings</div><h2>Something on most nights.</h2>
+  <div class="ev">
+    <div><small>Every Sunday</small><h3>Lucknow thali</h3><p>Nine small bowls, two breads, kheer to finish. Served noon to 4pm, $32.</p></div>
+    <div><small>First Tuesday</small><h3>Natural wine &amp; tandoor</h3><p>Five wines from small growers, five plates off the fire. 24 seats, $75.</p></div>
+    <div><small>Fri &amp; Sat, 10pm</small><h3>Late bar</h3><p>Kati rolls, masala fries and chai old fashioneds until midnight. No booking.</p></div>
+  </div>
+  <div class="press" style="margin-top:70px"><div><b>THE CITY TABLE</b>"Restaurant of the month"</div><div><b>RIVERSIDE WEEKLY</b>"The dal is reason enough"</div><div><b>LOCAL EATS</b>"Book the counter. Trust us."</div></div>
+</div></section>
+
+<section class="res" id="reserve"><div class="wrap">
+  <div>
+    <div class="kicker">Visit</div><h2>Find us, then find a table.</h2>
+    <p class="sub">17 Foundry Row, Riverside District. Two minutes from Riverside station.</p>
+    <div class="hours" style="margin-top:30px"><div>Tuesday – Thursday<span>5pm – 10:30pm</span></div><div>Friday – Saturday<span>5pm – 12am</span></div><div>Sunday<span>12pm – 9pm</span></div><div>Monday<span>Closed</span></div></div>
+  </div>
+  <form onsubmit="event.preventDefault();this.querySelector('.ok').style.display='block'">
+    <div class="row3"><div><label for="d">Date</label><input id="d" type="date" required></div><div><label for="ti">Time</label><select id="ti"><option>6:00pm</option><option>6:30pm</option><option selected>7:00pm</option><option>7:30pm</option><option>8:00pm</option><option>8:30pm</option><option>9:00pm</option></select></div><div><label for="g">Guests</label><select id="g"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7+</option></select></div></div>
+    <label for="nm">Name</label><input id="nm" required placeholder="Your name">
+    <label for="em">Email</label><input id="em" type="email" required placeholder="you@email.com">
+    <label for="oc">Occasion</label><select id="oc"><option>None</option><option>Birthday</option><option>Anniversary</option><option>Business dinner</option><option>Chef's counter</option></select>
+    <button class="btn p" type="submit">Request table</button>
+    <div class="ok" role="status">Thank you. We'll confirm your table by email shortly. (Demo form)</div>
+  </form>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 Ember &amp; Saffron (fictional)</span><span>Designed and built by Kite Lab</span></div></footer>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+});
+const d=document.getElementById('d');const t=new Date(Date.now()+864e5);d.value=t.toISOString().slice(0,10);d.min=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overdue · Invoice follow-ups for design studios</title>
+<meta name="description" content="Overdue writes and sends the follow-up emails on late invoices for small design and architecture studios. Concept landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f0e8;--ink:#161513;--soft:#6d6a62;--rule:#d8d3c6;--sig:#e4572e;--card:#fbfaf6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter Tight",system-ui,sans-serif;font-size:17px;line-height:1.55}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.demo{background:var(--ink);color:#cfcac0;font-size:12px;padding:7px 0;text-align:center}.demo a{color:#fff}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:72px;border-bottom:1px solid var(--ink)}
+.logo{font-family:"Instrument Serif",serif;font-size:30px;text-decoration:none;letter-spacing:-.01em}
+.logo sup{font-family:"JetBrains Mono";font-size:10px;color:var(--sig);margin-left:3px}
+.links{display:flex;gap:34px;font-size:15px}.links a{text-decoration:none;color:var(--soft)}.links a:hover{color:var(--ink)}
+.btn{display:inline-block;padding:13px 20px;font:500 15px "Inter Tight";text-decoration:none;border:1px solid var(--ink);cursor:pointer;background:transparent;color:var(--ink)}
+.btn.solid{background:var(--ink);color:var(--paper)}.btn.solid:hover{background:var(--sig);border-color:var(--sig)}
+.btn:not(.solid):hover{background:var(--ink);color:var(--paper)}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;padding:72px 0 80px;border-bottom:1px solid var(--rule)}
+.label{font:500 12px "JetBrains Mono";letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.label b{color:var(--sig);font-weight:500}
+h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:84px;line-height:.98;letter-spacing:-.025em;margin:22px 0 26px}
+h1 em{color:var(--sig)}
+.lead{font-size:20px;color:#3d3b36;max-width:520px;margin:0}
+.ctas{display:flex;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+.fine{font-size:14px;color:var(--soft)}
+.mail{background:var(--card);border:1px solid var(--ink);box-shadow:10px 10px 0 var(--ink);align-self:start;margin-top:8px}
+.mail .hd{border-bottom:1px solid var(--rule);padding:14px 18px;font-size:13px;display:grid;gap:3px}
+.mail .hd span{color:var(--soft)}.mail .hd b{font-weight:600}
+.mail .bd{padding:20px 18px;font-size:15px;line-height:1.6}
+.mail .bd p{margin:0 0 12px}
+.mail .ft{border-top:1px dashed var(--rule);padding:12px 18px;display:flex;justify-content:space-between;font:12px "JetBrains Mono";color:var(--soft)}
+.mail .ft b{color:var(--sig);font-weight:500}
+.paybtn{display:inline-block;background:var(--ink);color:var(--paper);padding:8px 14px;font-size:14px;margin-top:4px}
+.ticker{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.ticker div{padding:26px 0 26px 22px;border-left:1px solid var(--rule)}.ticker div:first-child{border-left:0;padding-left:0}
+.ticker b{display:block;font-family:"Instrument Serif";font-weight:400;font-size:46px;line-height:1}
+.ticker span{font-size:14px;color:var(--soft)}
+section{padding:96px 0;border-bottom:1px solid var(--rule)}
+h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:56px;line-height:1.02;letter-spacing:-.02em;margin:14px 0 18px;max-width:780px}
+.intro{color:#3d3b36;font-size:19px;max-width:620px}
+.problem{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.ledger{width:100%;border-collapse:collapse;font:14px "JetBrains Mono";background:var(--card);border:1px solid var(--ink)}
+.ledger th{text-align:left;font-weight:500;color:var(--soft);padding:10px 14px;border-bottom:1px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.ledger td{padding:11px 14px;border-bottom:1px solid var(--rule)}.ledger td.r{text-align:right}
+.ledger .late{color:var(--sig)}
+.ledger tfoot td{border-top:1px solid var(--ink);font-weight:500;border-bottom:0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px;border-top:1px solid var(--ink)}
+.cols div{padding:26px 28px 6px 0}.cols div+div{padding-left:28px;border-left:1px solid var(--rule)}
+.cols .n{font:500 13px "JetBrains Mono";color:var(--sig)}
+.cols h3{font-size:22px;font-weight:600;margin:10px 0 8px;letter-spacing:-.01em}.cols p{margin:0;color:#4a4842;font-size:16px}
+.seq{margin-top:50px;display:grid;grid-template-columns:120px 1fr;border-top:1px solid var(--ink)}
+.seq div{padding:18px 0;border-bottom:1px solid var(--rule)}
+.seq .d{font:500 14px "JetBrains Mono";color:var(--soft)}
+.seq b{font-weight:600}.seq span{color:#4a4842}
+.voice{display:grid;grid-template-columns:1fr 1.3fr;gap:64px;align-items:center}
+blockquote{margin:0;font-family:"Instrument Serif";font-size:38px;line-height:1.15;letter-spacing:-.01em}
+blockquote footer{font:14px "Inter Tight";color:var(--soft);margin-top:20px}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;border:1px solid var(--ink)}
+.plan{padding:30px;background:var(--card)}.plan+.plan{border-left:1px solid var(--ink)}
+.plan.pick{background:var(--ink);color:var(--paper)}.plan.pick .fine,.plan.pick li{color:#cfcac0}
+.plan h3{margin:0;font-weight:600;font-size:18px}
+.plan .p{font-family:"Instrument Serif";font-size:60px;line-height:1;margin:18px 0 4px}.plan .p small{font:14px "Inter Tight";color:var(--soft)}
+.plan ul{padding:0;list-style:none;margin:22px 0 28px;font-size:15px}.plan li{padding:7px 0;border-top:1px solid rgba(128,120,100,.25)}
+.plan.pick .btn{border-color:var(--paper);color:var(--paper)}.plan.pick .btn:hover{background:var(--sig);border-color:var(--sig)}
+.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:64px}
+details{border-top:1px solid var(--ink);padding:18px 0}details:last-child{border-bottom:1px solid var(--ink)}
+summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";font-family:"JetBrains Mono";color:var(--sig)}details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;color:#4a4842}
+.end{padding:110px 0;text-align:left;border:0}
+.end form{display:flex;gap:0;max-width:560px;margin-top:30px;border:1px solid var(--ink)}
+.end input{flex:1;border:0;background:var(--card);padding:16px;font:16px "Inter Tight"}
+.end input:focus{outline:2px solid var(--sig)}
+.end .btn{border:0;border-left:1px solid var(--ink)}
+.ok{display:none;margin-top:14px;font:14px "JetBrains Mono";color:var(--sig)}
+footer.site .wrap{display:flex;justify-content:space-between;padding:26px 28px;border-top:1px solid var(--ink);font-size:14px;color:var(--soft);flex-wrap:wrap;gap:10px}
+@media(max-width:920px){.hero,.problem,.voice,.faq{grid-template-columns:1fr;gap:40px}h1{font-size:54px}h2{font-size:40px}.links{display:none}.ticker,.cols,.pricing{grid-template-columns:1fr 1fr}.cols div+div{border-left:0;padding-left:0}.plan+.plan{border-left:0;border-top:1px solid var(--ink)}.mail{box-shadow:6px 6px 0 var(--ink)}section{padding:64px 0}}
+@media(max-width:560px){.ticker,.cols,.pricing{grid-template-columns:1fr}.ticker div{border-left:0;padding-left:0;border-top:1px solid var(--rule)}.seq{grid-template-columns:84px 1fr}.end form{flex-direction:column}.end .btn{border-left:0;border-top:1px solid var(--ink)}}
+</style>
+</head>
+<body>
+<div class="demo">Concept landing page by Kite Lab · Overdue is a fictional product · <a href="../#overdue">read the case study</a></div>
+<nav><div class="wrap">
+  <a class="logo" href="#">Overdue<sup>®</sup></a>
+  <div class="links"><a href="#problem">Why</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a></div>
+  <a class="btn solid" href="#start">Try it on 3 invoices</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="label"><b>●</b> For design &amp; architecture studios of 2–30 people</div>
+      <h1>The awkward email, <em>sent for you.</em></h1>
+      <p class="lead">Overdue watches your Xero or QuickBooks for invoices that slip past their due date, then sends the follow-up in your words, from your inbox, on a schedule you set. You stay the nice one.</p>
+      <div class="ctas"><a class="btn solid" href="#start">Try it on 3 invoices, free</a><a class="btn" href="#how">See a real sequence</a></div>
+      <div class="fine">Connects in about five minutes. No card until you've been paid.</div>
+    </div>
+    <div class="mail" aria-label="Example reminder email">
+      <div class="hd"><span>From <b>Hannah Okafor</b> &lt;hannah@okaforhale.studio&gt;</span><span>To <b>accounts@brennanhomes.co.uk</b></span><span>Subject <b>Invoice 2024-118 · Brennan Rd. extension, stage 3</b></span></div>
+      <div class="bd">
+        <p>Hi Declan,</p>
+        <p>Hope the planning meeting went well. A quick nudge on invoice 2024-118 for £4,860.00, which was due last Friday. I've attached it again in case it got buried.</p>
+        <p>If it's already in the payment run, please ignore this.</p>
+        <span class="paybtn">Pay £4,860.00 by bank transfer</span>
+      </div>
+      <div class="ft"><span>Step 2 of 4 · written by Hannah, sent by Overdue</span><b>3 days late</b></div>
+    </div>
+  </header>
+  <div class="ticker">
+    <div><b>17 → 6</b><span>median days late, first 90 days*</span></div>
+    <div><b>0</b><span>reminder emails written by hand</span></div>
+    <div><b>4 min</b><span>to connect Xero or QuickBooks</span></div>
+    <div><b>£0</b><span>until a chased invoice is paid</span></div>
+  </div>
+</div>
+
+<section id="problem"><div class="wrap problem">
+  <div>
+    <div class="label">01 · The problem</div>
+    <h2>Small studios lend clients thousands, interest free.</h2>
+    <p class="intro">Most studio owners we talked to had more than a month's payroll sitting in late invoices, and nobody whose job it was to chase it. Chasing feels like it puts the relationship at risk, so it waits until it's urgent and then it's uncomfortable.</p>
+  </div>
+  <table class="ledger" aria-label="Example aged receivables">
+    <thead><tr><th>Client</th><th>Invoice</th><th class="r">Amount</th><th class="r">Days late</th></tr></thead>
+    <tbody>
+      <tr><td>Brennan Homes</td><td>2024-118</td><td class="r">£4,860.00</td><td class="r late">3</td></tr>
+      <tr><td>Marlow &amp; Finch</td><td>2024-112</td><td class="r">£2,150.00</td><td class="r late">19</td></tr>
+      <tr><td>Castlegate Dental</td><td>2024-109</td><td class="r">£7,420.00</td><td class="r late">34</td></tr>
+      <tr><td>Hollis Café</td><td>2024-121</td><td class="r">£980.00</td><td class="r">due in 4</td></tr>
+      <tr><td>Wren Street Lofts</td><td>2024-097</td><td class="r">£11,300.00</td><td class="r late">52</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">Overdue total</td><td class="r">£25,730.00</td><td class="r late">avg 27</td></tr></tfoot>
+  </table>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="label">02 · How it works</div>
+  <h2>A sequence that sounds like you, not a collections agency.</h2>
+  <div class="cols">
+    <div><span class="n">A</span><h3>Connect your books</h3><p>Read-only link to Xero or QuickBooks. Overdue sees due dates and payments, nothing else.</p></div>
+    <div><span class="n">B</span><h3>Write it once</h3><p>Edit four short templates in your own voice. We fill in the client, project and amount.</p></div>
+    <div><span class="n">C</span><h3>Let it run</h3><p>Emails go from your address. The moment a payment lands, the sequence stops on its own.</p></div>
+  </div>
+  <div class="seq">
+    <div class="d">−3 days</div><div><b>Heads-up.</b> <span>"Just so it's on your radar, 2024-118 is due on Friday."</span></div>
+    <div class="d">+3 days</div><div><b>Friendly nudge.</b> <span>The email on the right, with the invoice re-attached.</span></div>
+    <div class="d">+10 days</div><div><b>Direct ask.</b> <span>Asks for a payment date and offers a call if something's wrong.</span></div>
+    <div class="d">+21 days</div><div><b>Your turn.</b> <span>Overdue stops and tells you, with the full history, so you decide what's next.</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap voice">
+  <blockquote>“I used to put off chasing until it was a cash-flow problem. Now I find out a client's paid from my bank app, not from a call I had to make.”<footer>Hannah Okafor, partner, Okafor Hale Architects (illustrative)</footer></blockquote>
+  <p class="intro">Studios on the pilot cut their median days late from 17 to 6 in the first quarter, mostly because the first reminder now goes out on day three instead of day thirty.<br><br><span class="fine">*Illustrative figures for this concept page.</span></p>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="label">03 · Pricing</div>
+  <h2>Priced per studio, not per seat.</h2>
+  <div class="pricing">
+    <div class="plan"><h3>Solo</h3><div class="p">£9<small> /month</small></div><div class="fine">One person, up to 25 open invoices</div><ul><li>4-step sequence</li><li>Xero or QuickBooks</li><li>Sends from your Gmail or Outlook</li></ul><a class="btn" href="#start">Start free</a></div>
+    <div class="plan pick"><h3>Studio</h3><div class="p">£24<small> /month</small></div><div class="fine">Up to 30 people, unlimited invoices</div><ul><li>Different sequences per client</li><li>Project manager in CC</li><li>Weekly "who owes what" digest</li><li>Pay-by-bank links</li></ul><a class="btn" href="#start">Start free</a></div>
+    <div class="plan"><h3>Practice</h3><div class="p">£59<small> /month</small></div><div class="fine">Several entities or offices</div><ul><li>Everything in Studio</li><li>Multi-currency</li><li>Approval before the third email</li></ul><a class="btn" href="#start">Talk to us</a></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap faq">
+  <div><div class="label">04 · Questions</div><h2>Things studios ask first.</h2></div>
+  <div>
+    <details open><summary>Will clients know it's automated?</summary><p>Only if you tell them. Emails come from your address, in your words, and replies land in your inbox like any other email.</p></details>
+    <details><summary>What if a client has already agreed to pay late?</summary><p>Pause any invoice or client with one click, or set a new date and the sequence restarts from there.</p></details>
+    <details><summary>Can Overdue change anything in my books?</summary><p>No. The connection is read-only. It watches due dates and payments and never edits invoices.</p></details>
+    <details><summary>Why is it free until I'm paid?</summary><p>Because you shouldn't pay for a tool before it has paid for itself. The trial covers your first three chased invoices.</p></details>
+  </div>
+</div></section>
+
+<section class="end" id="start"><div class="wrap">
+  <div class="label">05 · Start</div>
+  <h2>Pick your three oldest invoices. We'll take it from there.</h2>
+  <form onsubmit="event.preventDefault();this.nextElementSibling.style.display='block';this.reset()">
+    <input type="email" required placeholder="you@yourstudio.com" aria-label="Work email"><button class="btn solid" type="submit">Send me the link</button>
+  </form>
+  <div class="ok" role="status">→ Sent. Check your inbox for the connect link. (Demo form)</div>
+</div></section>
+
+<footer class="site"><div class="wrap"><span>Overdue is a fictional product. Concept, copy, design and build by Kite Lab.</span><span class="mono">v1 · 2026</span></div></footer>
+</body>
+</html>
