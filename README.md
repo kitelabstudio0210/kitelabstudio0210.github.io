@@ -1,6 +1,6 @@
 # Kite Lab Games website
 
-Static site on GitHub Pages, served at https://kitelabgames.com (custom domain in `CNAME`; DNS at Porkbun).
+Static site on GitHub Pages, served at https://kitelabstudio0210.github.io/ until kitelabgames.com (bought at Porkbun) is pointed here; then a `CNAME` file holding `kitelabgames.com` switches it over.
 
 - `/` studio home: games, products, client work, contact.
 - `/privacy/` privacy policy (the URL for Google Play listings and game portals) and `/terms/`.
