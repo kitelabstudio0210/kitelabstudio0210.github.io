@@ -9,6 +9,48 @@
   const sign = root.querySelector('[data-sign]');
   const again = root.querySelector('[data-again]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const soundBtn = document.querySelector('[data-sound]');
+
+  // Sound: the same synthesised effects as the game, off until asked for.
+  let soundOn = false, actx = null;
+  try { soundOn = localStorage.getItem('kl-sound') === '1'; } catch (e) { /* private mode */ }
+  function showSound() {
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.querySelector('span').textContent = soundOn ? 'Sound on' : 'Sound off';
+  }
+  function audio() {
+    if (!soundOn) return null;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== 'running') actx.resume();
+    } catch (e) { actx = null; }
+    return actx;
+  }
+  function tone(f, dur, type, vol, f2, delay) {
+    const a = audio(); if (!a) return;
+    const t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  const sfx = {
+    push: () => tone(380, 0.13, 'triangle', 0.09, 720),
+    land: () => tone(210, 0.09, 'sine', 0.09, 160),
+    bump: () => tone(120, 0.18, 'square', 0.05, 70),
+    match: () => { tone(660, 0.1, 'triangle', 0.08); tone(880, 0.1, 'triangle', 0.08, 0, 0.07); tone(1320, 0.18, 'triangle', 0.07, 0, 0.14); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, 0, i * 0.09)),
+    lose: () => tone(330, 0.35, 'sawtooth', 0.04, 130)
+  };
+  if (soundBtn) {
+    showSound();
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn; showSound();
+      try { localStorage.setItem('kl-sound', soundOn ? '1' : '0'); } catch (e) { /* private mode */ }
+      if (soundOn) sfx.land();
+    });
+  }
 
   const PAINT = [
     { base: '#e8453c', dark: '#b02c25', light: '#ff8a7e' },
@@ -22,7 +64,7 @@
   // Colour then direction for each cell; '..' is an empty plank. Solvable, and about one random play in four clears it.
   const LEVEL = '.. .. 12 03 30 .. 12 .. 30 .. .. 32 .. .. 13 23 02 03 23 22';
 
-  let grid, bay, items, parts, busy, over, pushes, idle, hint, W, H, dpr, L, last = 0, sinkT = 0;
+  let grid, bay, items, parts, busy, over, pushes, idle, hint, W, H, dpr, L, last = 0, sinkT = 0, cur = -1;
 
   function reset() {
     grid = LEVEL.split(' ').map((s, i) => s === '..' ? null : { id: i, k: +s[0], d: +s[1] });
@@ -169,7 +211,7 @@
     if (!c) return;
     idle = 0; hint = null;
     const block = canGo(grid, i);
-    if (block >= 0) { items.push({ c, i, kind: 'bump', t: 0, dur: 0.32 * T }); return; }
+    if (block >= 0) { items.push({ c, i, kind: 'bump', t: 0, dur: 0.32 * T }); sfx.bump(); return; }
     grid[i] = null; pushes++;
     const from = cellC(i);
     const edge = { x: from.x + DX[c.d] * L.cell * 0.9, y: from.y + DY[c.d] * L.cell * 0.9 };
@@ -179,27 +221,28 @@
     const dist = Math.hypot(ex - from.x, ey - from.y) / L.cell;
     items.push({ c, kind: 'fly', t: 0, slide: (0.1 + dist * 0.07) * T, fly: 0.42 * T, from, out: { x: ex, y: ey }, slot: bay.length });
     void edge;
-    bay.push(c); busy++;
+    bay.push(c); busy++; sfx.push();
     setSign(count() ? count() + (count() === 1 ? ' crate' : ' crates') + ' on the pier.' : 'Last one…');
   }
 
   function land() {
     busy--;
     const k = bay[bay.length - 1].k, same = bay.filter(b => b.k === k);
+    if (same.length < 3 && bay.length < 7) sfx.land();
     if (same.length === 3) {
       const at = same.map(b => bay.indexOf(b));
       at.forEach(j => burst(slotC(j).x, slotC(j).y, k, 10));
       bay = bay.filter(b => b.k !== k);
       if (!count() && !bay.length) win();
-      else setSign(['Three reds sail away.', 'Three yellows sail away.', 'Three blues sail away.', 'Three greens sail away.'][k] + ' ' + count() + ' left.');
+      else { sfx.match(); setSign(['Three reds sail away.', 'Three yellows sail away.', 'Three blues sail away.', 'Three greens sail away.'][k] + ' ' + count() + ' left.'); }
     } else if (bay.length >= 7) {
-      over = 'sunk'; sinkT = 0;
+      over = 'sunk'; sinkT = 0; sfx.lose();
       setSign('Seven aboard. She sank. Try another order.');
       again.hidden = false; again.textContent = 'Try again';
     }
   }
   function win() {
-    over = 'won';
+    over = 'won'; sfx.win();
     setSign('Pier cleared in ' + pushes + ' pushes. Arrow Bay has hundreds more.');
     again.hidden = false; again.textContent = 'Play it again';
     for (let n = 0; n < 5; n++) burst(L.bx + Math.random() * L.bw, L.by + Math.random() * L.bh, n % 4, 16);
@@ -226,6 +269,11 @@
       else if (i === hint) o.ring = 0.8;
       crate(p.x, p.y, L.cell, c.k, c.d, o);
     });
+    if (cur >= 0 && !over && document.activeElement === cv) {
+      const p = cellC(cur), h = L.cell * 0.5;
+      ctx.save(); ctx.setLineDash([7, 5]); ctx.lineDashOffset = -idle * 18; ctx.lineWidth = 3; ctx.strokeStyle = '#fffaf0';
+      rr(ctx, p.x - h + 2, p.y - h + 2, 2 * h - 4, 2 * h - 4, L.cell * 0.2); ctx.stroke(); ctx.restore();
+    }
     bay.forEach((c, j) => { if (!moving.has(c)) { const p = slotC(j); crate(p.x, p.y, L.slot, c.k, 0, { arrow: false }); } });
     items = items.filter(m => {
       m.t += dt;
@@ -255,7 +303,18 @@
   }
 
   cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); tap(e.clientX - r.left, e.clientY - r.top); });
-  again.addEventListener('click', reset);
+  again.addEventListener('click', () => { reset(); cv.focus({ preventScroll: true }); });
+  cv.addEventListener('keydown', e => {
+    const k = e.key;
+    if (cur < 0) cur = grid.findIndex(Boolean);
+    let x = cur % COLS, y = (cur / COLS) | 0;
+    if (k === 'ArrowLeft') x = Math.max(0, x - 1); else if (k === 'ArrowRight') x = Math.min(COLS - 1, x + 1);
+    else if (k === 'ArrowUp') y = Math.max(0, y - 1); else if (k === 'ArrowDown') y = Math.min(ROWS - 1, y + 1);
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (over) { reset(); return; } const p = cellC(cur); tap(p.x, p.y); return; }
+    else return;
+    e.preventDefault(); cur = y * COLS + x; idle = 0;
+  });
+  cv.addEventListener('focus', () => { if (cur < 0) cur = grid.findIndex(Boolean); });
   addEventListener('resize', () => { layout(); });
   window.__pier = { tap: (i) => { const p = cellC(i); tap(p.x, p.y); }, state: () => ({ grid: grid.map(c => c && c.k + '' + c.d), bay: bay.map(c => c.k), over, busy }) };
   reset(); layout(); requestAnimationFrame(frame);
