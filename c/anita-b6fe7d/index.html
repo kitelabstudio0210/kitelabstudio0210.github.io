@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Anita-Stitch · Brentwood, Pittsburgh</title>
+<meta name="description" content="Bridal gowns, the wedding party, prom and men&#x27;s formal wear, plus restoration, redesign and custom pieces. 46 years of experience, on Route 51 in Brentwood.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Work+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBF6F1;--ink:#231B18;--muted:#6E5F58;--accent:#A9472A;--accent-ink:#FFFFFF;--soft:#F5E4D8;--line:#EAD7C9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Work Sans', system-ui, sans-serif,'Noto Sans Bengali';}
+a{color:inherit}
+.demo{background:var(--ink);color:var(--paper);font-size:13px;padding:8px 16px;text-align:center}
+.demo a{color:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font:600 20px/1.1 'Bodoni Moda', Didot, Georgia, serif;letter-spacing:.01em;text-decoration:none}
+.brand small{display:block;font:500 12px/1.4 'Work Sans', system-ui, sans-serif;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+.top .call{font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap;display:none}
+.hero{padding:44px 0 36px;display:grid;gap:28px}
+.hero h1{font:600 clamp(34px,7vw,60px)/1.04 'Bodoni Moda', Didot, Georgia, serif;margin:0;letter-spacing:-.01em;max-width:15ch}
+.hero p.lede{font-size:18px;color:var(--muted);max-width:46ch;margin:14px 0 0}
+.rating{margin:16px 0 0;font-size:15px}
+.rating span{color:var(--accent);letter-spacing:2px}
+.status{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--soft)}
+.status[hidden]{display:none}
+.status.open::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2E9E5B;margin-right:7px;vertical-align:1px}
+.status.closed::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#B9493A;margin-right:7px;vertical-align:1px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn svg{width:18px;height:18px}
+.facts{list-style:none;margin:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:#fff6;display:grid;gap:10px;align-self:start}
+.facts li{padding-left:22px;position:relative}
+.facts li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:2px;background:var(--accent)}
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2{font:600 clamp(24px,4.4vw,34px)/1.15 'Bodoni Moda', Didot, Georgia, serif;margin:0 0 20px}
+.services{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.services li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.services li span{display:block;color:var(--muted);font-size:14px}
+.services em{font-style:normal;font-weight:600;white-space:nowrap}
+.reviews{display:grid;gap:16px}
+figure{margin:0;padding:20px;background:var(--soft);border-radius:14px}
+blockquote{margin:0 0 10px;font-size:17px}
+figcaption{color:var(--muted);font-size:14px}
+.about{max-width:62ch}
+.about p{margin:0 0 14px;font-size:17px}
+.visit{display:grid;gap:24px}
+table{border-collapse:collapse;width:100%;max-width:420px}
+th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-weight:400}
+th{width:64px;color:var(--muted)}
+tr.today th,tr.today td{font-weight:700;color:var(--ink)}
+.map{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:var(--soft)}
+address{font-style:normal;margin-bottom:14px}
+.hours-text{margin:0 0 10px;max-width:40ch}
+footer{padding:28px 0 96px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.dock .btn{flex:1;justify-content:center;padding:0 10px}
+@media(min-width:820px){
+ .hero{grid-template-columns:1.5fr 1fr;align-items:end;padding:72px 0 56px}
+ .reviews{grid-template-columns:repeat(3,1fr)}
+ .visit{grid-template-columns:1fr 1.2fr}
+ .services{grid-template-columns:1fr 1fr;column-gap:48px}
+ .dock{display:none}
+ .top .call{display:inline}
+ footer{padding-bottom:32px}
+}
+</style>
+</head>
+<body>
+<div class="demo">Concept prepared for Anita-Stitch by Kite Lab Studio. Not the official website. <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></div>
+<div class="wrap">
+<header class="top">
+ <a class="brand" href="#">Anita-Stitch<small>Bridal &amp; formal alterations · Brentwood, Pittsburgh</small></a>
+ <a class="call" href="tel:(412)884-4455">(412) 884-4455</a>
+</header>
+<div class="hero">
+ <div>
+  <h1>Wedding and formal alterations, by appointment.</h1>
+  <p class="lede">Bridal gowns, the wedding party, prom and men&#x27;s formal wear, plus restoration, redesign and custom pieces. 46 years of experience, on Route 51 in Brentwood.</p>
+  
+  <span class="status" id="status" hidden></span>
+  <div class="ctas">
+   <a class="btn primary" href="tel:(412)884-4455"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg> Call or text to book</a>
+   
+   <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Anita-Stitch%2C%204211%20Saw%20Mill%20Run%20Blvd%2C%20Pittsburgh%2C%20PA%2015227"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Directions</a>
+  </div>
+ </div>
+ <ul class="facts"><li>By appointment only</li><li>Now taking formal wear and wedding alterations</li><li>46 years of experience</li><li>Call or text (412) 884-4455</li></ul>
+</div>
+<section id="services">
+ <h2>Alterations &amp; custom work</h2>
+ <ul class="services"><li><div><strong>Wedding gowns</strong><span>Designer gowns included</span></div></li><li><div><strong>Bridesmaids and the wedding party</strong></div></li><li><div><strong>Prom and formal dresses</strong></div></li><li><div><strong>Men&#x27;s formal wear</strong></div></li><li><div><strong>Restoration and redesign</strong><span>Something old, something new</span></div></li><li><div><strong>Keepsakes from a wedding gown</strong><span>A clutch, ring pillow or garter made from a mother&#x27;s gown</span></div></li><li><div><strong>Costume design</strong><span>Custom costumes and headpieces</span></div></li></ul>
+ 
+</section>
+<section id="about"><h2>Hello, I&#x27;m Anita</h2><div class="about"><p>I started in alterations at 17 with simple hems, and years later had the honor of tailoring a dress for Miss Pennsylvania. After decades at wedding and formal dress shops I moved into furs, and spent 20 years designing reversible and lined fur coats at Carl W. Herrmann Furs in Pittsburgh.</p><p>I opened Anita-Stitch in 2011. From designer wedding gowns to prom dresses, I&#x27;m comfortable with any formal alteration. You deserve the perfect fit.</p></div></section>
+
+<section id="visit">
+ <div class="visit">
+  <div>
+   <h2>Visit</h2>
+   <address>4211 Saw Mill Run Blvd (Route 51), Brentwood, PA 15227</address>
+   <p class="hours-text">By appointment only. Call or text to book a fitting.</p><p class="hours-text" style="color:var(--muted);font-size:14px">Currently accepting formal wear and wedding alterations only.</p>
+   <p class="hours-text"><a href="mailto:nitastitch.aw@gmail.com">nitastitch.aw@gmail.com</a></p>
+  </div>
+  <iframe class="map" loading="lazy" title="Map to Anita-Stitch" src="https://maps.google.com/maps?q=Anita-Stitch%2C%204211%20Saw%20Mill%20Run%20Blvd%2C%20Pittsburgh%2C%20PA%2015227&amp;output=embed"></iframe>
+ </div>
+</section>
+<footer>© Anita-Stitch, Brentwood, Pittsburgh. </footer>
+</div>
+<nav class="dock">
+ <a class="btn primary" href="tel:(412)884-4455"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg> Call</a>
+ <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Anita-Stitch%2C%204211%20Saw%20Mill%20Run%20Blvd%2C%20Pittsburgh%2C%20PA%2015227"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Directions</a>
+</nav>
+<script>
+(function(){
+ var H={},D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+ if(!Object.keys(H).length)return;
+ var now=new Date(Date.now()+(-300+new Date().getTimezoneOffset())*60000);
+ var d=(now.getDay()+6)%7,m=now.getHours()*60+now.getMinutes();
+ var row=document.querySelector('tr[data-day="'+d+'"]');if(row)row.className="today";
+ var s=H[D[d]]||"closed",open=false,next="";
+ if(/\d/.test(s))s.split(",").forEach(function(r){var p=r.split("-"),a=p[0].split(":"),b=p[1].split(":");
+  var A=+a[0]*60+ +a[1],B=+b[0]*60+ +b[1];if(m>=A&&m<B){open=true;next=p[1]}});
+ var el=document.getElementById("status");el.hidden=false;
+ el.className="status "+(open?"open":"closed");
+ var q=next.split(":"),hh=+q[0],sx=hh<12?"am":"pm";hh=hh%12||12;
+ el.textContent=open?"Open now, until "+hh+(q[1]!=="00"?":"+q[1]:"")+" "+sx:"Closed now";
+})();
+</script>
+</body>
+</html>
