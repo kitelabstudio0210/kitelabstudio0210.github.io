@@ -14,7 +14,7 @@
     'hue-drift': { name: 'Hue Drift', key: 'hd_best', at: [10, 25, 50], say: n => n + (n === 1 ? ' catch' : ' catches'), src: '/games/hue-drift/play.html?stage=1' },
     'kites': { name: 'Bhokatta!', key: 'kl-kites', at: [15, 35, 60], say: n => n + ' points', src: '/games/kites/play.html' }
   };
-  const POWER = [[2, 'Howrah Bridge lights up'], [4, 'the Victoria Memorial lights up'], [8, 'festival lights go up in every street'], [12, 'fireworks over the city']];
+  const POWER = [[2, 'Howrah Bridge lights up'], [4, 'the Victoria Memorial lights up'], [8, 'festival lights go up in every street'], [12, 'fireworks fill the sky']];
   const best = id => Math.max(0, +load(GAMES[id].key, 0) || 0), starsOf = id => GAMES[id].at.filter(n => best(id) >= n).length, total = () => Object.keys(GAMES).reduce((n, id) => n + starsOf(id), 0);
   const row = n => [0, 1, 2].map(i => '<i class="st' + (i < n ? '' : ' no') + '" aria-hidden="true"></i>').join('');
   const now = new Date(), today = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();

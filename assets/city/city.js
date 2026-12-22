@@ -369,7 +369,7 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
       gl.bindVertexArray(null); gl.depthMask(true);
     }
     function frame(now) {
-      if (!running) return; requestAnimationFrame(frame); const ms = now - last; last = now; const dt = Math.min(.05, ms / 1000);
+      if (!running) return; requestAnimationFrame(frame); const ms = now - last; last = now; const dt = Math.max(0, Math.min(.05, ms / 1000));
       if (ms < 200) { slow.push(ms); if (slow.length >= 45) { const a = slow.sort((x, y) => x - y)[27]; slow = []; if (a > 23 && q < 4) q++; } }
       t += dt; lapse = dt; if (mode === 'title') cruise(); if (!calm || mode === 'drive') { for (let k = dt; k > 0; k -= .0167) step(Math.min(.0167, k)); } people(dt); draw(); on('frame', dt);
     }
