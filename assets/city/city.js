@@ -212,6 +212,25 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
   const V_RAIN = HEAD + COMMON + 'layout(location=0)in vec2 aQ;layout(location=1)in vec4 iP;uniform vec3 uAt;out float vA;void main(){vec3 b=vec3(90.,46.,90.);vec3 q=iP.xyz*b;q.y-=uTime*(34.+10.*iP.w);q=mod(q-uAt,b)+uAt-vec3(45.,0.,30.);vec4 a=uVP*vec4(q,1.),c=uVP*vec4(q+vec3(.12,1.5,0.),1.);vec4 p=aQ.y<0.?a:c;p.x+=aQ.x*.0011*p.w;vA=.13*(.5+.5*aQ.y);gl_Position=p;}';
   const F_RAIN = HEAD + 'in float vA;out vec4 o;void main(){o=vec4(vec3(.7,.75,1.)*vA,0.);}';
 
+  /* ---------- speed ---------- */
+  // Picks the quality level (0 is best, `floor` lightest) from how long frames take; the same check as Last Fare's.
+  // While frames run long it steps down, and stays at the first level that is fast enough. If none is, it returns to
+  // the best level that was as fast as any: a screen shows frames only at its own beat, so one step down can save real
+  // work and show no gain, and a phone saving power shows 30 frames a second whatever is drawn.
+  function pacer(level, floor) {
+    const p = { level, frame }; let age = 0, times = [], total = 0, tried = [], settled = 0;
+    function frame(ms, limit, work) {
+      age += ms; if (age < 1500) return;   // loading makes the first frames slow
+      times.push(ms); total += ms; if (times.length < 50 && (total < 1200 || times.length < 12)) return;
+      const kept = times.sort((a, b) => a - b).slice(0, Math.floor(times.length * .9)), mean = kept.reduce((a, b) => a + b, 0) / kept.length; times = []; total = 0;
+      if (mean <= Math.max(limit, settled * 1.25)) { tried = []; return; }
+      settled = 0; tried.push({ level: p.level, ms: mean, work });
+      const fastest = Math.min(...tried.map(t => t.ms)), top = tried.find(t => t.ms <= fastest * 1.08);
+      if (p.level < floor && work > top.work * .3) p.level++; else { p.level = top.level; settled = top.ms; tried = []; }
+    }
+    return p;
+  }
+
   /* ---------- create ---------- */
   function create(canvas, signImg, on) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -262,7 +281,7 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
     /* ---------- state ---------- */
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const taxi = { x: 39, z: -80, h: 1.5708, v: 0, spin: 0 }, cam = { x: 20, z: -60, y: 50, k: 1 };
-    let mode = 'title', lapse = .0167, tour = 0, t = 0, W = 0, H = 0, q = 0, route = null, wantDir = [0, 0], aim = null, near = null, stars = 0, wear = {}, last = 0, running = false, slow = [], fire = [], sparks = [], kites = [], drawn = 0, done = null, VP = null, lights = 1;
+    let mode = 'title', lapse = .0167, tour = 0, t = 0, W = 0, H = 0, q = 0, route = null, wantDir = [0, 0], aim = null, near = null, stars = 0, wear = {}, last = 0, running = false, fixed = false, fire = [], sparks = [], kites = [], drawn = 0, done = null, VP = null, lights = 1;
     const powers = () => ({ bridge: stars >= 2 ? 1 : 0, memo: stars >= 4 ? 1 : 0, extra: stars >= 8 ? 1 : 0 }), pow = { bridge: 0, memo: 0, extra: 0 };
     // Coins along the streets, a new set each day.
     const coins = []; { const cr = rng(9); const add = (x, z) => { if (!PLACES.some(p => Math.hypot(p.x - x, p.z - z) < 8)) coins.push({ x, z, i: coins.length, got: false }); }; for (const z of RD) for (let i = 0; i < 3; i++) for (let k = 0; k < 5; k++) add(AV[i] + 15 + k * 5.2 + cr() * 2, z + (cr() < .5 ? -2.8 : 2.8)); for (const x of AV) for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) add(x + (i % 2 ? 2.8 : -2.8), RD[i] + 16 + k * 5.5); for (let k = 0; k < 9; k++) add(-64 - k * 7, 34 + Math.sin(k) * 3); }
@@ -364,14 +383,8 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
       gl.bindBuffer(gl.ARRAY_BUFFER, dynB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dyn.subarray(0, dynN * 8));
     }
     // Pixels drawn for each screen pixel, by quality level. Phones have dense screens held close, so they never go below 1.5: reflections and rain go first.
-    const touch = matchMedia('(pointer: coarse)').matches, LV = touch ? [2.5, 2.2, 2, 1.75, 1.5] : [2, 1.6, 1.3, 1, .85]; let skip = 40, before = 0;
-    function watchSpeed(ms) {
-      if (!slow || ms > 200 || ms <= 0) return; if (skip) { skip--; return; }   // the first frames are slow while the page loads
-      slow.push(ms); if (slow.length < 45) return; const a = slow.sort((x, y) => x - y)[27]; slow = [];
-      // A step down that bought nothing means the screen is capped, as on a phone saving power: go back up and stay.
-      if (before && a > before * .9) { q--; slow = null; return; }
-      if (a > (touch ? 27 : 23) && q < 4) { before = a; q++; skip = 8; } else before = 0;
-    }
+    const touch = matchMedia('(pointer: coarse)').matches, LV = touch ? [2.5, 2.2, 2, 1.75, 1.5] : [2, 1.6, 1.3, 1, .85];
+    const work = () => LV[q] * LV[q] * (q < 3 ? 1.7 : 1);
     function size() { const s = Math.min(LV[q], Math.max(.6, Math.min(devicePixelRatio || 1, LV[q])), Math.sqrt(3.2e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight))), w = Math.max(1, Math.round(canvas.clientWidth * s)), h = Math.max(1, Math.round(canvas.clientHeight * s)); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } }
     function draw() {
       size(); drawn = 0; const v = view(), P = powers(); for (const k in pow) pow[k] += (P[k] - pow[k]) * (calm ? 1 : .02); movingLights();
@@ -390,16 +403,16 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
     }
     function frame(now) {
       if (!running) return; requestAnimationFrame(frame); const ms = now - last; last = now; const dt = Math.max(0, Math.min(.05, ms / 1000));
-      watchSpeed(ms);
+      if (!fixed && ms > 0 && ms < 1000) { pace.level = q; pace.frame(ms, 22, work()); q = pace.level; }
       t += dt; lapse = dt; if (mode === 'title') cruise(); if (!calm || mode === 'drive') { for (let k = dt; k > 0; k -= .0167) step(Math.min(.0167, k)); } people(dt); draw(); on('frame', dt);
     }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; on('lost'); });
-    q = touch ? 1 : 0;
+    q = touch ? 1 : 0; const pace = pacer(q, 4);
     return {
       PLACES, taxi, coins, cam, at, pick, drive,
       start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }, stop() { running = false; }, draw,
       mode(m) { mode = m; if (m === 'drive') { route = null; if (near) on('near', near); } }, steer(x, z) { wantDir = [x, z]; }, aim(p) { aim = p; }, stars(n) { stars = n; }, wear(o) { wear = o; },
-      get near() { return near; }, get load() { return [drawn, M.city.n]; }, get busy() { return !!route; }, quality(n) { if (n != null) { q = n; slow = null; } return q; }, tick(s) { Object.assign(pow, powers()); for (let i = 0; i < s * 60; i++) { t += .0167; lapse = .0167; if (mode === 'title') cruise(); step(.0167); people(.0167); view(); } }
+      get near() { return near; }, get load() { return [drawn, M.city.n]; }, get busy() { return !!route; }, quality(n) { if (n != null) { q = n; fixed = true; } return q; }, tick(s) { Object.assign(pow, powers()); for (let i = 0; i < s * 60; i++) { t += .0167; lapse = .0167; if (mode === 'title') cruise(); step(.0167); people(.0167); view(); } }
     };
   }
   return { create, PLACES };
