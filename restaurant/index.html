@@ -3,188 +3,375 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ember & Saffron · Modern Indian kitchen</title>
-<meta name="description" content="Modern Indian small plates, a wood-fired tandoor and a natural wine list. Sample restaurant landing page.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<title>Ember &amp; Saffron · Modern Indian kitchen</title>
+<meta name="description" content="Ember & Saffron: small plates from the tandoor, regional curries and natural wine. Tonight's specials, the menu and table requests. Concept site.">
+<meta name="theme-color" content="#f0ae2e">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('has-js')</script>
 <style>
-:root{--bg:#14100d;--panel:#1e1814;--ink:#f6eee4;--muted:#b9a995;--saffron:#f0a23b;--ember:#d9542b;--line:rgba(246,238,228,.12)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.6}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.demo{background:#000;color:#ccc;text-align:center;font-size:13px;padding:8px}.demo a{text-decoration:underline}
-nav{position:absolute;left:0;right:0;z-index:5}
-nav .wrap{display:flex;justify-content:space-between;align-items:center;height:84px}
-.logo{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;letter-spacing:.02em}
-.logo span{color:var(--saffron)}
-.links{display:flex;gap:32px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:2px;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--saffron);cursor:pointer;font-family:inherit;transition:.2s}
-.btn.p{background:var(--saffron);color:#1a1208}.btn.p:hover{background:#ffb653}
-.btn.o{color:var(--saffron);background:transparent}.btn.o:hover{background:rgba(240,162,59,.1)}
-.hero{position:relative;min-height:760px;display:flex;align-items:center;overflow:hidden;
- background:#14100d;border-bottom:1px solid var(--line)}
-.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;width:100%}
-.kicker{color:var(--saffron);letter-spacing:.3em;text-transform:uppercase;font-size:13px;font-weight:700}
-h1,h2,h3{font-family:"Cormorant Garamond",serif;font-weight:500;line-height:1.02}
-h1{font-size:92px;margin:18px 0 22px}h1 i{color:var(--saffron)}
-.lead{font-size:19px;color:var(--muted);max-width:500px}
-.cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
-.plate{width:100%;max-width:460px;aspect-ratio:1;justify-self:center}
-.meta{display:flex;gap:40px;margin-top:46px;color:var(--muted);font-size:14px}.meta b{display:block;color:var(--ink);font-size:15px}
-section{padding:110px 0}
-h2{font-size:58px;margin:12px 0 16px}
-.sub{color:var(--muted);font-size:18px;max-width:560px}
-.story .wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
-.quote{font-family:"Cormorant Garamond",serif;font-size:32px;font-style:italic;line-height:1.3;border-left:2px solid var(--saffron);padding-left:28px}
-.quote small{display:block;font-family:Manrope;font-style:normal;font-size:14px;color:var(--muted);margin-top:16px}
-.menu{background:var(--panel)}
-.tabs{display:flex;gap:6px;margin:34px 0 30px;flex-wrap:wrap}
-.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:10px 20px;font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-radius:2px}
-.tabs button.on{border-color:var(--saffron);color:var(--saffron)}
-.dishes{display:grid;grid-template-columns:1fr 1fr;gap:0 70px}
-.dish{display:flex;gap:14px;align-items:baseline;padding:20px 0;border-bottom:1px dashed var(--line)}
-.dish h3{font-size:25px;margin:0;font-weight:700}.dish p{margin:4px 0 0;color:var(--muted);font-size:15px}
-.dish .dots{flex:1}.dish .pr{color:var(--saffron);font-weight:700;font-size:17px;white-space:nowrap}
-.dish small{color:var(--saffron);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-left:8px;border:1px solid rgba(240,162,59,.4);padding:2px 6px;border-radius:2px}
-.pane{display:none}.pane.on{display:block}
-.tasting{margin-top:50px;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px 34px;border:1px solid var(--saffron);flex-wrap:wrap}
-.tasting h3{font-size:32px;margin:0}.tasting p{margin:4px 0 0;color:var(--muted)}
-.gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:12px;margin-top:40px}
-.tile{border-radius:2px;position:relative;overflow:hidden}
-.tile span{position:absolute;left:16px;bottom:14px;font-family:"Cormorant Garamond",serif;font-size:22px}
-.t1{grid-row:span 2;background:radial-gradient(circle at 40% 40%,#f0a23b,#7a2e14 70%)}
-.t2{background:radial-gradient(circle at 60% 40%,#e9d7b9,#5a4632 75%)}
-.t3{background:radial-gradient(circle at 50% 50%,#9ac46b,#2f4220 75%)}
-.t4{grid-column:span 2;background:linear-gradient(120deg,#3b1d12,#d9542b 60%,#f0a23b)}
-.t5{grid-column:span 2;background:radial-gradient(circle at 30% 60%,#c43c2a,#2a0f0a 70%)}
-.press{display:flex;justify-content:space-around;flex-wrap:wrap;gap:30px;padding:50px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-family:"Cormorant Garamond",serif;font-size:22px;font-style:italic;text-align:center}
-.press b{display:block;font-style:normal;font-family:Manrope;font-size:12px;letter-spacing:.2em;color:var(--saffron);margin-bottom:6px}
-.res .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px}
-.hours div{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
-.hours span{color:var(--muted)}
-form{background:var(--panel);padding:38px;border:1px solid var(--line)}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-label{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
-input,select{width:100%;background:transparent;border:1px solid var(--line);color:var(--ink);padding:13px;font:inherit;border-radius:2px;color-scheme:dark}
-input:focus,select:focus{outline:1px solid var(--saffron)}
-form .btn{width:100%;margin-top:24px}
-.ok{display:none;margin-top:16px;color:var(--saffron)}
-.tonight{background:#f3e9d8;color:#2a1f17;padding:34px 34px 28px;max-width:430px;justify-self:end;width:100%;transform:rotate(1.2deg);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
-.tonight .th{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;border-bottom:1px solid #2a1f17;padding-bottom:10px}
-.tonight h3{font-size:30px;margin:20px 0 8px;font-style:italic}
-.tonight ol{list-style:none;padding:0;margin:0}.tonight li{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px dotted #9c8a73}
-.tonight li b{font-weight:700;font-size:15px}.tonight li em{grid-column:1;font-style:normal;font-size:13px;color:#6d5a45}.tonight li span{grid-row:1/3;grid-column:2;align-self:center;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:700;color:#b5401c}
-.tonight .sign{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:20px;text-align:right;margin:16px 0 0}
-.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border-top:1px solid var(--saffron)}
-.ev div{padding:28px 28px 10px 0}.ev div+div{padding-left:28px;border-left:1px solid var(--line)}
-.ev small{color:var(--saffron);letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:700}.ev h3{font-size:32px;margin:10px 0 8px}.ev p{color:var(--muted);margin:0}
-@media(max-width:900px){.ev{grid-template-columns:1fr}.ev div+div{border-left:0;padding-left:0;border-top:1px solid var(--line)}.tonight{transform:none;justify-self:stretch}}
-footer{padding:50px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-@media(max-width:900px){.hero .wrap,.story .wrap,.res .wrap,.dishes{grid-template-columns:1fr}h1{font-size:58px}h2{font-size:42px}.links{display:none}.plate{max-width:300px}.gallery{grid-template-columns:1fr 1fr}.t4,.t5{grid-column:span 2}section{padding:72px 0}.hero{padding:120px 0 60px}.row3{grid-template-columns:1fr}}
+@font-face{font-family:"Shrikhand";src:url(fonts/shrikhand.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --saffron:#f0ae2e;
+  --saffron-dk:#d9931a;
+  --chilli:#c4321e;
+  --chilli-dk:#a32615;
+  --char:#241a16;        /* charcoal ink */
+  --label:#fdfbf6;       /* label stock */
+  --leaf:#2e5b3c;
+  --soft:#5d4d44;
+  --display:"Shrikhand",Georgia,serif;
+  --sans:"Hanken Grotesk",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--saffron);color:var(--char);font:400 17px/1.55 var(--sans)}
+::selection{background:var(--char);color:var(--saffron)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+:focus-visible{outline:2.5px solid var(--char);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:400;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:1220px;margin:0 auto;padding-inline:32px}
+.d{font-family:var(--display);font-weight:400;letter-spacing:-.005em}
+.num{font-variant-numeric:tabular-nums}
+
+.notice{background:var(--char);color:#e9d9c3;font-size:13.5px;text-align:center;padding:8px 16px}
+.notice a{color:#fff}
+
+/* header */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:80px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-size:24px;white-space:nowrap}
+.bar nav{display:flex;gap:28px;align-items:center;font-weight:600;font-size:15.5px}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px var(--sans);text-decoration:none;border:0;cursor:pointer;padding:13px 22px;border-radius:999px;background:var(--char);color:var(--label);transition:background .2s,transform .2s}
+.btn:hover{background:var(--chilli)}
+.btn.alt{background:transparent;color:var(--char);box-shadow:inset 0 0 0 2px var(--char)}
+.btn.alt:hover{background:var(--char);color:var(--label)}
+
+/* hero: the front label and the back label */
+.hero{display:grid;grid-template-columns:1.25fr .9fr;gap:48px;padding-top:28px;padding-bottom:96px;align-items:start}
+.front{position:relative;background:var(--label);border-radius:46% 46% 22px 22px / 26% 26% 22px 22px;padding:88px 64px 0;text-align:center;box-shadow:0 0 0 2px var(--char),0 0 0 9px var(--label),0 0 0 11px var(--char),0 30px 60px -30px rgba(60,30,0,.55)}
+.front .flame{display:block;margin:0 auto 6px;color:var(--chilli)}
+.front .name{font-family:var(--display);font-weight:400;font-size:clamp(46px,5.4vw,78px);line-height:.95;color:var(--chilli)}
+.front .type{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px;font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.front .type::before,.front .type::after{content:"";width:36px;height:2px;background:var(--char)}
+.front .tagline{font-family:var(--sans);font-weight:800;font-size:clamp(28px,2.8vw,40px);line-height:1.08;letter-spacing:-.03em;margin:30px auto 0;max-width:16ch}
+.front .lead{max-width:40ch;margin:14px auto 0;color:var(--soft);font-size:17.5px}
+.strip{margin:34px -64px 0;border-top:2px solid var(--char);display:grid;grid-template-columns:1.2fr 1fr .8fr auto;text-align:left;border-radius:0 0 20px 20px;overflow:hidden}
+.strip label{display:grid;gap:2px;padding:12px 18px 14px;border-right:2px solid var(--char);cursor:pointer}
+.strip label span{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.strip select,.strip input{all:unset;font:700 17px var(--sans);cursor:pointer;min-width:0}
+.strip select{background-position:right 0 center}
+.strip label:focus-within{background:#fdf0d4}
+.strip button{border-radius:0;padding:0 26px;background:var(--chilli);font-size:16px}
+.strip button:hover{background:var(--chilli-dk)}
+.walkin{margin-top:16px;font-size:14.5px;font-weight:600;text-align:center}
+
+.back{background:var(--label);border-radius:14px;box-shadow:0 0 0 2px var(--char),0 30px 60px -30px rgba(60,30,0,.55);padding:26px 28px 24px;transform:rotate(1.6deg);margin-top:40px}
+.back .top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--char);padding-bottom:12px}
+.back .top h2{font-family:var(--display);font-size:32px;color:var(--chilli)}
+.back .top span{font-weight:700;font-size:13.5px;text-align:right;line-height:1.3}
+.back h3{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:18px 0 6px;color:var(--soft)}
+.dish{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding:7px 0;border-bottom:1px dashed #cdbfae}
+.dish b{font-weight:700}
+.dish small{grid-column:1;font-size:14px;color:var(--soft)}
+.dish .p{grid-row:1;grid-column:2;font-weight:700}
+.back .fine{margin-top:16px;font-size:12.5px;line-height:1.45;color:var(--soft)}
+
+/* story */
+.story{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;padding-top:40px;padding-bottom:112px}
+.story h2{font-family:var(--display);font-size:clamp(38px,4.4vw,60px);line-height:1}
+.story p{font-size:19px;margin-top:22px;max-width:46ch}
+.seal{justify-self:center;width:min(380px,90%);aspect-ratio:1;border-radius:50%;background:var(--char);color:var(--saffron);display:grid;place-items:center;text-align:center;padding:64px;position:relative;transform:rotate(-6deg)}
+.seal::before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed var(--saffron);opacity:.6}
+.seal q{font-family:var(--display);font-size:clamp(19px,1.8vw,23px);line-height:1.32;quotes:"“" "”"}
+.seal cite{display:block;margin-top:14px;font:800 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:#f6d79a}
+
+/* menu on chilli */
+.menu{background:var(--chilli);color:var(--label);padding:112px 0}
+.menu-h{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+.menu h2{font-family:var(--display);font-size:clamp(40px,5vw,68px);line-height:1}
+.menu-h p{max-width:34ch;font-size:18px;color:#fff3ee}
+.tabs{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap}
+.tabs button{all:unset;cursor:pointer;font:700 16px var(--sans);padding:11px 20px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--label);transition:background .2s,color .2s}
+.tabs button[aria-selected="true"]{background:var(--label);color:var(--chilli)}
+.tabs button:hover{background:rgba(253,251,246,.15)}
+.tabs button[aria-selected="true"]:hover{background:var(--label)}
+.tabs button:focus-visible{outline:2.5px solid var(--label);outline-offset:3px}
+.roll{margin-top:28px;overflow:hidden;perspective:1400px}
+.panel{position:relative;background:var(--label);color:var(--char);padding:52px 190px 48px 40px;display:grid;grid-template-columns:1fr 1fr;gap:6px 56px;transform-origin:50% 50% -600px;
+  -webkit-mask:radial-gradient(circle 8px at 12px 0,#0000 98%,#000) top/24px 51% repeat-x,radial-gradient(circle 8px at 12px 100%,#0000 98%,#000) bottom/24px 51% repeat-x;
+  mask:radial-gradient(circle 8px at 12px 0,#0000 98%,#000) top/24px 51% repeat-x,radial-gradient(circle 8px at 12px 100%,#0000 98%,#000) bottom/24px 51% repeat-x}
+.no{position:absolute;right:34px;top:50%;transform:translateY(-50%) rotate(-8deg);width:124px;height:124px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--chilli),inset 0 0 0 7px var(--label),inset 0 0 0 8.5px var(--chilli);color:var(--chilli);display:grid;place-content:center;text-align:center;line-height:1}
+.no span{font:800 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.no b{font-family:var(--display);font-weight:400;font-size:46px;line-height:1}
+.no small{font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;max-width:84px}
+.panel[hidden]{display:none}
+.has-js .panel.turn{animation:turn .7s var(--ease)}
+@keyframes turn{from{transform:rotateY(-24deg);opacity:.2}to{transform:none;opacity:1}}
+.panel .dish{padding:14px 0;border-bottom:1px dashed #cdbfae}
+.panel .dish b{font-size:19px}
+.panel .dish small{font-size:15.5px}
+.panel .dish .p{font-size:18px}
+.mk{display:inline-block;vertical-align:-2px;margin-left:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.key-line{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:#fff3ee;margin-top:14px}
+.key-line span{display:inline-flex;align-items:center;gap:6px}
+.key-line .mk{margin:0;background:var(--label);border-radius:4px;padding:2px;width:20px;height:20px}
+.tag{display:inline-block;font:800 11px var(--sans);letter-spacing:.06em;padding:2px 6px;border-radius:4px;margin-left:8px;vertical-align:2px;background:var(--leaf);color:#fff}
+.tag.v{background:transparent;color:var(--leaf);box-shadow:inset 0 0 0 1.5px var(--leaf)}
+.counter{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px;padding:24px 30px;border-radius:14px;box-shadow:inset 0 0 0 2px var(--label)}
+.counter h3{font-family:var(--display);font-size:28px}
+.counter p{color:#fff3ee;margin-top:4px}
+.counter .btn{background:var(--label);color:var(--chilli)}
+.counter .btn:hover{background:var(--char);color:var(--label)}
+
+/* evenings: three different labels */
+.eve{padding:112px 0}
+.eve h2{font-family:var(--display);font-size:clamp(40px,5vw,68px);line-height:1}
+.eve > .wrap > p{font-size:19px;margin-top:14px}
+.labels{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:36px;margin-top:56px;align-items:center}
+.lb{background:var(--label);padding:36px 30px;text-align:center;box-shadow:0 0 0 2px var(--char)}
+.lb .when{font-weight:800;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--chilli)}
+.lb h3{font-family:var(--display);font-size:30px;line-height:1.05;margin:0 0 6px}
+.lb .when{display:block;margin-bottom:12px}
+.lb p{color:var(--soft);font-size:16px}
+.lb .price{display:block;margin-top:14px;font-weight:800;font-size:18px}
+.lb.oval{border-radius:50%;aspect-ratio:1/1.08;display:flex;flex-direction:column;justify-content:center;padding:40px 46px}
+.lb.arch{border-radius:50% 50% 14px 14px / 34% 34% 14px 14px;padding-top:64px;background:var(--char);color:var(--label);box-shadow:0 0 0 2px var(--char)}
+.lb.arch .when{color:var(--saffron)}
+.lb.arch p{color:#d8c8b4}
+.lb.tag3{border-radius:14px;transform:rotate(2deg)}
+.press{display:flex;justify-content:center;gap:56px;flex-wrap:wrap;margin-top:80px;font-weight:600}
+.press figure{margin:0;text-align:center;max-width:230px}
+.press blockquote{margin:0;font-family:var(--display);font-size:20px;line-height:1.3}
+.press figcaption{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+.press-note{text-align:center;font-size:13.5px;margin-top:20px;color:var(--char)}
+
+/* visit + reserve */
+.visit{background:var(--char);color:var(--label);padding:112px 0}
+.vgrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:72px;align-items:start}
+.visit h2{font-family:var(--display);font-size:clamp(40px,5vw,64px);line-height:1;color:var(--saffron)}
+.visit .addr{font-size:19px;margin-top:20px;color:#e9dccb}
+.hours{margin-top:32px;border-top:2px solid #4a3c34}
+.hours div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #4a3c34;font-variant-numeric:tabular-nums}
+.hours dt{font-weight:700}.hours dd{margin:0;color:#e9dccb}
+form.res{background:var(--label);color:var(--char);border-radius:14px;padding:32px;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+form.res h3{grid-column:1/-1;font-family:var(--display);font-size:30px;color:var(--chilli)}
+.f{display:grid;gap:6px;grid-column:span 2}
+.f.w3{grid-column:span 3}
+.f.full{grid-column:1/-1}
+.f label{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.f select,.strip select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23241a16' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+input,select{accent-color:var(--chilli)}
+.f input,.f select{font:500 17px var(--sans);color:var(--char);background-color:#fff;border:2px solid var(--char);border-radius:10px;padding:10px 12px;width:100%}
+.f input:focus,.f select:focus{outline:none;box-shadow:0 0 0 3px var(--saffron)}
+.f [aria-invalid="true"]{border-color:var(--chilli)}
+form.res .btn{grid-column:1/-1;justify-self:start;background:var(--chilli)}
+form.res .btn:hover{background:var(--chilli-dk)}
+form .err,form .ok{grid-column:1/-1;display:none}
+form .err{color:var(--chilli);font-weight:600}
+form.bad .err,form.sent .ok{display:block}
+form .ok{font-weight:600}
+footer.site{background:var(--char);color:#cbb9a4;font-size:14px}
+footer.site .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:24px 32px;border-top:1px solid #4a3c34}
+
+@media (max-width:1000px){
+  .hero,.story,.vgrid{grid-template-columns:1fr;gap:56px}
+  .back{transform:none;margin-top:0}
+  .bar nav a:not(.btn){display:none}
+  .labels{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}
+  .panel{grid-template-columns:1fr;padding-right:170px}
+  .menu,.eve,.visit{padding:80px 0}
+}
+@media (max-width:620px){
+  .wrap{padding-inline:18px}
+  .mark{font-size:20px}
+  .front .type{letter-spacing:.1em;gap:10px}
+  .front .type::before,.front .type::after{width:18px}
+  .hero{padding-bottom:72px}
+  .front{padding:64px 22px 0;border-radius:46% 46% 18px 18px / 18% 18% 18px 18px}
+  .strip{margin:30px -22px 0;grid-template-columns:1fr 1fr}
+  .strip label:nth-child(2){border-right:0}
+  .strip label:nth-child(3){grid-column:1/-1;border-right:0;border-top:2px solid var(--char)}
+  .strip button{grid-column:1/-1;padding:16px}
+  .strip label:nth-child(1),.strip label:nth-child(2){border-bottom:0}
+  .panel{padding:40px 20px 120px}
+  .no{top:auto;bottom:22px;right:50%;transform:translateX(50%) rotate(-8deg);width:96px;height:96px}
+  .no b{font-size:34px}
+  form.res{grid-template-columns:1fr 1fr;padding:22px}
+  .f,.f.w3{grid-column:1/-1}
+  .f.half{grid-column:span 1}
+}
 </style>
 </head>
 <body>
-<div class="demo">Concept site by Kite Lab · Ember &amp; Saffron is a fictional restaurant · <a href="../#ember">read the case study</a></div>
-<nav><div class="wrap"><a class="logo" href="#">Ember <span>&amp;</span> Saffron</a><div class="links"><a href="#story">Story</a><a href="#menu">Menu</a><a href="#evenings">Evenings</a><a href="#reserve">Visit</a></div><a class="btn o" href="#reserve">Reserve</a></div></nav>
+<p class="notice">Concept site by Kite Lab. Ember &amp; Saffron is a fictional restaurant. <a href="/work/#ember">Read the case study</a></p>
 
-<header class="hero"><div class="wrap">
-  <div>
-    <div class="kicker">Modern Indian · Wood-fired</div>
-    <h1>Fire, spice <i>&amp;</i> slow evenings.</h1>
-    <p class="lead">Small plates from the tandoor, regional curries cooked overnight and a natural wine list built to stand up to chilli.</p>
-    <div class="cta"><a class="btn p" href="#reserve">Book a table</a><a class="btn o" href="#menu">See the menu</a></div>
-    <div class="meta"><div><b>Tue–Sun</b>5pm until late</div><div><b>Chef's counter</b>8 seats, 9 courses</div><div><b>Walk-ins</b>always welcome at the bar</div></div>
+<header class="wrap bar">
+  <a class="mark" href="#top" aria-label="Ember and Saffron, home">
+    <svg width="22" height="28" viewBox="0 0 22 28" aria-hidden="true"><path d="M11 2c1 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-4-1-8 1-12z" fill="#c4321e" stroke="#241a16" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    Ember &amp; Saffron
+  </a>
+  <nav aria-label="Main"><a href="#tonight">Tonight</a><a href="#menu">Menu</a><a href="#evenings">Evenings</a><a href="#visit">Visit</a><a class="btn" href="#reserve">Reserve</a></nav>
+</header>
+
+<main id="top" class="wrap hero">
+  <div class="front">
+    <svg class="flame" width="44" height="54" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 3c2 10 16 15 16 30a16 16 0 0 1-32 0c0-8 4-12 8-16 0 6 2 10 6 10-2-8-2-16 2-24z" fill="currentColor"/><path d="M22 30c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-3 0-6 1-8z" fill="#f0ae2e"/></svg>
+    <h1 class="name">Ember &amp; Saffron</h1>
+    <p class="type">Modern Indian · wood-fired</p>
+    <p class="tagline">Fire, spice and slow evenings.</p>
+    <p class="lead">Small plates from the tandoor, regional curries cooked overnight, and a natural wine list built to stand up to chilli.</p>
+    <form class="strip" id="quick" action="#reserve" aria-label="Find a table">
+      <label><span>Date</span><input type="date" id="q-date" required></label>
+      <label><span>Time</span><select id="q-time"><option>6:00pm</option><option>6:30pm</option><option>7:00pm</option><option selected>7:30pm</option><option>8:00pm</option><option>8:30pm</option><option>9:00pm</option></select></label>
+      <label><span>Guests</span><select id="q-guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7+</option></select></label>
+      <button class="btn" type="submit">Book a table</button>
+    </form>
   </div>
-  <aside class="tonight" aria-label="Tonight's specials">
-    <div class="th"><span>Tonight · Wed 16 Dec</span><span>No. 214</span></div>
+
+  <article class="back" id="tonight" aria-labelledby="t-h">
+    <div class="top"><h2 id="t-h">Tonight</h2><span>Wednesday 16 Dec<br>sheet no. 214</span></div>
     <h3>Off the coals</h3>
-    <ol>
-      <li><b>Hariyali lamb chops</b><em>coriander, green chilli, burnt lime</em><span>24</span></li>
-      <li><b>Kerala-style mussels</b><em>coconut, kokum, curry leaf, toast</em><span>17</span></li>
-      <li><b>Paneer shashlik</b><em>smoked peppers, mint yoghurt</em><span>15</span></li>
-    </ol>
+    <div class="dish"><b>Hariyali lamb chops <svg class="mk" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M3 4c3 0 4 2 5 5s3 5 8 5c-6 2-11 0-13-4C2 8 2 6 3 4z" fill="#c4321e" stroke="#241a16" stroke-width="1.3" stroke-linejoin="round"/><path d="M3 4C3 2 4 1 6 1" fill="none" stroke="#2e5b3c" stroke-width="1.5" stroke-linecap="round"/></svg><span class="vh">spicy</span></b><span class="p num">24</span><small>coriander, green chilli, burnt lime</small></div>
+    <div class="dish"><b>Kerala-style mussels</b><span class="p num">17</span><small>coconut, kokum, curry leaf, toast</small></div>
+    <div class="dish"><b>Paneer shashlik <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegetarian</span></b><span class="p num">15</span><small>smoked peppers, mint yoghurt</small></div>
     <h3>By the glass</h3>
-    <ol>
-      <li><b>Grüner Veltliner '23</b><em>Weingut Hiedler, Kamptal</em><span>12</span></li>
-      <li><b>Gamay '22, lightly chilled</b><em>Jean Foillard, Morgon</em><span>14</span></li>
-    </ol>
-    <p class="sign">Ravi &amp; the kitchen</p>
-  </aside>
-</div></header>
+    <div class="dish"><b>Grüner Veltliner '23</b><span class="p num">12</span><small>Weingut Hiedler, Kamptal</small></div>
+    <div class="dish"><b>Gamay '22, lightly chilled</b><span class="p num">14</span><small>Jean Foillard, Morgon</small></div>
+    <p class="fine">Tue–Sun from 5pm. Walk-ins always welcome at the bar. Chef's counter: 8 seats, 9 courses, Thursday to Saturday.</p>
+  </article>
+</main>
 
-<section class="story" id="story"><div class="wrap">
+<section class="wrap story" aria-labelledby="s-h">
   <div>
-    <div class="kicker">Our story</div>
-    <h2>A kitchen built around one fire.</h2>
-    <p class="sub">Chef Ravi Kapoor grew up between his grandmother's kitchen in Lucknow and the night markets of Mumbai. Ember &amp; Saffron cooks that food over charcoal and oak, with produce from three farms within 40 miles.</p>
+    <h2 id="s-h">A kitchen built around one fire.</h2>
+    <p>Chef Ravi Kapoor grew up between his grandmother's kitchen in Lucknow and the night markets of Mumbai. Ember &amp; Saffron cooks that food over charcoal and oak, with produce from three farms within 40 miles.</p>
   </div>
-  <div class="quote">"The best dal I've had outside India, and a tandoori cauliflower I still think about."<small>The City Table, restaurant of the month</small></div>
-</div></section>
+  <blockquote class="seal"><div><q>The best dal I've had outside India, and a tandoori cauliflower I still think about.</q><cite>The City Table · restaurant of the month (illustrative)</cite></div></blockquote>
+</section>
 
-<section class="menu" id="menu"><div class="wrap">
-  <div class="kicker">The menu</div>
-  <h2>Made for sharing.</h2>
-  <p class="sub">Order three or four plates for two. Dishes arrive when they're ready.</p>
-  <div class="tabs" role="tablist"><button class="on" data-t="small">Small plates</button><button data-t="fire">From the fire</button><button data-t="pots">Pots &amp; breads</button><button data-t="sweet">Sweet</button></div>
-  <div class="pane on" id="small"><div class="dishes">
-    <div class="dish"><div><h3>Pani puri, mango &amp; mint<small>V</small></h3><p>Crisp shells, spiced water poured at the table</p></div><span class="dots"></span><span class="pr">$9</span></div>
-    <div class="dish"><div><h3>Beetroot &amp; goat cheese tikki</h3><p>Tamarind, pickled shallot, curry leaf</p></div><span class="dots"></span><span class="pr">$12</span></div>
-    <div class="dish"><div><h3>Chilli-butter prawns</h3><p>Kashmiri chilli, garlic, lime, pao</p></div><span class="dots"></span><span class="pr">$16</span></div>
-    <div class="dish"><div><h3>Burrata chaat<small>V</small></h3><p>Yoghurt, pomegranate, sev, green chutney</p></div><span class="dots"></span><span class="pr">$14</span></div>
-  </div></div>
-  <div class="pane" id="fire"><div class="dishes">
-    <div class="dish"><div><h3>Tandoori cauliflower<small>VG</small></h3><p>Whole roasted, cashew cream, chilli oil</p></div><span class="dots"></span><span class="pr">$18</span></div>
-    <div class="dish"><div><h3>Lamb seekh kebab</h3><p>Smoked over oak, onion salad, mint</p></div><span class="dots"></span><span class="pr">$22</span></div>
-    <div class="dish"><div><h3>Malai chicken tikka</h3><p>Cream cheese, cardamom, charred lime</p></div><span class="dots"></span><span class="pr">$19</span></div>
-    <div class="dish"><div><h3>Ember-roasted sea bass</h3><p>Green masala, coconut, curry leaf</p></div><span class="dots"></span><span class="pr">$28</span></div>
-  </div></div>
-  <div class="pane" id="pots"><div class="dishes">
-    <div class="dish"><div><h3>Dal Ember<small>V</small></h3><p>Black lentils cooked overnight on the coals</p></div><span class="dots"></span><span class="pr">$14</span></div>
-    <div class="dish"><div><h3>Old Delhi butter chicken</h3><p>Smoked tomato, fenugreek, cream</p></div><span class="dots"></span><span class="pr">$24</span></div>
-    <div class="dish"><div><h3>Garlic &amp; nigella naan<small>V</small></h3><p>From the tandoor, brushed with ghee</p></div><span class="dots"></span><span class="pr">$5</span></div>
-    <div class="dish"><div><h3>Saffron pulao<small>VG</small></h3><p>Aged basmati, fried onion, whole spice</p></div><span class="dots"></span><span class="pr">$7</span></div>
-  </div></div>
-  <div class="pane" id="sweet"><div class="dishes">
-    <div class="dish"><div><h3>Cardamom kulfi<small>V</small></h3><p>Pistachio, rose, falooda</p></div><span class="dots"></span><span class="pr">$9</span></div>
-    <div class="dish"><div><h3>Jaggery tart</h3><p>Brown butter, sea salt, chai cream</p></div><span class="dots"></span><span class="pr">$11</span></div>
-  </div></div>
-  <div class="tasting"><div><h3>Chef's counter · 9 courses</h3><p>Thursday to Saturday, two seatings. $85 per guest, wine pairing $55.</p></div><a class="btn p" href="#reserve">Reserve the counter</a></div>
-</div></section>
-
-<section id="evenings"><div class="wrap">
-  <div class="kicker">Evenings</div><h2>Something on most nights.</h2>
-  <div class="ev">
-    <div><small>Every Sunday</small><h3>Lucknow thali</h3><p>Nine small bowls, two breads, kheer to finish. Served noon to 4pm, $32.</p></div>
-    <div><small>First Tuesday</small><h3>Natural wine &amp; tandoor</h3><p>Five wines from small growers, five plates off the fire. 24 seats, $75.</p></div>
-    <div><small>Fri &amp; Sat, 10pm</small><h3>Late bar</h3><p>Kati rolls, masala fries and chai old fashioneds until midnight. No booking.</p></div>
+<section class="menu" id="menu" aria-labelledby="m-h">
+  <div class="wrap">
+    <div class="menu-h"><h2 id="m-h">The menu</h2><p>Made for sharing. Order three or four plates for two. Dishes arrive when they're ready.</p></div>
+    <div class="tabs" role="tablist" aria-label="Menu sections">
+      <button role="tab" id="tab-0" aria-controls="p-0" aria-selected="true">Small plates</button>
+      <button role="tab" id="tab-1" aria-controls="p-1" aria-selected="false" tabindex="-1">From the fire</button>
+      <button role="tab" id="tab-2" aria-controls="p-2" aria-selected="false" tabindex="-1">Pots &amp; breads</button>
+      <button role="tab" id="tab-3" aria-controls="p-3" aria-selected="false" tabindex="-1">Sweet</button>
+    </div>
+    <p class="key-line"><span><svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg> vegetarian</span><span><svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="#2e5b3c" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#fdfbf6" stroke-width="1.4" stroke-linecap="round"/></svg> vegan</span><span><svg class="mk" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M3 4c3 0 4 2 5 5s3 5 8 5c-6 2-11 0-13-4C2 8 2 6 3 4z" fill="#c4321e" stroke="#241a16" stroke-width="1.3" stroke-linejoin="round"/><path d="M3 4C3 2 4 1 6 1" fill="none" stroke="#2e5b3c" stroke-width="1.5" stroke-linecap="round"/></svg> brings heat</span></p>
+    <div class="roll">
+      <div class="panel" role="tabpanel" id="p-0" aria-labelledby="tab-0">
+        <div class="no" aria-hidden="true"><span>No.</span><b>1</b><small>Small plates</small></div>
+        <div class="dish"><b>Pani puri, mango &amp; mint <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegetarian</span></b><span class="p num">9</span><small>Crisp shells, spiced water poured at the table</small></div>
+        <div class="dish"><b>Beetroot &amp; goat cheese tikki</b><span class="p num">12</span><small>Tamarind, pickled shallot, curry leaf</small></div>
+        <div class="dish"><b>Chilli-butter prawns <svg class="mk" width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M3 4c3 0 4 2 5 5s3 5 8 5c-6 2-11 0-13-4C2 8 2 6 3 4z" fill="#c4321e" stroke="#241a16" stroke-width="1.3" stroke-linejoin="round"/><path d="M3 4C3 2 4 1 6 1" fill="none" stroke="#2e5b3c" stroke-width="1.5" stroke-linecap="round"/></svg><span class="vh">spicy</span></b><span class="p num">16</span><small>Kashmiri chilli, garlic, lime, pao</small></div>
+        <div class="dish"><b>Burrata chaat <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegetarian</span></b><span class="p num">14</span><small>Yoghurt, pomegranate, sev, green chutney</small></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-1" aria-labelledby="tab-1" hidden>
+        <div class="no" aria-hidden="true"><span>No.</span><b>2</b><small>From the fire</small></div>
+        <div class="dish"><b>Tandoori cauliflower <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="#2e5b3c" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#fdfbf6" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegan</span></b><span class="p num">18</span><small>Whole roasted, cashew cream, chilli oil</small></div>
+        <div class="dish"><b>Lamb seekh kebab</b><span class="p num">22</span><small>Smoked over oak, onion salad, mint</small></div>
+        <div class="dish"><b>Malai chicken tikka</b><span class="p num">19</span><small>Cream cheese, cardamom, charred lime</small></div>
+        <div class="dish"><b>Ember-roasted sea bass</b><span class="p num">28</span><small>Green masala, coconut, curry leaf</small></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-2" aria-labelledby="tab-2" hidden>
+        <div class="no" aria-hidden="true"><span>No.</span><b>3</b><small>Pots &amp; breads</small></div>
+        <div class="dish"><b>Dal Ember <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegetarian</span></b><span class="p num">14</span><small>Black lentils cooked overnight on the coals</small></div>
+        <div class="dish"><b>Old Delhi butter chicken</b><span class="p num">24</span><small>Smoked tomato, fenugreek, cream</small></div>
+        <div class="dish"><b>Garlic &amp; nigella naan <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegetarian</span></b><span class="p num">5</span><small>From the tandoor, brushed with ghee</small></div>
+        <div class="dish"><b>Saffron pulao <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="#2e5b3c" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#fdfbf6" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegan</span></b><span class="p num">7</span><small>Aged basmati, fried onion, whole spice</small></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-3" aria-labelledby="tab-3" hidden>
+        <div class="no" aria-hidden="true"><span>No.</span><b>4</b><small>Sweet</small></div>
+        <div class="dish"><b>Cardamom kulfi <svg class="mk" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5C2 7 6 2.5 13.5 2.5 13.5 10 9 14 2.5 13.5z" fill="none" stroke="#2e5b3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l7-7" stroke="#2e5b3c" stroke-width="1.4" stroke-linecap="round"/></svg><span class="vh">vegetarian</span></b><span class="p num">9</span><small>Pistachio, rose, falooda</small></div>
+        <div class="dish"><b>Jaggery tart</b><span class="p num">11</span><small>Brown butter, sea salt, chai cream</small></div>
+      </div>
+    </div>
+    <div class="counter"><div><h3>Chef's counter · 9 courses</h3><p>Thursday to Saturday, two seatings. $85 per guest, wine pairing $55.</p></div><a class="btn" href="#reserve" data-occasion="Chef's counter">Reserve the counter</a></div>
   </div>
-  <div class="press" style="margin-top:70px"><div><b>THE CITY TABLE</b>"Restaurant of the month"</div><div><b>RIVERSIDE WEEKLY</b>"The dal is reason enough"</div><div><b>LOCAL EATS</b>"Book the counter. Trust us."</div></div>
-</div></section>
+</section>
 
-<section class="res" id="reserve"><div class="wrap">
-  <div>
-    <div class="kicker">Visit</div><h2>Find us, then find a table.</h2>
-    <p class="sub">17 Foundry Row, Riverside District. Two minutes from Riverside station.</p>
-    <div class="hours" style="margin-top:30px"><div>Tuesday – Thursday<span>5pm – 10:30pm</span></div><div>Friday – Saturday<span>5pm – 12am</span></div><div>Sunday<span>12pm – 9pm</span></div><div>Monday<span>Closed</span></div></div>
+<section class="eve" id="evenings" aria-labelledby="e-h">
+  <div class="wrap">
+    <h2 id="e-h">Something on most nights.</h2>
+    <p>No booking needed for the late bar. Everything else, ask for a table.</p>
+    <div class="labels">
+      <div class="lb oval"><h3>Lucknow thali</h3><span class="when">Every Sunday</span><p>Nine small bowls, two breads, kheer to finish. Noon to 4pm.</p><span class="price">$32</span></div>
+      <div class="lb arch"><h3>Natural wine &amp; tandoor</h3><span class="when">First Tuesday</span><p>Five wines from small growers, five plates off the fire. 24 seats.</p><span class="price">$75</span></div>
+      <div class="lb tag3"><h3>Late bar</h3><span class="when">Fri &amp; Sat, 10pm</span><p>Kati rolls, masala fries and chai old fashioneds until midnight.</p><span class="price">No booking</span></div>
+    </div>
+    <div class="press" aria-label="Press quotes, illustrative">
+      <figure><blockquote>“Restaurant of the month”</blockquote><figcaption>The City Table</figcaption></figure>
+      <figure><blockquote>“The dal is reason enough”</blockquote><figcaption>Riverside Weekly</figcaption></figure>
+      <figure><blockquote>“Book the counter. Trust us.”</blockquote><figcaption>Local Eats</figcaption></figure>
+    </div>
+    <p class="press-note">Press quotes are illustrative for this concept site.</p>
   </div>
-  <form onsubmit="event.preventDefault();this.querySelector('.ok').style.display='block'">
-    <div class="row3"><div><label for="d">Date</label><input id="d" type="date" required></div><div><label for="ti">Time</label><select id="ti"><option>6:00pm</option><option>6:30pm</option><option selected>7:00pm</option><option>7:30pm</option><option>8:00pm</option><option>8:30pm</option><option>9:00pm</option></select></div><div><label for="g">Guests</label><select id="g"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7+</option></select></div></div>
-    <label for="nm">Name</label><input id="nm" required placeholder="Your name">
-    <label for="em">Email</label><input id="em" type="email" required placeholder="you@email.com">
-    <label for="oc">Occasion</label><select id="oc"><option>None</option><option>Birthday</option><option>Anniversary</option><option>Business dinner</option><option>Chef's counter</option></select>
-    <button class="btn p" type="submit">Request table</button>
-    <div class="ok" role="status">Thank you. We'll confirm your table by email shortly. (Demo form)</div>
-  </form>
-</div></section>
+</section>
 
-<footer><div class="wrap"><span>© 2026 Ember &amp; Saffron (fictional)</span><span>Designed and built by Kite Lab</span></div></footer>
+<section class="visit" id="visit" aria-labelledby="v-h">
+  <div class="wrap vgrid">
+    <div>
+      <h2 id="v-h">Find us, then find a table.</h2>
+      <p class="addr">17 Foundry Row, Riverside District. Two minutes from Riverside station.</p>
+      <dl class="hours">
+        <div><dt>Tuesday – Thursday</dt><dd>5pm – 10:30pm</dd></div>
+        <div><dt>Friday – Saturday</dt><dd>5pm – 12am</dd></div>
+        <div><dt>Sunday</dt><dd>12pm – 9pm</dd></div>
+        <div><dt>Monday</dt><dd>Closed</dd></div>
+      </dl>
+    </div>
+    <form class="res" id="reserve" novalidate>
+      <h3>Request a table</h3>
+      <div class="f half"><label for="r-date">Date</label><input type="date" id="r-date" required></div>
+      <div class="f half"><label for="r-time">Time</label><select id="r-time"><option>6:00pm</option><option>6:30pm</option><option>7:00pm</option><option selected>7:30pm</option><option>8:00pm</option><option>8:30pm</option><option>9:00pm</option></select></div>
+      <div class="f"><label for="r-guests">Guests</label><select id="r-guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7+</option></select></div>
+      <div class="f w3"><label for="r-name">Name</label><input id="r-name" autocomplete="name" required></div>
+      <div class="f w3"><label for="r-email">Email</label><input id="r-email" type="email" autocomplete="email" required></div>
+      <div class="f full"><label for="r-occ">Occasion</label><select id="r-occ"><option>None</option><option>Birthday</option><option>Anniversary</option><option>Business dinner</option><option>Chef's counter</option></select></div>
+      <p class="err" role="alert">Add a date, your name and a valid email so we can confirm.</p>
+      <button class="btn" type="submit">Request table</button>
+      <p class="ok" role="status">Thank you. We'll confirm your table by email shortly. (Demo form, nothing was sent.)</p>
+    </form>
+  </div>
+</section>
+
+<footer class="site"><div class="wrap"><span>© 2026 Ember &amp; Saffron (fictional)</span><span>Designed and built by <a href="/work/">Kite Lab</a></span></div></footer>
+
 <script>
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
-});
-const d=document.getElementById('d');const t=new Date(Date.now()+864e5);d.value=t.toISOString().slice(0,10);d.min=new Date().toISOString().slice(0,10);
+(function(){
+  var d=new Date();var iso=function(x){return x.toISOString().slice(0,10)};
+  ['q-date','r-date'].forEach(function(id){var i=document.getElementById(id);i.min=iso(d);i.value=iso(d)});
+  document.getElementById('quick').addEventListener('submit',function(e){
+    e.preventDefault();
+    document.getElementById('r-date').value=document.getElementById('q-date').value;
+    document.getElementById('r-time').value=document.getElementById('q-time').value;
+    document.getElementById('r-guests').value=document.getElementById('q-guests').value;
+    document.getElementById('reserve').scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(function(){document.getElementById('r-name').focus({preventScroll:true})},600);
+  });
+  document.querySelectorAll('[data-occasion]').forEach(function(a){a.addEventListener('click',function(){document.getElementById('r-occ').value=a.dataset.occasion})});
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function sel(t){
+    tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;var p=document.getElementById(x.getAttribute('aria-controls'));p.hidden=!on;if(on){p.classList.remove('turn');void p.offsetWidth;p.classList.add('turn')}});
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){sel(t)});
+    t.addEventListener('keydown',function(e){var k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){var n=tabs[(i+k+tabs.length)%tabs.length];n.focus();sel(n)}});
+  });
+  var f=document.getElementById('reserve');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();var bad=false;
+    [['r-date',function(v){return !!v}],['r-name',function(v){return !!v.trim()}],['r-email',function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}]].forEach(function(c){var i=document.getElementById(c[0]);var ok=c[1](i.value);i.setAttribute('aria-invalid',!ok);if(!ok&&!bad){i.focus();bad=true}});
+    f.classList.toggle('bad',bad);f.classList.toggle('sent',!bad);
+  });
+})();
 </script>
 </body>
 </html>

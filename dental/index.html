@@ -4,190 +4,396 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinegrove Dental · Gentle family dentistry</title>
-<meta name="description" content="Gentle family and cosmetic dentistry with same-week appointments. Sample local business landing page.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="description" content="Pinegrove Dental: gentle family dentistry with same-week appointments and clear prices. Concept site.">
+<meta name="theme-color" content="#1e3a2c">
+<link rel="preload" href="fonts/alegreya-var.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('has-js')</script>
 <style>
-:root{--ink:#0f2a2a;--muted:#557070;--teal:#0e7c7b;--teal2:#0a5e5d;--mint:#e6f4f1;--sand:#fbf7f1;--line:#dde9e6;--gold:#f2b84b}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--sand);line-height:1.6}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-.demo{background:#111827;color:#e5e7eb;text-align:center;font-size:13px;padding:8px}.demo a{text-decoration:underline}
-.top{background:var(--teal2);color:#d5efec;font-size:14px}.top .wrap{display:flex;justify-content:space-between;padding:9px 24px;flex-wrap:wrap;gap:8px}
-nav{background:var(--sand);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
-.logo{font-family:Fraunces,serif;font-weight:700;font-size:24px;display:flex;align-items:center;gap:10px;color:var(--teal2)}
-.links{display:flex;gap:30px;font-weight:500}.links a:hover{color:var(--teal)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:700;border:2px solid transparent;cursor:pointer;font:inherit;font-weight:700;transition:.2s}
-.btn.p{background:var(--teal);color:#fff}.btn.p:hover{background:var(--teal2)}
-.btn.o{border-color:var(--teal);color:var(--teal)}.btn.o:hover{background:var(--mint)}
-.hero{padding:70px 0 90px}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
-h1,h2,h3{font-family:Fraunces,serif;font-weight:700;letter-spacing:-.01em}
-h1{font-size:60px;line-height:1.04;margin:16px 0 20px}h1 em{font-style:normal;color:var(--teal)}
-.lead{font-size:19px;color:var(--muted);max-width:520px}
-.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:14px;font-weight:500}
-.stars{color:var(--gold);letter-spacing:2px}
-.cta{display:flex;gap:12px;margin:30px 0;flex-wrap:wrap}
-.trust{display:flex;gap:28px;flex-wrap:wrap;color:var(--muted);font-size:15px}.trust b{display:block;color:var(--ink);font-size:24px;font-family:Fraunces,serif}
-.art{position:relative;aspect-ratio:1/1.05;border-radius:200px 200px 32px 32px;background:linear-gradient(160deg,#bfe5df,#7cc3bb);overflow:hidden}
-.art svg{position:absolute;inset:0;width:100%;height:100%}
-.float{position:absolute;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 18px 40px -18px rgba(15,42,42,.4);font-size:14px}
-.float b{display:block;font-size:16px}
-.f1{left:-30px;bottom:60px}.f2{right:-20px;top:70px}
-.cal{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 30px 60px -40px rgba(15,42,42,.45)}
-.calhd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}.calhd b{font-family:Fraunces,serif;font-size:22px}.calhd span{color:var(--muted);font-size:14px}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.days div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
-.days small{display:block;color:var(--muted);font-size:12px}.days b{display:block;font-size:20px}.days i{font-style:normal;font-size:11px;color:var(--teal);font-weight:700}.days i.full{color:#b0b9b8}
-.days .sel{background:var(--teal);border-color:var(--teal);color:#fff}.days .sel small,.days .sel i{color:#d5efec}
-.times{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.times span{border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500}.times .t{border:2px solid var(--teal);color:var(--teal2)}
-.who{display:flex;gap:12px;align-items:center;background:var(--sand);border-radius:12px;padding:12px;margin-bottom:16px}.who b{display:block;font-size:15px}.who span{font-size:13px;color:var(--muted)}
-section{padding:90px 0}
-.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
-h2{font-size:42px;margin:10px 0 14px;line-height:1.12}
-.sub{color:var(--muted);font-size:18px;max-width:600px}
-.services{background:#fff}
-.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:44px}
-.svc{border:1px solid var(--line);border-radius:6px;padding:26px;background:var(--sand);transition:.2s}
-.svc:hover{background:var(--mint);transform:translateY(-3px)}
-.svc{border-top:3px solid var(--teal)}
-.svc h3{font-size:20px;margin:0 0 6px}.svc p{margin:0;color:var(--muted);font-size:15px}.svc small{display:block;margin-top:12px;font-weight:700;color:var(--teal)}
-.why .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-.list{display:grid;gap:18px;margin-top:26px}
-.list div{display:flex;gap:16px}.list span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
-.list b{display:block}.list p{margin:2px 0 0;color:var(--muted)}
-.team{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.doc{background:#fff;border-radius:22px;padding:22px;border:1px solid var(--line)}
-.ava{width:64px;height:64px;border-radius:50%;margin-bottom:12px}
-.doc b{display:block;font-family:Fraunces,serif;font-size:18px}.doc small{color:var(--muted)}
-.reviews{background:var(--teal2);color:#fff}
-.reviews .sub{color:#b9dedb}
-.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
-.rv{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:26px}
-.rv p{margin:10px 0 16px;font-size:17px}.rv small{color:#b9dedb}
-.book .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:start}
-.info{display:grid;gap:14px;margin-top:24px}.info div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.info b{display:block}.info span{color:var(--muted)}
-form{background:#fff;border-radius:26px;padding:34px;border:1px solid var(--line);box-shadow:0 30px 60px -40px rgba(15,42,42,.4)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--sand)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
-.slots{display:flex;gap:8px;flex-wrap:wrap}.slots label{margin:0}
-.slots input{display:none}.slots span{display:inline-block;padding:9px 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer;font-weight:500;font-size:14px}
-.slots input:checked+span{background:var(--teal);color:#fff;border-color:var(--teal)}
-form .btn{width:100%;margin-top:22px}
-.ok{display:none;margin-top:14px;padding:14px;border-radius:12px;background:var(--mint);color:var(--teal2);font-weight:600}
-footer{background:var(--ink);color:#a9c1bf;padding:44px 0;font-size:14px}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@font-face{font-family:"Alegreya";src:url(fonts/alegreya-var.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Alegreya";src:url(fonts/alegreya-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Alegreya Sans SC";src:url(fonts/alegreyasanssc-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Alegreya Sans SC";src:url(fonts/alegreyasanssc-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --cloth:#1e3a2c;        /* pine bookcloth */
+  --cloth-2:#244634;
+  --cloth-ink:#c3d3c4;    /* secondary text on cloth */
+  --page:#f8f8f3;         /* plate paper */
+  --ink:#1b231e;
+  --soft:#56635a;
+  --line:#c9d0c6;
+  --resin:#e3a33b;        /* resin amber: open slots, primary action */
+  --resin-dk:#b97b17;
+  --serif:"Alegreya",Georgia,serif;
+  --sc:"Alegreya Sans SC",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--cloth);color:var(--ink);font:400 18.5px/1.55 var(--serif)}
+::selection{background:var(--resin);color:var(--ink)}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--resin);outline-offset:3px}
+h1,h2,h3{font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:32px}
+.sc{font-family:var(--sc);font-weight:500;letter-spacing:.04em}
+.num{font-variant-numeric:lining-nums tabular-nums}
+
+/* cloth texture: a fine weave */
+.cloth{background-color:var(--cloth);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v1H0zM3 3h3v1H3z' fill='%23ffffff' fill-opacity='.035'/%3E%3Cpath d='M1 3v3H0V3zM4 0v3H3V0z' fill='%23000000' fill-opacity='.06'/%3E%3C/svg%3E")}
+
+.notice{background:#14281e;color:var(--cloth-ink);font:500 14px var(--sc);letter-spacing:.03em;text-align:center;padding:8px 16px}
+.notice a{color:#fff}
+
+/* header */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:84px;border-bottom:1px solid #3a5a48}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;font-size:25px;font-weight:700;letter-spacing:-.01em}
+.mark small{display:block;font:500 13px var(--sc);letter-spacing:.08em;color:var(--cloth-ink);margin-top:-3px}
+.bar nav{display:flex;gap:28px;align-items:center;font:500 16px var(--sc);letter-spacing:.04em}
+.bar nav a{text-decoration:none;color:var(--cloth-ink)}
+.bar nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px var(--sc);letter-spacing:.04em;text-decoration:none;border:0;cursor:pointer;padding:12px 20px;border-radius:3px;background:var(--resin);color:var(--ink);transition:background .2s}
+.btn:hover{background:#f0b552}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #6f8d7b}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.bar nav .tel{color:#fff}
+.bar nav a.btn{color:var(--ink)}
+
+/* hero */
+.hero{position:relative;overflow:clip;display:grid;grid-template-columns:1fr 1.05fr;gap:64px;padding-top:64px;padding-bottom:110px;align-items:start}
+.branch{position:absolute;right:0;bottom:-30px;width:min(400px,70vw);color:#3d6450;pointer-events:none}
+.hero > div{position:relative}
+.rating{margin-top:22px;display:flex;align-items:center;gap:10px;font:500 15px var(--sc);letter-spacing:.04em;color:var(--cloth-ink)}
+.rating svg{color:var(--resin)}
+.hero h1{font-size:clamp(44px,4.8vw,68px);line-height:1;letter-spacing:-.02em;margin-top:20px;font-weight:800}
+.hero h1 em{font-style:normal;font-weight:500;color:var(--resin)}
+.lead{font-size:21px;line-height:1.5;color:#dfe7df;max-width:31ch;margin-top:24px}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.hero .plate{grid-column:2;grid-row:1/span 2}
+.hk{grid-column:1;grid-row:2}
+.keys{list-style:none;padding:0;margin:0;max-width:420px;border-top:1px solid #3a5a48}
+.keys li{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid #3a5a48;color:var(--cloth-ink);font-size:17px}
+.keys li::after{content:"";order:2;flex:1;border-bottom:1px dotted #5d7d6a;transform:translateY(-4px)}
+.keys b{order:3;color:#fff;font-weight:700}
+
+/* plates */
+.plate{background:var(--page);color:var(--ink);border-radius:2px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 26px 50px -28px rgba(0,0,0,.6);position:relative}
+.plate-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 28px 14px;border-bottom:1px solid var(--line);font:500 14px var(--sc);letter-spacing:.03em;color:var(--soft)}
+.plate-h b{font-weight:700;color:var(--ink)}
+.ribbon{position:absolute;top:var(--rt,52px);right:34px;width:20px;height:28px;background:var(--resin);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transition:right .6s var(--ease)}
+
+/* slot picker */
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:34px 28px 0}
+.day{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:12px 4px 10px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,box-shadow .2s}
+.day b{display:block;font:700 15px var(--sc);letter-spacing:.05em}
+.day span{display:block;font-size:24px;font-weight:700;line-height:1.1}
+.day small{display:block;font:500 13px var(--sc);color:var(--soft);letter-spacing:.03em;margin-top:2px}
+.day:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.day[aria-pressed="true"]{background:var(--cloth);color:#fff;box-shadow:none}
+.day[aria-pressed="true"] small{color:var(--cloth-ink)}
+.day:disabled{cursor:not-allowed;color:#9aa39c;background:repeating-linear-gradient(-45deg,transparent 0 6px,#e8ebe5 6px 7px);box-shadow:inset 0 0 0 1px #e2e5df}
+.day:focus-visible{outline:2px solid var(--resin);outline-offset:2px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;padding:18px 28px 6px;min-height:68px}
+.slot{all:unset;box-sizing:border-box;cursor:pointer;font:700 17px var(--serif);font-variant-numeric:lining-nums tabular-nums;padding:9px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--resin);transition:background .2s}
+.slot:hover{background:#fbecd1}
+.slot[aria-pressed="true"]{background:var(--resin)}
+.slot:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.choice{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 28px 24px;margin-top:12px;border-top:1px solid var(--line)}
+.choice p{font-size:16.5px;color:var(--soft);line-height:1.4}
+.choice p b{color:var(--ink)}
+.choice .btn{flex:none}
+.plate-f{padding:0 28px 18px;font:500 13.5px var(--sc);letter-spacing:.04em;color:var(--soft)}
+
+/* sections on paper */
+.paper{background:var(--page);color:var(--ink)}
+section{padding:112px 0}
+.sh{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:end;margin-bottom:56px}
+.sh h2{font-size:clamp(36px,4vw,54px);line-height:1.04;font-weight:800}
+.sh p{font-size:20px;color:var(--soft);max-width:48ch}
+.cap{font:500 15px var(--sc);letter-spacing:.03em;color:var(--soft);margin-bottom:12px}
+.cap b{color:var(--ink);font-weight:700}
+.label{font:500 15px var(--sc);letter-spacing:.03em;color:var(--soft);display:block;margin-bottom:14px}
+
+/* services key */
+.key{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;border-top:2px solid var(--ink)}
+.key div{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.key div::after{content:"";order:1;border-bottom:1.5px dotted #a9b3a8;transform:translateY(-5px)}
+.key h3{order:0}.key .pr{order:2}.key p{order:3}
+.key h3{font-size:22px;font-weight:700}
+.key .pr{font:700 18px var(--serif);font-variant-numeric:lining-nums;white-space:nowrap}
+.key .pr.free{color:#85560a}
+.key p{grid-column:1/-1;color:var(--soft);font-size:17px}
+
+/* why: field notes */
+.whyplate{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center;border-top:2px solid var(--ink);padding-top:40px}
+.draw{margin:0}
+.draw svg{width:100%;max-width:300px;display:block;margin:0 auto}
+.draw figcaption{font-size:16px;color:var(--soft);margin-top:16px;text-align:center;font-style:italic}
+.draw figcaption b{font:700 14px var(--sc);font-style:normal;color:var(--ink);letter-spacing:.03em}
+.keyed{margin:0}
+.keyed div{padding:22px 0;border-bottom:1px solid var(--line)}
+.keyed div:first-child{padding-top:0}
+.keyed dt{font-size:26px;font-weight:800;line-height:1.15}
+.keyed dd{margin:8px 0 0;color:var(--soft);font-size:18.5px;max-width:46ch}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink)}
+.team div{padding:26px 24px 8px 0}
+.team div+div{padding-left:24px;border-left:1px solid var(--line)}
+.team .mono{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--cloth);font:700 22px var(--serif);color:var(--cloth);margin-bottom:18px}
+.team h3{font-size:22px}
+.team p{font:500 15px var(--sc);letter-spacing:.04em;color:var(--soft);margin-top:4px}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:56px;align-items:start}
+.reviews blockquote{margin:0}
+.reviews blockquote p{font-size:21px;line-height:1.45}
+.reviews blockquote:first-child p{font-size:clamp(26px,2.6vw,34px);line-height:1.25;font-style:italic}
+.reviews footer{font:500 15px var(--sc);letter-spacing:.04em;color:var(--cloth-ink);margin-top:14px}
+.reviews svg{color:var(--resin);margin-bottom:12px}
+
+/* booking */
+.book{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
+.book h2{font-size:clamp(36px,4vw,54px);line-height:1.04;font-weight:800}
+.book .lead{color:#dfe7df}
+.visit{margin-top:36px;border-top:1px solid #3a5a48}
+.visit div{padding:14px 0;border-bottom:1px solid #3a5a48;font-size:17.5px}
+.visit dt{font:500 14px var(--sc);letter-spacing:.06em;color:var(--cloth-ink)}
+.visit dd{margin:2px 0 0}
+form.req{padding:26px 28px 28px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f{display:grid;gap:6px}
+.f.full{grid-column:1/-1}
+.f label{font:500 15px var(--sc);letter-spacing:.05em;color:var(--soft)}
+.f input,.f select,.f textarea{font:400 18px var(--serif);color:var(--ink);background:#fff;border:1px solid #b7c0b5;border-radius:3px;padding:11px 12px;width:100%}
+.f textarea{min-height:92px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--cloth);box-shadow:0 0 0 3px rgba(227,163,59,.45)}
+.f [aria-invalid="true"]{border-color:#a3352a}
+.picked{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:3px;background:#f3ead8;font-size:17px}
+.picked button{all:unset;cursor:pointer;font:500 14px var(--sc);letter-spacing:.05em;text-decoration:underline;text-underline-offset:.2em}
+.picked.none{background:transparent;box-shadow:inset 0 0 0 1px dashed var(--line);color:var(--soft)}
+form .err{grid-column:1/-1;color:#a3352a;font-size:16px;display:none}
+form.bad .err{display:block}
+form .ok{grid-column:1/-1;display:none;font-size:18px}
+form.sent .ok{display:block}
+form .go{grid-column:1/-1;justify-self:start}
+
+footer.site{color:var(--cloth-ink);font:500 14.5px var(--sc);letter-spacing:.04em}
+footer.site .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:26px 32px;border-top:1px solid #3a5a48}
+
 .sticky{display:none}
-@media(max-width:900px){.hero .wrap,.why .wrap,.book .wrap,.rgrid{grid-template-columns:1fr}.sgrid{grid-template-columns:1fr 1fr}h1{font-size:42px}h2{font-size:32px}.links{display:none}.f1{left:10px}.f2{right:10px}section{padding:64px 0}
-.sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.25)}}
-@media(max-width:520px){.sgrid,.two,.team{grid-template-columns:1fr}}
+
+@media (max-width:980px){
+  .hero,.sh,.book,.reviews{grid-template-columns:1fr;gap:44px}
+  .hero .plate,.hk{grid-column:auto;grid-row:auto}
+  .bar nav a:not(.btn){display:none}
+  .whyplate{grid-template-columns:1fr;gap:36px}
+  .team{grid-template-columns:1fr 1fr}
+  .team div:nth-child(3){padding-left:0;border-left:0}
+  .key{grid-template-columns:1fr}
+  section{padding:80px 0}
+  .branch{width:min(300px,70vw);left:auto;right:0;bottom:auto;top:-40px;transform:scaleX(-1);opacity:.7}
+}
+@media (max-width:600px){
+  .wrap{padding-inline:18px}
+  .bar{height:72px}
+  .bar nav .btn{display:none}
+  .mark{font-size:21px}
+  .hero{padding-top:40px;padding-bottom:64px}
+  .lead{font-size:19px}
+  .days{gap:6px;padding:30px 16px 0}
+  .day span{font-size:20px}
+  .day small{font-size:12px}
+  .slots,.choice,.plate-h,.plate-f{padding-left:16px;padding-right:16px}
+  .choice{flex-direction:column;align-items:stretch}
+  .team{grid-template-columns:1fr}
+  .team div,.team div+div{padding-left:0;border-left:0}
+  .team div+div{border-top:1px solid var(--line)}
+  form.req{grid-template-columns:1fr;padding:20px 16px}
+  .sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .4s var(--ease)}
+  .sticky.hide{transform:translateY(120px)}
+  footer.site .wrap{padding-bottom:90px}
+}
 </style>
 </head>
-<body>
-<div class="demo">Concept site by Kite Lab · Pinegrove Dental is a fictional practice · <a href="../#pinegrove">read the case study</a></div>
-<div class="top"><div class="wrap"><span>Mon–Sat 8am–7pm · Emergency slots every day</span><span>Call (555) 014-2290</span></div></div>
-<nav><div class="wrap">
-  <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 3c-4-3-11-1-11 6 0 6 3 8 4 14 .5 3 3 4 4 0l1-5c.5-2 3.5-2 4 0l1 5c1 4 3.5 3 4 0 1-6 4-8 4-14 0-7-7-9-11-6z" fill="#0e7c7b"/></svg>Pinegrove Dental</a>
-  <div class="links"><a href="#services">Services</a><a href="#why">Our team</a><a href="#reviews">Reviews</a><a href="#book">Contact</a></div>
-  <a class="btn p" href="#book">Book a visit</a>
-</div></nav>
+<body class="cloth">
+<p class="notice">Concept site by Kite Lab. Pinegrove Dental is a fictional practice. <a href="/work/#pinegrove">Read the case study</a></p>
 
-<header class="hero"><div class="wrap">
+<header class="wrap bar">
+  <a class="mark" href="#top" aria-label="Pinegrove Dental, home">
+    <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 2v36" stroke="#e3a33b" stroke-width="2" stroke-linecap="round"/><path d="M17 8l-7 6M17 8l7 6M17 15l-10 8M17 15l10 8M17 23l-13 9M17 23l13 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+    <span>Pinegrove Dental<small>family dentistry · 48 cedar lane</small></span>
+  </a>
+  <nav aria-label="Main"><a href="#services">Prices</a><a href="#team">Team</a><a href="#reviews">Reviews</a><a class="tel" href="tel:+15550142290">(555) 014-2290</a><a class="btn" href="#book">Book a visit</a></nav>
+</header>
+
+<main id="top" class="wrap hero">
+  <svg class="branch" viewBox="0 0 440 400" aria-hidden="true"><path d="M10 380Q170 170 420 40M150 245Q240 250 330 300M95 300Q60 230 60 150" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 371l3 -35M17 371l34 -10M24 362l4 -36M24 362l35 -10M31 353l0 -44M31 353l43 -10M39 344l2 -41M39 344l39 -12M46 335l6 -42M46 335l40 -12M53 327l2 -51M53 327l50 -10M61 318l7 -51M61 318l50 -13M68 309l4 -51M68 309l51 -8M76 301l10 -55M76 301l55 -11M84 292l7 -55M84 292l54 -13M92 284l11 -54M92 284l54 -7M100 276l8 -60M100 276l59 -12M108 268l9 -62M108 268l62 -7M116 260l10 -62M116 260l62 -11M124 252l11 -60M124 252l60 -12M132 244l8 -58M132 244l57 -12M141 236l10 -55M141 236l55 -9M149 228l13 -61M149 228l62 -9M158 220l18 -67M158 220l69 -8M166 213l12 -58M166 213l59 -8M175 205l12 -61M175 205l61 -7M184 197l12 -64M184 197l64 -9M192 190l17 -56M192 190l58 -2M201 183l19 -62M201 183l65 -5M210 175l16 -57M210 175l59 -7M220 168l15 -64M220 168l66 2M229 161l15 -64M229 161l66 -7M238 154l14 -58M238 154l60 1M248 147l15 -59M248 147l61 1M257 140l22 -61M257 140l65 -3M267 133l22 -55M267 133l59 -0M276 127l23 -60M276 127l64 -4M286 120l20 -48M286 120l52 4M296 113l21 -51M296 113l55 -1M306 107l22 -56M306 107l60 0M316 100l21 -44M316 100l49 0M326 94l23 -49M326 94l54 -0M336 88l21 -45M336 88l50 7M346 81l17 -41M346 81l44 6M356 75l15 -43M356 75l46 4M367 69l18 -39M367 69l43 1M377 63l19 -38M377 63l42 7M388 57l19 -40M388 57l44 2M398 51l17 -33M398 51l37 3M409 46l14 -32M409 46l35 3M160 246l16 -11M160 246l15 13M170 247l23 -13M170 247l18 19M180 248l23 -14M180 248l19 19M190 249l26 -11M190 249l21 19M200 251l29 -15M200 251l21 25M210 253l28 -13M210 253l19 24M220 256l31 -14M220 256l22 26M230 258l32 -13M230 258l23 26M240 261l34 -14M240 261l24 28M250 264l34 -13M250 264l21 31M260 268l28 -10M260 268l18 24M270 272l34 -10M270 272l21 28M280 276l28 -7M280 276l15 24M290 280l29 -8M290 280l16 25M300 285l23 -6M300 285l13 20M310 289l26 -3M310 289l11 23M320 295l22 -4M320 295l10 20M90 290l-18 -11M90 290l5 -20M86 280l-19 -10M86 280l6 -21M82 270l-21 -14M82 270l5 -24M78 259l-20 -14M78 259l7 -23M74 249l-25 -18M74 249l8 -30M71 238l-23 -17M71 238l10 -27M69 228l-21 -17M69 228l12 -24M66 217l-20 -18M66 217l11 -25M64 206l-21 -22M64 206l12 -28M63 195l-20 -18M63 195l11 -24M62 184l-15 -17M62 184l13 -19M61 173l-14 -17M61 173l13 -18M60 161l-11 -17M60 161l12 -16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
   <div>
-    <span class="badge"><span class="stars">★★★★★</span> 4.9 from 612 patient reviews</span>
-    <h1>Gentle dentistry for <em>the whole family.</em></h1>
-    <p class="lead">Same-week appointments, clear prices up front and a team that's famous for calming nervous patients. New patients welcome.</p>
-    <div class="cta"><a class="btn p" href="#book">Book your first visit</a><a class="btn o" href="tel:5550142290">Call (555) 014-2290</a></div>
-    <div class="trust"><div><b>18 yrs</b>caring for Pinegrove</div><div><b>$89</b>new patient exam</div><div><b>0%</b>financing available</div></div>
+    <h1>Gentle dentistry <em>for the whole family.</em></h1>
+    <p class="lead">Same-week appointments, prices you'll know before we start, and a team known for calming nervous patients. New patients welcome.</p>
+    <div class="acts"><a class="btn" href="#book">Book your first visit</a><a class="btn ghost" href="tel:+15550142290">Call (555) 014-2290</a></div>
+    <p class="rating"><svg width="86" height="15" viewBox="0 0 86 15" aria-hidden="true"><g fill="currentColor"><path id="st" d="M7.5 0l2.2 4.7 5.1.6-3.8 3.5 1 5.1-4.5-2.6L3 13.9l1-5.1L.2 5.3l5.1-.6z"/><use href="#st" x="17.8"/><use href="#st" x="35.6"/><use href="#st" x="53.4"/><use href="#st" x="71.2"/></g></svg>4.9 from 612 patient reviews (illustrative)</p>
   </div>
-  <div class="cal" aria-label="Appointment availability this week">
-    <div class="calhd"><b>Open appointments</b><span>Week of 14 Dec</span></div>
-    <div class="days">
-      <div><small>Mon</small><b>14</b><i class="full">Full</i></div>
-      <div><small>Tue</small><b>15</b><i>2 left</i></div>
-      <div class="sel"><small>Wed</small><b>16</b><i>5 left</i></div>
-      <div><small>Thu</small><b>17</b><i>3 left</i></div>
-      <div><small>Fri</small><b>18</b><i>1 left</i></div>
+
+  <div class="plate" id="picker" aria-labelledby="pk-h">
+    <span class="ribbon" aria-hidden="true"></span>
+    <div class="plate-h"><span id="pk-h"><b>Plate 1</b> · Open appointments, week of 14 December</span></div>
+    <div class="days" role="group" aria-label="Choose a day">
+      <button class="day" type="button" disabled><b>Mon</b><span class="num">14</span><small>full</small></button>
+      <button class="day" type="button" data-day="Tue 15" aria-pressed="false"><b>Tue</b><span class="num">15</span><small>2 left</small></button>
+      <button class="day" type="button" data-day="Wed 16" aria-pressed="true"><b>Wed</b><span class="num">16</span><small>5 left</small></button>
+      <button class="day" type="button" data-day="Thu 17" aria-pressed="false"><b>Thu</b><span class="num">17</span><small>3 left</small></button>
+      <button class="day" type="button" data-day="Fri 18" aria-pressed="false"><b>Fri</b><span class="num">18</span><small>1 left</small></button>
     </div>
-    <div class="times"><span>8:15</span><span class="t">10:30</span><span>11:45</span><span>2:00</span><span>5:40</span></div>
-    <div class="who"><svg width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#bfe5df"/><circle cx="32" cy="26" r="11" fill="#0e7c7b"/><path d="M12 56c4-12 36-12 40 0" fill="#0e7c7b"/></svg><div><b>New patient exam &amp; clean</b><span>with Dr. Anika Rao · 60 min · $89</span></div></div>
-    <a class="btn p" href="#book" style="width:100%">Hold Wed 10:30</a>
-  </div>
-</div></header>
-
-<section class="services" id="services"><div class="wrap">
-  <div class="eyebrow">Services</div>
-  <h2>Everything your smile needs, under one roof.</h2>
-  <p class="sub">From a first check-up to a full smile makeover, with prices you'll know before we start.</p>
-  <div class="sgrid">
-    <div class="svc"><h3>Check-ups & cleaning</h3><p>Exam, digital X-rays and a polish that actually feels nice.</p><small>From $89</small></div>
-    <div class="svc"><h3>Teeth whitening</h3><p>In-chair or take-home kits, up to 8 shades brighter.</p><small>From $249</small></div>
-    <div class="svc"><h3>Clear aligners</h3><p>Straighter teeth without metal braces. Free 3D scan.</p><small>From $99/mo</small></div>
-    <div class="svc"><h3>Implants & crowns</h3><p>Natural-looking restorations, made to last decades.</p><small>Free consult</small></div>
-    <div class="svc"><h3>Kids' dentistry</h3><p>Fun, patient visits that build good habits early.</p><small>From $59</small></div>
-    <div class="svc"><h3>Emergency care</h3><p>Pain, a chipped tooth or a lost filling? Seen the same day.</p><small>Same-day</small></div>
-    <div class="svc"><h3>Sedation options</h3><p>Nervous? Relax with gentle sedation for any treatment.</p><small>Ask us</small></div>
-    <div class="svc"><h3>Gum care</h3><p>Deep cleaning and treatment to keep gums healthy.</p><small>From $149</small></div>
-  </div>
-</div></section>
-
-<section class="why" id="why"><div class="wrap">
-  <div>
-    <div class="eyebrow">Why Pinegrove</div>
-    <h2>A dentist you'll actually look forward to.</h2>
-    <div class="list">
-      <div><span>1</span><div><b>No surprises on price</b><p>A written estimate before any treatment, and we file insurance for you.</p></div></div>
-      <div><span>2</span><div><b>Calm, unhurried visits</b><p>Longer appointments, headphones, blankets and a team trained in dental anxiety.</p></div></div>
-      <div><span>3</span><div><b>Modern, low-dose tech</b><p>Digital X-rays, 3D scans and same-day crowns mean fewer visits.</p></div></div>
+    <div class="slots" role="group" aria-label="Choose a time"></div>
+    <div class="choice">
+      <p id="pk-sum"><b>New patient exam &amp; clean</b> with Dr. Anika Rao · 60 min · $89</p>
+      <a class="btn" id="pk-go" href="#book">Request Wed 10:30</a>
     </div>
+    <p class="plate-f">The front desk confirms by phone within one business hour.</p>
   </div>
-  <div class="team">
-    <div class="doc"><svg class="ava" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#bfe5df"/><circle cx="32" cy="26" r="11" fill="#0e7c7b"/><path d="M12 56c4-12 36-12 40 0" fill="#0e7c7b"/></svg><b>Dr. Anika Rao</b><small>Lead dentist, DDS · 18 years</small></div>
-    <div class="doc"><svg class="ava" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#f6dcb5"/><circle cx="32" cy="26" r="11" fill="#b7791f"/><path d="M12 56c4-12 36-12 40 0" fill="#b7791f"/></svg><b>Dr. Marcus Lee</b><small>Orthodontics & aligners</small></div>
-    <div class="doc"><svg class="ava" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d9d4f5"/><circle cx="32" cy="26" r="11" fill="#5b4bb7"/><path d="M12 56c4-12 36-12 40 0" fill="#5b4bb7"/></svg><b>Dr. Sofia Alvarez</b><small>Implants & cosmetic</small></div>
-    <div class="doc"><svg class="ava" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fbd3d3"/><circle cx="32" cy="26" r="11" fill="#b83b3b"/><path d="M12 56c4-12 36-12 40 0" fill="#b83b3b"/></svg><b>Priya Nair</b><small>Hygienist · kids' favourite</small></div>
-  </div>
-</div></section>
+    <ul class="keys hk">
+      <li>Caring for Pinegrove<b class="num">18 years</b></li>
+      <li>New patient exam &amp; clean<b class="num">$89</b></li>
+      <li>Financing on larger treatment<b>0% available</b></li>
+      <li>Emergency slots<b>every day</b></li>
+    </ul>
+</main>
 
-<section class="reviews" id="reviews"><div class="wrap">
-  <div class="eyebrow" style="color:#7fd3cc">Reviews</div>
-  <h2>Patients say it better.</h2>
-  <p class="sub">Rated 4.9 out of 5 across 612 reviews.</p>
-  <div class="rgrid">
-    <div class="rv"><span class="stars">★★★★★</span><p>"I hadn't seen a dentist in 9 years because of nerves. Dr. Rao explained everything and I didn't feel a thing."</p><small>James T. · new patient</small></div>
-    <div class="rv"><span class="stars">★★★★★</span><p>"Both my kids now ask when they can go back. That has never happened before."</p><small>Leah M. · family plan</small></div>
-    <div class="rv"><span class="stars">★★★★★</span><p>"Chipped a tooth on a Saturday morning and was fixed by lunch. Clear price, no upsell."</p><small>Omar K. · emergency visit</small></div>
-  </div>
-</div></section>
-
-<section class="book" id="book"><div class="wrap">
-  <div>
-    <div class="eyebrow">Book a visit</div>
-    <h2>Pick a time. We'll do the rest.</h2>
-    <p class="sub">Send a request and our front desk confirms within one business hour.</p>
-    <div class="info">
-      <div><b>Address</b><span>48 Cedar Lane, Pinegrove · free parking</span></div>
-      <div><b>Hours</b><span>Mon–Fri 8am–7pm · Sat 9am–3pm</span></div>
-      <div><b>Phone</b><span>(555) 014-2290 · text us too</span></div>
+<div class="paper">
+<section id="services">
+  <div class="wrap">
+    <div class="sh"><h2>Everything your smile needs, under one roof.</h2><p>From a first check-up to a full smile makeover, with prices you'll know before we start. Every treatment gets a written estimate first.</p></div>
+    <p class="cap"><b>Plate 2</b> · Treatments and starting prices</p>
+    <div class="key">
+      <div><h3>Check-ups &amp; cleaning</h3><span class="pr">from $89</span><p>Exam, digital X-rays and a polish that actually feels nice.</p></div>
+      <div><h3>Teeth whitening</h3><span class="pr">from $249</span><p>In-chair or take-home kits, up to 8 shades brighter.</p></div>
+      <div><h3>Clear aligners</h3><span class="pr">from $99/mo</span><p>Straighter teeth without metal braces. Free 3D scan.</p></div>
+      <div><h3>Implants &amp; crowns</h3><span class="pr free">free consult</span><p>Natural-looking restorations, made to last decades.</p></div>
+      <div><h3>Kids' dentistry</h3><span class="pr">from $59</span><p>Fun, patient visits that build good habits early.</p></div>
+      <div><h3>Emergency care</h3><span class="pr free">same day</span><p>Pain, a chipped tooth or a lost filling? Seen the same day.</p></div>
+      <div><h3>Sedation options</h3><span class="pr">ask us</span><p>Nervous? Relax with gentle sedation for any treatment.</p></div>
+      <div><h3>Gum care</h3><span class="pr">from $149</span><p>Deep cleaning and treatment to keep gums healthy.</p></div>
     </div>
   </div>
-  <form onsubmit="event.preventDefault();this.querySelector('.ok').style.display='block';this.querySelector('button').disabled=true">
-    <div class="two"><div><label for="n">Full name</label><input id="n" required placeholder="Alex Morgan"></div><div><label for="ph">Phone</label><input id="ph" type="tel" required placeholder="(555) 000-0000"></div></div>
-    <label for="s">Reason for visit</label>
-    <select id="s"><option>Check-up & cleaning</option><option>Tooth pain / emergency</option><option>Whitening</option><option>Clear aligners consult</option><option>Implants or crowns</option><option>Something else</option></select>
-    <label>Preferred time</label>
-    <div class="slots"><label><input type="radio" name="t" checked><span>Morning</span></label><label><input type="radio" name="t"><span>Lunchtime</span></label><label><input type="radio" name="t"><span>Afternoon</span></label><label><input type="radio" name="t"><span>Evening</span></label><label><input type="radio" name="t"><span>Saturday</span></label></div>
-    <label for="m">Anything we should know? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-    <textarea id="m" rows="3" placeholder="e.g. I'm a nervous patient"></textarea>
-    <button class="btn p" type="submit">Request appointment</button>
-    <div class="ok" role="status">Thanks! We'll call you within the hour to confirm. (Demo form)</div>
-  </form>
-</div></section>
+</section>
 
-<footer><div class="wrap"><span>© 2026 Pinegrove Dental (fictional)</span><span>Designed and built by Kite Lab</span></div></footer>
-<a class="btn p sticky" href="#book">Book a visit</a>
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sh"><h2>A dentist you'll actually look forward to.</h2><p>Most of our new patients tell us they put off coming in. Visits here are built around that.</p></div>
+    <div class="whyplate">
+      <figure class="draw">
+        <svg viewBox="0 0 260 300" role="img" aria-label="Line drawing of a molar">
+          <defs>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0v6" stroke="#1e3a2c" stroke-width="1"/></pattern>
+            <clipPath id="crown"><path d="M70 40c-30 0-46 24-46 56 0 34 14 56 20 88 6 32 12 80 34 80 18 0 20-40 28-64 4-12 10-16 24-16s20 4 24 16c8 24 10 64 28 64 22 0 28-48 34-80 6-32 20-54 20-88 0-32-16-56-46-56-20 0-28 10-40 10s-20-10-40-10z"/></clipPath>
+          </defs>
+          <path d="M70 40c-30 0-46 24-46 56 0 34 14 56 20 88 6 32 12 80 34 80 18 0 20-40 28-64 4-12 10-16 24-16s20 4 24 16c8 24 10 64 28 64 22 0 28-48 34-80 6-32 20-54 20-88 0-32-16-56-46-56-20 0-28 10-40 10s-20-10-40-10z" fill="#e3a33b" fill-opacity=".18"/>
+          <g clip-path="url(#crown)"><rect x="150" y="30" width="120" height="260" fill="url(#hatch)" opacity=".55"/><rect x="0" y="200" width="260" height="100" fill="url(#hatch)" opacity=".35"/></g>
+          <path d="M70 40c-30 0-46 24-46 56 0 34 14 56 20 88 6 32 12 80 34 80 18 0 20-40 28-64 4-12 10-16 24-16s20 4 24 16c8 24 10 64 28 64 22 0 28-48 34-80 6-32 20-54 20-88 0-32-16-56-46-56-20 0-28 10-40 10s-20-10-40-10z" fill="none" stroke="#1e3a2c" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M60 70c-10 8-14 20-14 32M78 62c-6 2-10 6-12 10" fill="none" stroke="#1e3a2c" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M110 52c6 10 18 14 30 10" fill="none" stroke="#1e3a2c" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <figcaption><b>Fig. 1</b> First molar, drawn the way we explain treatment: slowly, and before we start.</figcaption>
+      </figure>
+      <dl class="keyed">
+        <div><dt>No surprises on price</dt><dd>A written estimate before any treatment, and we file your insurance for you.</dd></div>
+        <div><dt>Calm, unhurried visits</dt><dd>Longer appointments, headphones, blankets and a team trained in dental anxiety.</dd></div>
+        <div><dt>Modern, low-dose tech</dt><dd>Digital X-rays, 3D scans and same-day crowns mean fewer visits.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="team" style="padding-top:0">
+  <div class="wrap">
+    <div class="sh"><h2>The people you'll see.</h2><p>Four clinicians, one front desk, and the same faces every visit.</p></div>
+    <p class="cap"><b>Plate 3</b> · The clinicians</p>
+    <div class="team">
+      <div><span class="mono" aria-hidden="true">AR</span><h3>Dr. Anika Rao</h3><p>lead dentist · dds · 18 years</p></div>
+      <div><span class="mono" aria-hidden="true">ML</span><h3>Dr. Marcus Lee</h3><p>orthodontics &amp; aligners</p></div>
+      <div><span class="mono" aria-hidden="true">SA</span><h3>Dr. Sofia Alvarez</h3><p>implants &amp; cosmetic</p></div>
+      <div><span class="mono" aria-hidden="true">PN</span><h3>Priya Nair</h3><p>hygienist · kids' favourite</p></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="reviews">
+      <blockquote><svg width="86" height="15" viewBox="0 0 86 15" aria-hidden="true"><g fill="currentColor"><use href="#st"/><use href="#st" x="17.8"/><use href="#st" x="35.6"/><use href="#st" x="53.4"/><use href="#st" x="71.2"/></g></svg><p>“I hadn't seen a dentist in nine years because of nerves. Dr. Rao explained everything and I didn't feel a thing.”</p><footer>James T. · new patient</footer></blockquote>
+      <blockquote><svg width="86" height="15" viewBox="0 0 86 15" aria-hidden="true"><g fill="currentColor"><use href="#st"/><use href="#st" x="17.8"/><use href="#st" x="35.6"/><use href="#st" x="53.4"/><use href="#st" x="71.2"/></g></svg><p>“Both my kids now ask when they can go back. That has never happened before.”</p><footer>Leah M. · family plan</footer></blockquote>
+      <blockquote><svg width="86" height="15" viewBox="0 0 86 15" aria-hidden="true"><g fill="currentColor"><use href="#st"/><use href="#st" x="17.8"/><use href="#st" x="35.6"/><use href="#st" x="53.4"/><use href="#st" x="71.2"/></g></svg><p>“Chipped a tooth on a Saturday morning and was fixed by lunch. Clear price, no upsell.”</p><footer>Omar K. · emergency visit</footer></blockquote>
+    </div>
+    <p class="label" style="color:var(--cloth-ink);margin-top:44px">Rated 4.9 out of 5 across 612 reviews. Reviews and rating are illustrative for this concept site.</p>
+  </div>
+</section>
+
+<section id="book" style="padding-top:24px">
+  <div class="wrap book">
+    <div>
+      <h2>Pick a time. We'll do the rest.</h2>
+      <p class="lead">Send a request and the front desk calls you to confirm within one business hour.</p>
+      <dl class="visit">
+        <div><dt>Address</dt><dd>48 Cedar Lane, Pinegrove · free parking</dd></div>
+        <div><dt>Hours</dt><dd>Mon–Fri 8am–7pm · Sat 9am–3pm</dd></div>
+        <div><dt>Phone</dt><dd><a href="tel:+15550142290">(555) 014-2290</a> · text us too</dd></div>
+      </dl>
+    </div>
+    <div class="plate">
+      <div class="plate-h"><span><b>Plate 4</b> · Appointment request</span><span>takes about a minute</span></div>
+      <form class="req" novalidate>
+        <div class="picked" id="picked"><span id="picked-t">Wednesday 16 Dec at 10:30</span><button type="button" id="picked-x">Change</button></div>
+        <div class="f"><label for="n">Full name</label><input id="n" name="name" autocomplete="name" required></div>
+        <div class="f"><label for="p">Phone</label><input id="p" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="f"><label for="r">Reason for visit</label><select id="r" name="reason"><option>Check-up &amp; cleaning</option><option>Tooth pain / emergency</option><option>Whitening</option><option>Clear aligners consult</option><option>Implants or crowns</option><option>Something else</option></select></div>
+        <div class="f"><label for="t">If that time goes, I'd also take</label><select id="t" name="time"><option>Any morning</option><option>Lunchtime</option><option>Any afternoon</option><option>An evening</option><option>A Saturday</option></select></div>
+        <div class="f full"><label for="m">Anything we should know? Optional</label><textarea id="m" name="notes" placeholder="Nervous about visits, need a wheelchair-accessible room, booking for a child…"></textarea></div>
+        <p class="err" role="alert">Add your name and a phone number so we can confirm.</p>
+        <button class="btn go" type="submit">Request appointment</button>
+        <p class="ok" role="status">Thank you. We'll call you within the hour to confirm. (Demo form, nothing was sent.)</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site"><div class="wrap"><span>© 2026 Pinegrove Dental (fictional)</span><span>Designed and built by <a href="/work/">Kite Lab</a></span></div></footer>
+<a class="btn sticky" href="#book">Book a visit</a>
+
+<script>
+var times={'Tue 15':['8:15','4:40'],'Wed 16':['8:15','10:30','11:45','2:00','5:40'],'Thu 17':['9:00','1:15','6:20'],'Fri 18':['3:30']};
+var full={'Tue 15':'Tuesday 15 Dec','Wed 16':'Wednesday 16 Dec','Thu 17':'Thursday 17 Dec','Fri 18':'Friday 18 Dec'};
+var state={day:'Wed 16',time:'10:30'};
+var slots=document.querySelector('.slots'),go=document.getElementById('pk-go'),rib=document.querySelector('#picker .ribbon');
+function render(){
+  slots.innerHTML='';
+  times[state.day].forEach(function(t){
+    var b=document.createElement('button');b.type='button';b.className='slot';b.textContent=t;
+    b.setAttribute('aria-pressed',t===state.time?'true':'false');
+    b.addEventListener('click',function(){state.time=t;render()});
+    slots.appendChild(b);
+  });
+  document.querySelectorAll('.day[data-day]').forEach(function(d){d.setAttribute('aria-pressed',d.dataset.day===state.day?'true':'false')});
+  go.textContent='Request '+state.day.split(' ')[0]+' '+state.time;
+  var sel=document.querySelector('.day[aria-pressed="true"]');
+  if(sel){var pr=sel.parentNode.getBoundingClientRect(),r=sel.getBoundingClientRect();var pl=document.getElementById('picker').getBoundingClientRect();rib.style.right=(pl.right-r.right+(r.width-20)/2)+'px';rib.style.setProperty('--rt',(document.querySelector('#picker .plate-h').offsetHeight-1)+'px')}
+  document.getElementById('picked-t').textContent=full[state.day]+' at '+state.time;
+  document.getElementById('picked').classList.remove('none');
+}
+document.querySelectorAll('.day[data-day]').forEach(function(d){d.addEventListener('click',function(){state.day=d.dataset.day;state.time=times[state.day][0];render()})});
+document.getElementById('picked-x').addEventListener('click',function(){document.getElementById('picker').scrollIntoView({behavior:'smooth',block:'center'})});
+window.addEventListener('resize',render);
+render();
+var form=document.querySelector('form.req');
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var bad=false;['n','p'].forEach(function(id){var i=document.getElementById(id);var b=!i.value.trim();i.setAttribute('aria-invalid',b);if(b&&!bad){i.focus();bad=true}});
+  form.classList.toggle('bad',bad);form.classList.toggle('sent',!bad);
+});
+var st=document.querySelector('.sticky'),bk=document.getElementById('book');
+if('IntersectionObserver' in window){var vis={};var ob=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id]=e.isIntersecting});st.classList.toggle('hide',vis.book||vis.picker)},{threshold:.1});ob.observe(bk);ob.observe(document.getElementById('picker'))}
+</script>
 </body>
 </html>
