@@ -255,8 +255,9 @@ footer{padding:22px 0 100px;font-size:14px;color:var(--muted)}
 (function(){
  var H={"Mon": "closed", "Tue": "09:00-18:00", "Wed": "09:00-18:00", "Thu": "09:00-18:00", "Fri": "09:00-18:00", "Sat": "09:00-16:00", "Sun": "closed"},D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],N=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
  if(!Object.keys(H).length)return;
- var now=new Date(Date.now()+(-300+new Date().getTimezoneOffset())*60000);
- var d=(now.getDay()+6)%7,m=now.getHours()*60+now.getMinutes();
+ var TZ="America/New_York",OFF=-300,d=-1,m=NaN;
+ try{var o={};new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});d=D.indexOf(o.weekday);m=(+o.hour%24)*60+ +o.minute}catch(err){}
+ if(d<0||isNaN(m)){var now=new Date(Date.now()+(OFF+new Date().getTimezoneOffset())*60000);d=(now.getDay()+6)%7;m=now.getHours()*60+now.getMinutes()}
  function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
  function fmt(t){var p=t.split(":"),h=+p[0],s=h<12?"am":"pm";h=h%12||12;return h+(p[1]!=="00"?":"+p[1]:"")+" "+s}
  function spans(i){var s=H[D[i]]||"closed";return /\d/.test(s)?s.split(",").map(function(r){return r.split("-")}):[]}
