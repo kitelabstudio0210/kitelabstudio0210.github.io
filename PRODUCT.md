@@ -18,7 +18,7 @@ Static HTML, CSS and plain JavaScript on GitHub Pages. No build step, no depende
 The home of Kite Lab Games, a one-person game studio in Kolkata, India. It exists to get a visitor playing, and to make a portal or a journalist confident enough to write. Success is a visitor finishing a run in a game.
 
 ## Positioning
-The home page is itself a game: a taxi you drive around night-time Kolkata, with four games parked in it that open full screen. Arrow Bay is about 114 KB, fonts included, so it starts on a cheap phone over a weak connection.
+The home page is itself a game: a taxi you drive around night-time Kolkata, with four games parked in it that open full screen. Arrow Bay is about 120 KB, fonts included, so it starts on a cheap phone over a weak connection.
 
 ## Capabilities and Constraints
 - Arrow Bay: arrow-escape puzzle. Release candidate, coming first to CrazyGames, not released yet.
