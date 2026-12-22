@@ -14,7 +14,7 @@ ul{list-style:none}p{text-wrap:pretty}
 ::selection{background:#fff;color:#07070c}
 .skip{position:absolute;left:-9999px;padding:12px 16px}.skip:focus{left:12px;top:12px;z-index:9;background:#fff;color:#07070c}
 
-.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;height:72px;padding:0 var(--pad);background:linear-gradient(#07070c 62%,#07070c00)}
+.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;height:72px;padding:0 var(--pad);background:linear-gradient(#07070c 74%,#07070c00)}
 .top .logo{font-weight:700;font-size:20px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:10px}
 .top .logo img{width:22px;height:27px}
 .top ul{display:flex;gap:clamp(12px,2.4vw,34px)}
@@ -28,7 +28,7 @@ h1,h2{font-weight:700;letter-spacing:-.05em;line-height:.86;text-wrap:balance}
 .play{display:inline-flex;align-items:center;min-height:52px;font-weight:700;font-size:clamp(22px,2vw,30px);line-height:1.1;letter-spacing:-.02em;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px;text-decoration-color:var(--c,#fff);background:none;border:0;color:#fff;font-family:inherit;cursor:pointer}
 .play:hover{text-decoration-thickness:9px}
 .btn{display:inline-flex;align-items:center;min-height:56px;padding:0 24px;border-radius:8px;background:var(--c,#fff);color:#07070c;font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;transition:background .15s}
-.btn:hover,.play:hover .btn{background:#fff}
+@media (hover:hover){.btn:hover,.play:hover .btn{background:#fff}}
 .kites{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .y{--c:var(--yellow)}.r{--c:var(--red)}.g{--c:var(--green)}.b{--c:var(--blue)}
 
@@ -39,8 +39,8 @@ h1,h2{font-weight:700;letter-spacing:-.05em;line-height:.86;text-wrap:balance}
 .pane{position:absolute;inset:0;overflow:hidden}
 .pane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s}
 .pane.live iframe{opacity:1}
-.pane[data-solid]{background:var(--dark)}
-.pane[data-solid]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#07070c00 48%,#07070cd9 76%,#07070c),linear-gradient(90deg,#07070cb8,#07070c00 55%)}
+.pane[data-solid]{background:var(--dark) url(/games/last-fare/press/attract-wide.jpg) 50%/cover}
+.pane[data-solid]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#07070c00 48%,#07070cd9 76%,#07070c),linear-gradient(90deg,#07070ccc,#07070c8c 30%,#07070c00 58%)}
 .pane .tell{position:absolute;z-index:1;left:var(--pad);bottom:214px;max-width:min(47vw,900px)}
 .pane h2{margin-left:-.04em}
 .pane .rule{margin-top:26px;font-weight:700;font-size:clamp(20px,1.9vw,30px);line-height:1.2;letter-spacing:-.02em;max-width:20em}
@@ -49,7 +49,7 @@ h1,h2{font-weight:700;letter-spacing:-.05em;line-height:.86;text-wrap:balance}
 .quiet{font:700 16px/1 var(--sans);color:#fff;background:#07070ccc;border:2px solid #fff;border-radius:5px;min-height:44px;padding:0 14px;cursor:pointer}
 .pane .quiet,.shut{display:none;position:absolute;z-index:3;top:14px}
 .pane .quiet{left:16px}
-.shut{right:16px;min-height:44px;padding:0 18px;border:0;border-radius:5px;background:#fff;color:#07070c;font:700 16px/1 var(--sans);cursor:pointer}
+.shut{right:16px;width:44px;height:44px;padding:0;place-items:center;border:0;border-radius:5px;background:#fff;color:#07070c;font:700 16px/1 var(--sans);cursor:pointer}
 .pier{position:relative;background:#07131a;border-radius:14px;overflow:hidden;padding-bottom:4px}
 .pane .pier{position:absolute;right:max(var(--pad),7vw);top:92px;width:min(40vw,(var(--tall) - 456px)/.85)}
 .pier .say{min-height:58px;display:grid;place-items:center;padding:8px 14px;text-align:center;font-weight:700;line-height:1.25}
@@ -69,7 +69,7 @@ h1,h2{font-weight:700;letter-spacing:-.05em;line-height:.86;text-wrap:balance}
 .playing{overflow:hidden}
 .playing .top,.playing .end,.playing main>section:not(.stage),.playing .pick,.playing .pane .tell{visibility:hidden}
 .playing .pane{position:fixed;z-index:20}.playing .pane[data-solid]::after{display:none}
-.playing .shut,.playing .pane .quiet{display:block}
+.playing .shut{display:grid}.playing .pane .quiet{display:block}
 .playing .pier{right:auto;left:50%;top:50%;translate:-50% calc(-50% + 24px);width:min(94vw,660px,(100svh - 230px)/.85)}
 kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:5px;background:#fff;color:#07070c;font:700 14px/1 var(--sans)}
 .phone{position:relative;aspect-ratio:9/16;height:min(78svh,728px);justify-self:end;max-width:100%;border-radius:14px;overflow:hidden;background:#0f1222}
@@ -129,7 +129,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 @media (max-width:860px){
   .top{height:60px}.top .logo span{display:none}.top ul{gap:min(4.4vw,22px)}.top li a{font-size:15px}.top li.wk{display:none}
   html{scroll-padding-top:60px}
-  .stage{--tall:max(100svh,640px)}
+  .stage{--tall:max(100svh,640px)}.pane[data-solid]{background-image:url(/games/last-fare/press/attract-tall.jpg)}
   .pane .tell{left:var(--pad);right:var(--pad);bottom:196px;max-width:none}.pane .rule{margin-top:14px;font-size:20px}.pane .do{margin-top:16px}
   .pane .btn{min-height:56px;font-size:24px;min-width:128px}.pane h2.big{font-size:min(20.5vw,150px)}
   .pane[data-solid]::after{background:linear-gradient(#07070c00 34%,#07070cd9 62%,#07070c 84%)}

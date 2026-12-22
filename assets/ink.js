@@ -136,7 +136,7 @@ uniform sampler2D A,B;uniform vec2 e,q,shift;uniform float k,z,r;uniform vec4 w;
     }
   }
   function splash(e) {
-    if (calm) return;
+    if (calm || window.klgHold) return;
     const d = e.detail, x = d.x / innerWidth, y = 1 - d.y / cv.clientHeight, f = d.force || 1;
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + n; add(x + Math.cos(a) * 0.012, y + Math.sin(a) * 0.012, Math.cos(a) * 2.6 * f, Math.sin(a) * 2.6 * f, d.hue, 0.3 * f, 0.0013); }
   }
