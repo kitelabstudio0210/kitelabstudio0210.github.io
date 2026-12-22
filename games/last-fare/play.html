@@ -1195,7 +1195,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
   var LEVELS = [
     { px: 2, msaa: 4, refl: .5, taps: 8, rain: 1, far: 410, farR: 300 }, { px: 1.5, msaa: 4, refl: .42, taps: 7, rain: .9, far: 410, farR: 240 },
     { px: 1.1, msaa: 2, refl: .38, taps: 6, rain: .7, far: 340, farR: 180 }, { px: .8, msaa: 0, refl: .34, taps: 5, rain: .5, far: 280, farR: 120 }, { px: .55, msaa: 0, refl: .32, taps: 4, rain: .35, far: 230, farR: 100 }];
-  var touch = matchMedia('(pointer: coarse)').matches, level = q.has('q') ? +q.get('q') : touch ? 1 : 0, Q = LEVELS[level], slow = [], stepped = 0, W = 0, H = 0, sized = '';
+  var touch = matchMedia('(pointer: coarse)').matches;
+  // Phones keep a sharp picture: lower levels drop effects and distance before pixels.
+  if (touch) LEVELS.forEach(function (l, i) { l.px = [2.5, 2.2, 1.9, 1.7, 1.5][i]; if (!l.msaa) l.msaa = 2; });
+  var level = q.has('q') ? +q.get('q') : touch ? 1 : 0, Q = LEVELS[level], slow = [], stepped = 0, W = 0, H = 0, sized = '';
   function size() {
     var w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), lv = mode === 'attract' ? Math.max(1, level) : level, s; Q = LEVELS[lv];
     s = Math.min(Math.max(devicePixelRatio || 1, 1), Q.px); if (Q.px < 1) s = Q.px; if (mode === 'attract') s = Math.min(1, s);
@@ -1203,11 +1206,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
     var k = [W, H, lv].join(); if (k === sized) return; sized = k; canvas.width = W; canvas.height = H; gfx.resize(W, H, Q);
   }
   function watchSpeed(ms) {
-    if (ms > 200 || !slow || q.has('q')) return; slow.push(ms); if (slow.length < 50) return;
+    if (ms > 200 || !slow || q.has('q') || clock < 1.5) return; slow.push(ms); if (slow.length < 50) return;
     var a = slow.sort(function (x, y) { return x - y; })[30]; slow = [];
     // A step down that bought nothing means the display is capped (a phone saving power): go back and stay.
     if (stepped && a > stepped * .92) { level--; size(); slow = null; return; }
-    if (a > (mode === 'attract' ? 26 : 21) && level < LEVELS.length - 1) { stepped = a; level++; size(); } else stepped = 0;
+    if (a > (mode === 'attract' || touch ? 27 : 21) && level < LEVELS.length - 1) { stepped = a; level++; size(); } else stepped = 0;
   }
 
   /* ---------- input ---------- */
