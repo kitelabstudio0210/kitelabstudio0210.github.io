@@ -5,6 +5,7 @@
 window.KLCity = (function () {
   'use strict';
   const K = window.KLKit, Mesh = K.Mesh, HUES = K.HUES;
+  const QUARTERS = [[1, .78, .16], [.86, .84, .80], [.26, .38, 1], [.10, .80, .42]];   // Hue Drift's wheel: yellow, white, blue, green
   const AMBER = [1, 0.6, 0.26], WARM = [1, 0.74, 0.4];
 
   /* ---------- the plan ---------- */
@@ -124,8 +125,8 @@ window.KLCity = (function () {
 
     // The fairground wheel: Hue Drift's ring. It turns, so it has its own mesh around its own middle.
     { const c = [.75, .76, .8]; [-1, 1].forEach(s => { m.bar([-18 + s * 7, 0, -57.4], [-18, 16, -56], .28, c); m.bar([-18 + s * 7, 0, -52.6], [-18, 16, -54], .28, c); }); m.bar([-18, 16, -57], [-18, 16, -53], .4, c); m.box(-27, -9, 0, .8, -59, -51, [.45, .18, .24]);
-      for (let i = 0; i < 48; i++) { const a = i / 48 * 6.2832, b = (i + 1) / 48 * 6.2832, h = HUES[Math.floor(i / 12)]; for (const r of [13, 11.2]) { wheel.bar([Math.cos(a) * r, Math.sin(a) * r, -.8], [Math.cos(b) * r, Math.sin(b) * r, -.8], r > 12 ? .34 : .16, h.map(v => v * v * .8), 4); } wheel.bulb(Math.cos(a) * 13, Math.sin(a) * 13, -1.2, .8, h.map(v => v * v), 1); }
-      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; wheel.bar([0, 0, -.6], [Math.cos(a) * 13, Math.sin(a) * 13, -.6], .09, [.6, .6, .66]); for (let k = 3; k < 11; k += 2) wheel.bulb(Math.cos(a) * k, Math.sin(a) * k, -.9, .4, HUES[Math.floor(i / 3)].map(v => v * v), 1.1, .4); }
+      for (let i = 0; i < 48; i++) { const a = i / 48 * 6.2832, b = (i + 1) / 48 * 6.2832, h = QUARTERS[Math.floor(i / 12)]; for (const r of [13, 11.2]) { wheel.bar([Math.cos(a) * r, Math.sin(a) * r, -.8], [Math.cos(b) * r, Math.sin(b) * r, -.8], r > 12 ? .34 : .16, h.map(v => v * v * .8), 4); } wheel.bulb(Math.cos(a) * 13, Math.sin(a) * 13, -1.2, .8, h.map(v => v * v), 1); }
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; wheel.bar([0, 0, -.6], [Math.cos(a) * 13, Math.sin(a) * 13, -.6], .09, [.6, .6, .66]); for (let k = 3; k < 11; k += 2) wheel.bulb(Math.cos(a) * k, Math.sin(a) * k, -.9, .4, QUARTERS[Math.floor(i / 3)].map(v => v * v), 1.1, .4); }
       [0, 1, 2, 3].forEach(i => pool(-18 + (i - 1.5) * 7, -62 + (i % 2) * 6, 13, HUES[i], .6)); }
 
     // The river, the ghat steps and Arrow Bay's pier.

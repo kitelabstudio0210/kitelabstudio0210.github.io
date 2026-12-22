@@ -37,3 +37,4 @@ Anek Bangla throughout, heavy and tight for names, 500 for reading. 16px or larg
 
 ## Other pages
 Game pages, privacy, terms and 404 use `assets/site.css` with the same signs and plates. Game pages come from `tools/gamepages.py`.
+Hue Drift's own art is bright pink enamel for daylight; the copy played here has a dark aubergine ground so the site stays dark. Its press material keeps the original pink.

@@ -52,14 +52,7 @@
     });
   }
 
-  const PAINT = [
-    { base: '#e8453c', dark: '#b02c25', light: '#ff8a7e' },
-    { base: '#f5b82e', dark: '#c48610', light: '#ffdc80' },
-    { base: '#2f7de1', dark: '#1c58ab', light: '#79b0ff' },
-    { base: '#2fb36d', dark: '#1d8550', light: '#74dba2' }
-  ];
-  const WOOD = { deck: '#b9773f', seam: '#8a5022', post: '#5e3517' };
-  const HULL = { body: '#24323c', rim: '#3d5361', slot: '#17222b', edge: '#4c6575', warn: '#ff5a36' };
+  const Art = window.ABArt, PAINT = Art.PAINT;   // arrow-art.js is the game's own file
   const COLS = 5, ROWS = 4, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
   // Colour then direction for each cell; '..' is an empty plank. All solvable; random pushing clears the first one time in four and the last one time in thirty.
   const LEVELS = [
@@ -121,11 +114,11 @@
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = r.width;
     const cell = Math.min(96, W / (COLS + 0.55));
-    const slot = Math.min(cell * 0.86, (W - 36) / 7.3);
+    const slot = Math.min(cell * 0.86, (W - 56) / 7.3);
     const bw = cell * COLS, bh = cell * ROWS;
     const bx = (W - bw) / 2, by = 16;
     const bayW = slot * 7 + 6 * 6, bayX = (W - bayW) / 2, bayY = by + bh + 26 + 14 + slot / 2;
-    H = bayY + slot / 2 + 30;
+    H = bayY + slot / 2 + 34;
     cv.style.height = H + 'px';
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     L = { cell, slot, bw, bh, bx, by, bayX, bayY, bayW };
@@ -135,79 +128,14 @@
   const slot0 = () => L.slot / 2;
   const sinkOffset = () => over === 'sunk' ? Math.min(1, sinkT / 1.2) * L.slot * 0.9 : 0;
 
-  function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
-
-  function drawPier() {
-    const m = 12, px = L.bx - m, py = L.by - m, pw = L.bw + 2 * m, ph = L.bh + 2 * m;
-    ctx.fillStyle = 'rgba(2,20,28,0.35)'; rr(ctx, px + 7, py + 12, pw, ph, 16); ctx.fill();
-    ctx.fillStyle = WOOD.post;
-    for (let x = px + 18; x < px + pw - 12; x += pw / 4.2) { rr(ctx, x, py + ph - 6, 14, 22, 4); ctx.fill(); }
-    ctx.fillStyle = WOOD.deck; rr(ctx, px, py, pw, ph, 16); ctx.fill();
-    ctx.save(); rr(ctx, px, py, pw, ph, 16); ctx.clip();
-    const plank = L.cell / 2; ctx.strokeStyle = WOOD.seam; ctx.lineWidth = 1.5;
-    let row = 0;
-    for (let y = py; y < py + ph; y += plank, row++) {
-      ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke();
-      const off = (row % 2) * L.cell * 0.8;
-      for (let x = px + off + L.cell * 1.6; x < px + pw; x += L.cell * 1.6) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + plank); ctx.stroke(); }
-    }
-    ctx.fillStyle = 'rgba(255,240,220,0.18)'; ctx.fillRect(px, py, pw, 4);
-    ctx.fillStyle = 'rgba(60,25,5,0.25)'; ctx.fillRect(px, py + ph - 6, pw, 6);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(70,32,8,0.2)';
-    for (let i = 0; i < COLS * ROWS; i++) { const c = cellC(i); rr(ctx, c.x - L.cell * 0.4, c.y - L.cell * 0.4, L.cell * 0.8, L.cell * 0.8, L.cell * 0.16); ctx.fill(); }
-  }
-
   function drawBarge() {
-    const sk = sinkOffset(), x0 = L.bayX - 16, w = L.bayW + 32, y0 = L.bayY - L.slot / 2 - 11 + sk, h = L.slot + 22;
+    const sk = sinkOffset(), x0 = L.bayX - 16, w = L.bayW + 32, y0 = L.bayY - L.slot / 2 - 11 + sk;
     ctx.save(); if (over === 'sunk') ctx.globalAlpha = Math.max(0.25, 1 - sinkT / 1.6);
-    ctx.fillStyle = 'rgba(2,20,28,0.35)'; rr(ctx, x0 + 5, y0 + 9, w, h, 18); ctx.fill();
-    ctx.fillStyle = HULL.body; rr(ctx, x0, y0, w, h, 18); ctx.fill();
-    ctx.fillStyle = HULL.rim; rr(ctx, x0 + 4, y0, w - 8, 6, 3); ctx.fill();
-    ctx.fillStyle = HULL.warn; ctx.fillRect(x0 + 14, y0 + h - 8, w - 28, 3);
-    const full = bay.length;
-    for (let i = 0; i < 7; i++) {
-      const c = slotC(i);
-      ctx.fillStyle = HULL.slot; rr(ctx, c.x - L.slot / 2, c.y - L.slot / 2, L.slot, L.slot, 9); ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = (full >= 5 && i >= full) ? HULL.warn : HULL.edge; ctx.stroke();
-    }
-    ctx.restore();
-    ctx.fillStyle = 'rgba(8,58,75,0.6)'; ctx.fillRect(x0 - 8, L.bayY + L.slot / 2 + 8, w + 16, 12);
-  }
-
-  function arrow(h) {
-    ctx.beginPath();
-    ctx.moveTo(0, -h * 0.62); ctx.lineTo(h * 0.44, -h * 0.08); ctx.lineTo(h * 0.14, -h * 0.08);
-    ctx.lineTo(h * 0.14, h * 0.56); ctx.lineTo(-h * 0.14, h * 0.56); ctx.lineTo(-h * 0.14, -h * 0.08);
-    ctx.lineTo(-h * 0.44, -h * 0.08); ctx.closePath();
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.5, h * 0.08);
-    ctx.strokeStyle = 'rgba(40,18,4,0.5)'; ctx.stroke(); ctx.fillStyle = '#fffaf0'; ctx.fill();
-  }
-  function symbol(k, x, y, r, a) {
-    ctx.save(); ctx.translate(x, y); ctx.beginPath();
-    if (k === 0) ctx.arc(0, 0, r, 0, Math.PI * 2);
-    else if (k === 1) ctx.rect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64);
-    else if (k === 2) { ctx.moveTo(0, -r); ctx.lineTo(r * 0.95, r * 0.75); ctx.lineTo(-r * 0.95, r * 0.75); ctx.closePath(); }
-    else { ctx.moveTo(0, -r); ctx.lineTo(r, 0); ctx.lineTo(0, r); ctx.lineTo(-r, 0); ctx.closePath(); }
-    ctx.lineWidth = Math.max(1, r * 0.25); ctx.strokeStyle = 'rgba(40,18,4,' + 0.4 * a + ')'; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,250,240,' + a + ')'; ctx.fill(); ctx.restore();
+    Art.barge(ctx, x0, y0, w, L.slot + 22, i => slotC(i).x, L.slot, bay.length); ctx.restore();
   }
   function crate(x, y, s, k, d, o) {
-    const p = PAINT[k], h = s * 0.42 * (o.scale || 1), cr = h * 0.22;
-    ctx.save(); ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(10,20,25,0.32)'; rr(ctx, -h + s * 0.04, -h + s * 0.09, 2 * h, 2 * h, cr); ctx.fill();
-    ctx.fillStyle = p.dark; rr(ctx, -h, -h, 2 * h, 2 * h, cr); ctx.fill();
-    const f = Math.max(2, h * 0.17);
-    ctx.fillStyle = p.base; rr(ctx, -h + f, -h + f, 2 * h - 2 * f, 2 * h - 2 * f, cr * 0.6); ctx.fill();
-    ctx.globalAlpha *= 0.6; ctx.fillStyle = p.light; rr(ctx, -h + f, -h + f, 2 * h - 2 * f, h * 0.16, h * 0.08); ctx.fill();
-    ctx.globalAlpha = o.alpha == null ? 1 : o.alpha;
-    ctx.strokeStyle = 'rgba(0,0,0,0.13)'; ctx.lineWidth = Math.max(1, h * 0.05);
-    ctx.beginPath(); ctx.moveTo(-h + f, -h * 0.28); ctx.lineTo(h - f, -h * 0.28); ctx.moveTo(-h + f, h * 0.28); ctx.lineTo(h - f, h * 0.28); ctx.stroke();
-    if (o.flash) { ctx.strokeStyle = 'rgba(255,90,54,' + o.flash + ')'; ctx.lineWidth = 4; rr(ctx, -h - 4, -h - 4, 2 * h + 8, 2 * h + 8, cr + 4); ctx.stroke(); }
-    if (o.ring) { ctx.strokeStyle = 'rgba(255,250,240,' + o.ring + ')'; ctx.lineWidth = 3; rr(ctx, -h - 7, -h - 7, 2 * h + 14, 2 * h + 14, cr + 7); ctx.stroke(); }
-    if (o.arrow === false) symbol(k, 0, 0, h * 0.5, 0.95);
-    else { symbol(k, h * 0.54, h * 0.54, h * 0.2, 0.85); ctx.rotate(d * Math.PI / 2); arrow(h); }
-    ctx.restore();
+    Art.crate(ctx, x, y, s, k, d, o);
+    if (o.ring) { const h = s * 0.44; ctx.strokeStyle = 'rgba(255,250,240,' + o.ring + ')'; ctx.lineWidth = 3; Art.rr(ctx, -h - 5 + x, -h - 5 + y, 2 * h + 10, 2 * h + 10, h * 0.3); ctx.stroke(); }
   }
 
   const ease = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
@@ -242,7 +170,6 @@
     if (same.length === 3) {
       const at = same.map(b => bay.indexOf(b));
       at.forEach(j => burst(slotC(j).x, slotC(j).y, k, 10));
-     
       bay = bay.filter(b => b.k !== k);
       if (!count() && !bay.length) win();
       else { sfx.match(); setSign(['Three reds sail away.', 'Three yellows sail away.', 'Three blues sail away.', 'Three greens sail away.'][k] + ' ' + count() + ' left.'); }
@@ -254,7 +181,6 @@
   }
   function win() {
     over = 'won'; sfx.win();
-    for (let k = 0; k < 4; k++) { }
     const end = level === LEVELS.length - 1;
     cleared = Math.max(cleared, level + 1); level = (level + 1) % LEVELS.length;
     try { localStorage.setItem('kl-piers', cleared); } catch (e) { /* private mode */ }
@@ -277,7 +203,7 @@
     idle += dt; if (over === 'sunk') sinkT += dt;
     if (!over && !busy && idle > 4.5 && hint == null) hint = safeMove();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    drawPier(); drawBarge();
+    Art.pier(ctx, L.bx, L.by, L.cell, COLS, ROWS, 12); drawBarge();
     const moving = new Set(items.map(m => m.c));
     grid.forEach((c, i) => {
       if (!c || moving.has(c)) return;
@@ -289,7 +215,7 @@
     if (cur >= 0 && !over && document.activeElement === cv) {
       const p = cellC(cur), h = L.cell * 0.5;
       ctx.save(); ctx.setLineDash([7, 5]); ctx.lineDashOffset = -idle * 18; ctx.lineWidth = 3; ctx.strokeStyle = '#fffaf0';
-      rr(ctx, p.x - h + 2, p.y - h + 2, 2 * h - 4, 2 * h - 4, L.cell * 0.2); ctx.stroke(); ctx.restore();
+      Art.rr(ctx, p.x - h + 2, p.y - h + 2, 2 * h - 4, 2 * h - 4, L.cell * 0.2); ctx.stroke(); ctx.restore();
     }
     bay.forEach((c, j) => { if (!moving.has(c)) { const p = slotC(j); crate(p.x, p.y, L.slot, c.k, 0, { arrow: false }); } });
     items = items.filter(m => {
