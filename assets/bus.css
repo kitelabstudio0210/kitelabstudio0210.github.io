@@ -245,7 +245,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 .4em;border-radius:5px;backgr
 
 body.gone{background:var(--cobalt)}
 .depot p{text-wrap:pretty}
-.doc article{max-width:38em}
+.doc article{max-width:34em}
 .gone .title{line-height:1.04;font-size:clamp(46px,8vw,104px)}
 .doc article ul{list-style:disc}.doc article li+li{margin-top:6px}
 .doc aside .tag{text-transform:none;letter-spacing:0;font-size:15px}
