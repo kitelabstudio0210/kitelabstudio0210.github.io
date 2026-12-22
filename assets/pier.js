@@ -1,4 +1,4 @@
-/* A single Arrow Bay level for the studio home page.
+/* Six Arrow Bay piers the site plays in games/arrow-bay/play.html.
    Drawn the way the game draws its pier, crates and barge. No dependencies. */
 (function () {
   'use strict';
@@ -61,15 +61,24 @@
   const WOOD = { deck: '#b9773f', seam: '#8a5022', post: '#5e3517' };
   const HULL = { body: '#24323c', rim: '#3d5361', slot: '#17222b', edge: '#4c6575', warn: '#ff5a36' };
   const COLS = 5, ROWS = 4, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
-  // Colour then direction for each cell; '..' is an empty plank. Solvable, and about one random play in four clears it.
-  const LEVEL = '.. .. 12 03 30 .. 12 .. 30 .. .. 32 .. .. 13 23 02 03 23 22';
+  // Colour then direction for each cell; '..' is an empty plank. All solvable; random pushing clears the first one time in four and the last one time in thirty.
+  const LEVELS = [
+    '.. .. 12 03 30 .. 12 .. 30 .. .. 32 .. .. 13 23 02 03 23 22',
+    '22 10 .. 03 20 23 .. 12 .. 00 22 .. .. 33 31 23 23 13 33 02',
+    '20 30 13 03 11 11 30 01 .. 10 .. 00 13 .. 22 30 23 .. 13 ..',
+    '.. 00 30 12 .. 01 01 21 32 30 01 21 11 02 10 13 22 10 11 00',
+    '03 33 22 13 12 00 00 12 30 03 00 .. 23 32 22 10 13 11 02 ..',
+    '02 02 21 12 32 02 22 .. 22 .. 13 12 23 23 23 33 33 22 22 22'
+  ];
+  let level = 0, cleared = 0;
+  try { cleared = Math.min(LEVELS.length, +localStorage.getItem('kl-piers') || 0); level = cleared % LEVELS.length; } catch (e) { /* private mode */ }
 
   let grid, bay, items, parts, busy, over, pushes, idle, hint, W, H, dpr, L, last = 0, sinkT = 0, cur = -1;
 
   function reset() {
-    grid = LEVEL.split(' ').map((s, i) => s === '..' ? null : { id: i, k: +s[0], d: +s[1] });
+    grid = LEVELS[level].split(' ').map((s, i) => s === '..' ? null : { id: i, k: +s[0], d: +s[1] });
     bay = []; items = []; parts = []; busy = 0; over = null; pushes = 0; idle = 0; hint = null; sinkT = 0;
-    setSign(count() + ' crates on the pier. Tap one.');
+    setSign('Pier ' + (level + 1) + ' of ' + LEVELS.length + '. ' + count() + ' crates to clear.');
     again.hidden = true;
   }
   const count = () => grid.filter(Boolean).length;
@@ -108,6 +117,7 @@
 
   function layout() {
     const r = cv.getBoundingClientRect();
+    if (!r.width) return;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = r.width;
     const cell = Math.min(96, W / (COLS + 0.55));
@@ -232,6 +242,7 @@
     if (same.length === 3) {
       const at = same.map(b => bay.indexOf(b));
       at.forEach(j => burst(slotC(j).x, slotC(j).y, k, 10));
+     
       bay = bay.filter(b => b.k !== k);
       if (!count() && !bay.length) win();
       else { sfx.match(); setSign(['Three reds sail away.', 'Three yellows sail away.', 'Three blues sail away.', 'Three greens sail away.'][k] + ' ' + count() + ' left.'); }
@@ -243,8 +254,13 @@
   }
   function win() {
     over = 'won'; sfx.win();
-    setSign('Pier cleared in ' + pushes + ' pushes. Arrow Bay has hundreds more.');
-    again.hidden = false; again.textContent = 'Play it again';
+    for (let k = 0; k < 4; k++) { }
+    const end = level === LEVELS.length - 1;
+    cleared = Math.max(cleared, level + 1); level = (level + 1) % LEVELS.length;
+    try { localStorage.setItem('kl-piers', cleared); } catch (e) { /* private mode */ }
+    dispatchEvent(new CustomEvent('klg-best', { detail: cleared }));
+    setSign(end ? 'All six cleared. The full game has hundreds more.' : 'Pier cleared in ' + pushes + ' pushes.');
+    again.hidden = false; again.textContent = end ? 'Start over' : 'Next pier';
     for (let n = 0; n < 5; n++) burst(L.bx + Math.random() * L.bw, L.by + Math.random() * L.bh, n % 4, 16);
   }
   function burst(x, y, k, n) {
@@ -256,6 +272,7 @@
   }
 
   function frame(now) {
+    if (!L || !cv.offsetParent && !cv.getClientRects().length) { last = now; requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     idle += dt; if (over === 'sunk') sinkT += dt;
     if (!over && !busy && idle > 4.5 && hint == null) hint = safeMove();
@@ -315,7 +332,7 @@
     e.preventDefault(); cur = y * COLS + x; idle = 0;
   });
   cv.addEventListener('focus', () => { if (cur < 0) cur = grid.findIndex(Boolean); });
-  addEventListener('resize', () => { layout(); });
+  addEventListener('resize', layout); addEventListener('klg-layout', layout);
   window.__pier = { tap: (i) => { const p = cellC(i); tap(p.x, p.y); }, state: () => ({ grid: grid.map(c => c && c.k + '' + c.d), bay: bay.map(c => c.k), over, busy }) };
   reset(); layout(); requestAnimationFrame(frame);
 })();
