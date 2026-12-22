@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 /* Old portfolio links (/#fernhill and so on) now live on /work/. */
 (function(){var h=location.hash.slice(1);if(/^(fernhill|kestrel|brightleaf|overdue|pinegrove|ember|sheets|sites|process)$/.test(h))location.replace('/work/#'+h);})();
 </script>
-<title>Kite Lab Games · Small games, flown from Kolkata</title>
+<title>Kite Lab Games · Small games from Kolkata</title>
 <meta name="description" content="Kite Lab Games is a small independent game studio in Kolkata, India. Play a level of Arrow Bay right on the page, and try Hue Drift before it reaches Google Play.">
 <meta property="og:title" content="Kite Lab Games">
 <meta property="og:description" content="Small puzzle and arcade games from Kolkata. Play a level of Arrow Bay and a run of Hue Drift right on the page.">
@@ -15,334 +15,128 @@
 <meta property="og:url" content="https://kitelabgames.com/">
 <meta property="og:image" content="https://kitelabgames.com/assets/img/og-kite-lab.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7e6cb">
+<meta name="theme-color" content="#10122b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/anton.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/assets/fonts/atma-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/bus.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header class="board">
+  <a class="logo" href="/" aria-label="Kite Lab Games, home"><img src="/favicon.svg" alt="" width="28" height="34"><span>Kite Lab Games</span></a>
+  <nav aria-label="Stops"><ol><li><a href="#arrow-bay">Arrow Bay</a></li><li><a href="#hue-drift">Hue Drift</a></li><li><a href="#studio">Studio</a></li><li><a href="#tickets">Tickets</a></li><li><a href="#contact">Write</a></li></ol></nav>
+</header>
 
-<header class="top on-sky"><div class="wrap">
-  <a class="logo" href="/" aria-label="Kite Lab Games, home">
-    <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><g stroke="#fffaf0" stroke-width="2" stroke-linejoin="round"><path d="M17 2 31 14 17 19Z" fill="#f5b82e"/><path d="M17 2 3 14 17 19Z" fill="#2f7de1"/><path d="M3 14 17 19 17 38Z" fill="#2fb36d"/><path d="M31 14 17 19 17 38Z" fill="#e8453c"/></g></svg>
-    <b>Kite Lab <span>Games</span></b>
-  </a>
-  <nav aria-label="Main"><a href="#play">Play</a><a href="#arrow-bay">Arrow Bay</a><a href="#hue-drift">Hue Drift</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
-</div></header>
-
-<main id="main">
-  <section class="hero" aria-labelledby="hero-title">
-<!--scene-->
-<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
-<defs><clipPath id="sky"><rect width="1600" height="662"/></clipPath>
-<linearGradient id="str" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="900"><stop offset="0" stop-color="#5c3d2e" stop-opacity=".55"/><stop offset="1" stop-color="#5c3d2e" stop-opacity="0"/></linearGradient><clipPath id="span"><rect x="700" y="0" width="1000" height="630"/></clipPath></defs>
-<rect y="0" width="1600" height="662" fill="#f7e6cb"/>
-<rect y="300" width="1600" height="362" fill="#f6ddb9"/>
-<rect y="430" width="1600" height="232" fill="#f4d2a6"/>
-<rect y="530" width="1600" height="132" fill="#f1c693"/>
-<rect y="600" width="1600" height="62" fill="#eebb82"/>
-<circle cx="1195" cy="565" r="150" fill="#f6d7a6" opacity=".55"/><circle cx="1195" cy="565" r="92" fill="#fff2d9"/>
-<g class="drift" fill="#fbeedb">
-<rect x="180" y="140" width="260" height="14" rx="7"/>
-<rect x="330" y="162" width="140" height="14" rx="7"/>
-<rect x="760" y="236" width="320" height="14" rx="7"/>
-<rect x="880" y="258" width="170" height="14" rx="7"/>
-<rect x="1260" y="120" width="230" height="14" rx="7"/>
-<rect x="60" y="330" width="200" height="14" rx="7"/>
-<rect x="1380" y="300" width="150" height="14" rx="7"/>
-</g>
-<path d="M0 662L0 643L4 643L4 636L13 636L13 643L34 643L34 618L38 618A5 5 0 0 1 48 618L52 618L52 620L55 620L55 613L64 613L64 620L69 620L69 626L77 626A12 12 0 0 1 102 626L110 626L110 617L117 617L117 610L126 610L126 617L129 617L129 638L150 638L150 616L167 616L167 638L170 638A5 5 0 0 1 181 638L184 638L184 634L188 634L188 627L197 627L197 634L206 634L206 617L239 617L239 646L264 646L264 629L269 629A8 8 0 0 1 285 629L290 629L290 616L294 616A5 5 0 0 1 304 616L308 616L308 621L335 621L335 632L376 632L376 629L404 629L404 622L413 622L413 629L419 629L419 637L424 637A8 8 0 0 1 439 637L444 637L444 619L477 619L477 624L482 624L482 617L491 617L491 624L512 624L512 620L521 620L521 613L530 613L530 620L533 620L533 643L568 643L568 650L608 650L608 617L626 617L626 631L660 631L660 623L669 623A14 14 0 0 1 696 623L705 623L705 635L724 635L724 649L742 649L742 616L775 616L775 634L817 634L817 651L853 651L853 642L889 642L889 649L901 649L901 642L910 642L910 649L934 649L934 637L944 637L944 630L953 630L953 637L956 637L956 642L963 642L963 635L972 635L972 642L975 642L975 644L1006 644L1006 626L1037 626L1037 638L1050 638L1050 612L1056 604L1062 612L1062 638L1075 638L1075 643L1081 643L1081 636L1090 636L1090 643L1100 643L1100 621L1114 621L1114 636L1119 636L1119 629L1128 629L1128 636L1139 636L1139 618L1160 618L1160 611L1169 611L1169 618L1179 618L1179 644L1213 644L1213 649L1259 649L1259 627L1265 627L1265 620L1274 620L1274 627L1298 627L1298 627L1307 627A13 13 0 0 1 1333 627L1342 627L1342 639L1345 639L1345 632L1354 632L1354 639L1360 639L1360 649L1367 649A10 10 0 0 1 1388 649L1395 649L1395 618L1400 618A7 7 0 0 1 1413 618L1418 618L1418 651L1425 651A11 11 0 0 1 1448 651L1455 651L1455 628L1464 628L1464 602L1468 594L1473 602L1473 628L1482 628L1482 630L1512 630L1512 645L1521 645A13 13 0 0 1 1547 645L1556 645L1556 623L1601 623L1600 662Z" fill="#e8bf98"/>
-<path d="M0 662L0 656L33 656L33 650L68 650L68 642L92 642L92 654L129 654L129 642L144 642L144 650L163 650L163 647L187 647L187 648L233 648L233 651L259 651L259 652L287 652L287 658L323 658L323 643L354 643L354 644L390 644L390 647L426 647L426 651L446 651L446 652L481 652L481 643L495 643L495 638L531 638L531 646L552 646L552 643L578 643L578 638L619 638L619 644L658 644L658 653L677 653L677 658L699 658L699 638L742 638L742 647L786 647L786 658L808 658L808 642L828 642L828 645L850 645L850 652L876 652L876 649L903 649L903 650L937 650L937 657L959 657L959 644L995 644L995 642L1035 642L1035 642L1058 642L1058 653L1100 653L1100 653L1123 653L1123 641L1144 641L1144 655L1188 655L1188 651L1205 651L1205 655L1221 655L1221 656L1236 656L1236 639L1282 639L1282 644L1313 644L1313 642L1357 642L1357 641L1387 641L1387 644L1413 644L1413 646L1434 646L1434 651L1452 651L1452 649L1479 649L1479 638L1502 638L1502 650L1525 650L1525 651L1568 651L1568 646L1588 646L1588 651L1612 651L1600 662Z" fill="#dfb08c"/>
-<g class="traffic" clip-path="url(#span)">
-<rect class="car" style="animation-duration:26s;animation-delay:0s" x="700" y="621" width="9" height="6" rx="1.5" fill="#f5b82e"/>
-<rect class="car rev" style="animation-duration:31s;animation-delay:-9s" x="700" y="621" width="9" height="6" rx="1.5" fill="#f5b82e"/>
-<rect class="car" style="animation-duration:38s;animation-delay:-20s" x="700" y="618" width="20" height="9" rx="1.5" fill="#c84b3b"/>
-<rect class="car rev" style="animation-duration:24s;animation-delay:-14s" x="700" y="621" width="9" height="6" rx="1.5" fill="#f5b82e"/>
-<rect class="car" style="animation-duration:34s;animation-delay:-4s" x="700" y="618" width="13" height="9" rx="1.5" fill="#6c8f86"/>
-<rect class="car rev" style="animation-duration:28s;animation-delay:-22s" x="700" y="621" width="9" height="6" rx="1.5" fill="#f5b82e"/>
-</g>
-<g fill="none" stroke="#bf8670" stroke-linejoin="round" clip-path="url(#sky)"><path d="M700 602 L718.5 592.3 L737 580.5 L755.5 567.7 L774 554.3 L792.5 540.3 L811 525.9 L829.5 511.2 L848 496.1 L866.5 480.8 L885 465.1 L903.5 449.3 L905 448 L922 474.2 L940.5 499.8 L959 522.3 L977.5 541.4 L996 557 L1014.5 568.5 L1033 575.2 L1040 576 L1051.5 573.4 L1070 569.4 L1088.5 565.6 L1107 562.2 L1125.5 559.2 L1144 556.9 L1162.5 555.2 L1181 554.2 L1199.5 554 L1218 554.6 L1236.5 555.9 L1255 557.9 L1273.5 560.6 L1292 563.8 L1310.5 567.4 L1329 571.4 L1347.5 575.4 L1350 576 L1366 572.6 L1384.5 563.4 L1403 549.9 L1421.5 532.6 L1440 511.8 L1458.5 487.7 L1477 460.6 L1485 448 L1495.5 452.8 L1514 463.4 L1532.5 475.1 L1551 487.6 L1569.5 500.6 L1588 514.1 L1606.5 527.9 L1625 542 L1643.5 556.5 L1662 571.1 L1680.5 586 L1699 601.2" stroke-width="5"/><path d="M680 628H1700" stroke-width="7"/><path d="M680 619H1700" stroke-width="2.4"/><path d="M700 602V628M700 602L718.5 628M718.5 592.3V628M718.5 628L737 580.5M737 580.5V628M737 580.5L755.5 628M755.5 567.7V628M755.5 628L774 554.3M774 554.3V628M774 554.3L792.5 628M792.5 540.3V628M792.5 628L811 525.9M811 525.9V628M811 525.9L829.5 628M829.5 511.2V628M829.5 628L848 496.1M848 496.1V628M848 496.1L866.5 628M866.5 480.8V628M866.5 628L885 465.1M885 465.1V628M885 465.1L903.5 628M903.5 449.3V628M903.5 628L905 448M905 448V628M905 448L922 628M922 474.2V628M922 628L940.5 499.8M940.5 499.8V628M940.5 499.8L959 628M959 522.3V628M959 628L977.5 541.4M977.5 541.4V628M977.5 541.4L996 628M996 557V628M996 628L1014.5 568.5M1014.5 568.5V628M1014.5 568.5L1033 628M1033 575.2V628M1033 628L1040 576M1040 576V628M1040 576L1051.5 628M1051.5 573.4V628M1051.5 628L1070 569.4M1070 569.4V628M1070 569.4L1088.5 628M1088.5 565.6V628M1088.5 628L1107 562.2M1107 562.2V628M1107 562.2L1125.5 628M1125.5 559.2V628M1125.5 628L1144 556.9M1144 556.9V628M1144 556.9L1162.5 628M1162.5 555.2V628M1162.5 628L1181 554.2M1181 554.2V628M1181 554.2L1199.5 628M1199.5 554V628M1199.5 628L1218 554.6M1218 554.6V628M1218 554.6L1236.5 628M1236.5 555.9V628M1236.5 628L1255 557.9M1255 557.9V628M1255 557.9L1273.5 628M1273.5 560.6V628M1273.5 628L1292 563.8M1292 563.8V628M1292 563.8L1310.5 628M1310.5 567.4V628M1310.5 628L1329 571.4M1329 571.4V628M1329 571.4L1347.5 628M1347.5 575.4V628M1347.5 628L1350 576M1350 576V628M1350 576L1366 628M1366 572.6V628M1366 628L1384.5 563.4M1384.5 563.4V628M1384.5 563.4L1403 628M1403 549.9V628M1403 628L1421.5 532.6M1421.5 532.6V628M1421.5 532.6L1440 628M1440 511.8V628M1440 628L1458.5 487.7M1458.5 487.7V628M1458.5 487.7L1477 628M1477 460.6V628M1477 628L1485 448M1485 448V628M1485 448L1495.5 628M1495.5 452.8V628M1495.5 628L1514 463.4M1514 463.4V628M1514 463.4L1532.5 628M1532.5 475.1V628M1532.5 628L1551 487.6M1551 487.6V628M1551 487.6L1569.5 628M1569.5 500.6V628M1569.5 628L1588 514.1M1588 514.1V628M1588 514.1L1606.5 628M1606.5 527.9V628M1606.5 628L1625 542M1625 542V628M1625 542L1643.5 628M1643.5 556.5V628M1643.5 628L1662 571.1M1662 571.1V628M1662 571.1L1680.5 628M1680.5 586V628M1680.5 628L1699 601.2M1699 601.2V628" stroke-width="1.8"/><path d="M700 602 L718.5 592.3 L737 580.5 L755.5 567.7 L774 554.3 L792.5 540.3 L811 525.9 L829.5 511.2 L848 496.1 L866.5 480.8 L885 465.1 L903.5 449.3 L905 448 L922 474.2 L940.5 499.8 L959 522.3 L977.5 541.4 L996 557 L1014.5 568.5 L1033 575.2 L1040 576 L1051.5 573.4 L1070 569.4 L1088.5 565.6 L1107 562.2 L1125.5 559.2 L1144 556.9 L1162.5 555.2 L1181 554.2 L1199.5 554 L1218 554.6 L1236.5 555.9 L1255 557.9 L1273.5 560.6 L1292 563.8 L1310.5 567.4 L1329 571.4 L1347.5 575.4 L1350 576 L1366 572.6 L1384.5 563.4 L1403 549.9 L1421.5 532.6 L1440 511.8 L1458.5 487.7 L1477 460.6 L1485 448 L1495.5 452.8 L1514 463.4 L1532.5 475.1 L1551 487.6 L1569.5 500.6 L1588 514.1 L1606.5 527.9 L1625 542 L1643.5 556.5 L1662 571.1 L1680.5 586 L1699 601.2" stroke-width="2.2" opacity=".45" transform="translate(9 -6)"/></g>
-<path d="M893 422h24v206h-24z" fill="#bf8670"/>
-<path d="M901 408h8v16h-8z" fill="#bf8670"/>
-<path d="M883 628h44l6 38h-56z" fill="#b57c69"/>
-<path d="M1473 422h24v206h-24z" fill="#bf8670"/>
-<path d="M1481 408h8v16h-8z" fill="#bf8670"/>
-<path d="M1463 628h44l6 38h-56z" fill="#b57c69"/>
-<g fill="#b68471"><path d="M300 671h54l-6 6h-44z"/><path d="M312 663h24v8h-24z"/><path d="M470 669h26l-4 4h-20z"/></g>
-<rect y="662" width="1600" height="238" fill="#c9bda2"/>
-<rect y="676" width="1600" height="224" fill="#a9b39e"/>
-<rect y="700" width="1600" height="200" fill="#86a499"/>
-<rect y="742" width="1600" height="158" fill="#628f8c"/>
-<rect y="800" width="1600" height="100" fill="#447d81"/>
-<rect y="860" width="1600" height="40" fill="#33707a"/>
-<g opacity=".16" fill="#7a5145">
-<rect x="884" y="668" width="42" height="6" rx="3"/>
-<rect x="884" y="679" width="41" height="6" rx="3"/>
-<rect x="887" y="690" width="36" height="6" rx="3"/>
-<rect x="889" y="701" width="32" height="6" rx="3"/>
-<rect x="890" y="712" width="30" height="6" rx="3"/>
-<rect x="893" y="723" width="24" height="6" rx="3"/>
-<rect x="894" y="734" width="23" height="6" rx="3"/>
-<rect x="895" y="745" width="20" height="6" rx="3"/>
-<rect x="898" y="756" width="13" height="6" rx="3"/>
-<rect x="1464" y="668" width="41" height="6" rx="3"/>
-<rect x="1468" y="679" width="33" height="6" rx="3"/>
-<rect x="1468" y="690" width="35" height="6" rx="3"/>
-<rect x="1468" y="701" width="35" height="6" rx="3"/>
-<rect x="1470" y="712" width="31" height="6" rx="3"/>
-<rect x="1471" y="723" width="28" height="6" rx="3"/>
-<rect x="1476" y="734" width="18" height="6" rx="3"/>
-<rect x="1474" y="745" width="21" height="6" rx="3"/>
-<rect x="1476" y="756" width="17" height="6" rx="3"/>
-</g>
-<g class="glint" fill="#fff2d9">
-<rect x="1149" y="674" width="92" height="3" rx="1.5" style="animation-delay:0.00s"/>
-<rect x="1141" y="681" width="85" height="3" rx="1.5" style="animation-delay:-0.37s"/>
-<rect x="1158" y="692" width="48" height="3" rx="1.5" style="animation-delay:-0.74s"/>
-<rect x="1155" y="705" width="48" height="3" rx="1.5" style="animation-delay:-1.11s"/>
-<rect x="1167" y="716" width="37" height="3" rx="1.5" style="animation-delay:-1.48s"/>
-<rect x="1174" y="727" width="55" height="3" rx="1.5" style="animation-delay:-1.85s"/>
-<rect x="1195" y="740" width="28" height="3" rx="1.5" style="animation-delay:-2.22s"/>
-<rect x="1169" y="750" width="56" height="3" rx="1.5" style="animation-delay:-2.59s"/>
-<rect x="1171" y="760" width="18" height="3" rx="1.5" style="animation-delay:-2.96s"/>
-<rect x="1179" y="770" width="50" height="3" rx="1.5" style="animation-delay:-3.33s"/>
-<rect x="1171" y="782" width="13" height="3" rx="1.5" style="animation-delay:-3.70s"/>
-<rect x="1176" y="791" width="33" height="3" rx="1.5" style="animation-delay:-4.07s"/>
-</g>
-<g class="ripples" fill="none" stroke="#e8efe6" stroke-linecap="round">
-<path class="r0" d="M-200 715q14 -8 28 0M-99 707q14 -8 28 0M-2 707q14 -8 28 0M100 706q14 -8 28 0M192 714q14 -8 28 0M291 710q14 -8 28 0M393 708q14 -8 28 0M471 714q14 -8 28 0M573 707q14 -8 28 0M667 710q14 -8 28 0M759 708q14 -8 28 0M860 710q14 -8 28 0M970 710q14 -8 28 0M1062 718q14 -8 28 0M1148 710q14 -8 28 0M1252 714q14 -8 28 0M1339 710q14 -8 28 0M1441 718q14 -8 28 0M1526 710q14 -8 28 0M1623 706q14 -8 28 0M1718 717q14 -8 28 0M1830 714q14 -8 28 0M1916 714q14 -8 28 0M2021 709q14 -8 28 0" stroke-width="2" opacity="0.2"/>
-<path class="r1" d="M-140 755q14 -8 28 0M-38 760q14 -8 28 0M53 762q14 -8 28 0M146 762q14 -8 28 0M239 765q14 -8 28 0M332 757q14 -8 28 0M432 757q14 -8 28 0M538 756q14 -8 28 0M626 759q14 -8 28 0M711 756q14 -8 28 0M806 755q14 -8 28 0M922 765q14 -8 28 0M1006 760q14 -8 28 0M1099 754q14 -8 28 0M1192 764q14 -8 28 0M1298 762q14 -8 28 0M1391 763q14 -8 28 0M1485 765q14 -8 28 0M1583 754q14 -8 28 0M1684 756q14 -8 28 0M1771 758q14 -8 28 0M1876 754q14 -8 28 0M1966 759q14 -8 28 0M2064 762q14 -8 28 0" stroke-width="2.4" opacity="0.17"/>
-<path class="r0" d="M-192 815q14 -8 28 0M-105 816q14 -8 28 0M-4 817q14 -8 28 0M91 812q14 -8 28 0M192 818q14 -8 28 0M280 819q14 -8 28 0M382 820q14 -8 28 0M490 815q14 -8 28 0M573 820q14 -8 28 0M662 813q14 -8 28 0M766 813q14 -8 28 0M858 818q14 -8 28 0M968 812q14 -8 28 0M1058 812q14 -8 28 0M1151 816q14 -8 28 0M1258 815q14 -8 28 0M1336 821q14 -8 28 0M1446 824q14 -8 28 0M1530 822q14 -8 28 0M1641 818q14 -8 28 0M1728 823q14 -8 28 0M1829 814q14 -8 28 0M1919 823q14 -8 28 0M2025 822q14 -8 28 0" stroke-width="2.8" opacity="0.14"/>
-<path class="r1" d="M-150 868q14 -8 28 0M-42 878q14 -8 28 0M51 879q14 -8 28 0M150 870q14 -8 28 0M246 880q14 -8 28 0M342 877q14 -8 28 0M422 878q14 -8 28 0M536 880q14 -8 28 0M634 871q14 -8 28 0M712 868q14 -8 28 0M807 870q14 -8 28 0M922 873q14 -8 28 0M1001 874q14 -8 28 0M1108 876q14 -8 28 0M1191 878q14 -8 28 0M1286 878q14 -8 28 0M1399 878q14 -8 28 0M1485 875q14 -8 28 0M1582 868q14 -8 28 0M1684 880q14 -8 28 0M1768 879q14 -8 28 0M1878 876q14 -8 28 0M1960 878q14 -8 28 0M2070 869q14 -8 28 0" stroke-width="3" opacity="0.12"/>
-</g>
-<g class="ferry"><g transform="translate(0 0)"><path d="M0 703h96l-10 11H8z" fill="#3e5b5b"/><path d="M10 690h72v13H10z" fill="#e9dcc4"/><path d="M10 701h72v2H10z" fill="#3e8a83"/><path d="M18 693h8v6h-8zM32 693h8v6h-8zM46 693h8v6h-8zM60 693h8v6h-8z" fill="#9db6ad"/><path d="M28 682h40v8H28z" fill="#d9cbb1"/><path d="M60 672h5v10h-5z" fill="#3e5b5b"/></g></g>
-<g class="nouka"><path d="M-6 792q70 22 150 0q-8 12-20 16H14q-12-4-20-16z" fill="#2f4744"/><path d="M34 792q0-30 34-30q34 0 34 30z" fill="#8a6a46"/><path d="M40 792q0-24 28-24q28 0 28 24" fill="none" stroke="#6a4e30" stroke-width="2.5"/><path d="M118 793v-38" stroke="#2f4744" stroke-width="5" stroke-linecap="round"/><circle cx="118" cy="749" r="5.5" fill="#2f4744"/><path d="M134 744 104 818" stroke="#2f4744" stroke-width="3" stroke-linecap="round"/><path d="M-6 812h150" stroke="#e8efe6" stroke-opacity=".18" stroke-width="3" stroke-dasharray="18 12"/></g>
-<g class="circle" style="transform-origin:520px 210px;animation-duration:34s"><path d="M0 0c-8-6-16-6-24-2c8-1 14 1 18 6c-4 0-8 2-10 6l9-3l3 5l3-5l9 3c-2-4-6-6-10-6c4-5 10-7 18-6c-8-4-16-4-24 2z" transform="translate(580 210) scale(1)" fill="#6b4637"/></g>
-<g class="circle" style="transform-origin:640px 330px;animation-duration:26s"><path d="M0 0c-8-6-16-6-24-2c8-1 14 1 18 6c-4 0-8 2-10 6l9-3l3 5l3-5l9 3c-2-4-6-6-10-6c4-5 10-7 18-6c-8-4-16-4-24 2z" transform="translate(680 330) scale(0.75)" fill="#6b4637"/></g>
-<g class="circle" style="transform-origin:980px 120px;animation-duration:41s"><path d="M0 0c-8-6-16-6-24-2c8-1 14 1 18 6c-4 0-8 2-10 6l9-3l3 5l3-5l9 3c-2-4-6-6-10-6c4-5 10-7 18-6c-8-4-16-4-24 2z" transform="translate(1030 120) scale(0.6)" fill="#6b4637"/></g>
-<g class="kite" data-kite="red" style="transform-origin:1330px 1000px;--d:7.5s;--k:3deg"><path class="string" d="M1075 318.0Q1172 710 1330 1000" fill="none" stroke="url(#str)" stroke-width="1.3"/><g class="paper" style="transform-origin:1075px 318px"><path d="M1075.0 260.0L1107.8 300.0L1075.0 296.8Z" fill="#e8453c"/><path d="M1075.0 260.0L1042.2 300.0L1075.0 296.8Z" fill="#e8453c"/><path d="M1042.2 300.0L1075.0 340.0L1075.0 296.8Z" fill="#e8453c"/><path d="M1107.8 300.0L1075.0 340.0L1075.0 296.8Z" fill="#e8453c"/><circle cx="1075" cy="296.0" r="10.4" fill="#fffaf0"/><path d="M1075 335.2l8.8 12.8h-17.6z" fill="#e8453c"/><path d="M1075 260L1075 340M1044.2 299.2Q1075 275.2 1105.8 299.2" fill="none" stroke="#3b2416" stroke-opacity=".55" stroke-width="1.3"/></g></g>
-<g class="kite" data-kite="blue" style="transform-origin:1620px 1000px;--d:6.2s;--k:-4deg"><path class="string" d="M1430 373.5Q1495 740 1620 1000" fill="none" stroke="url(#str)" stroke-width="1.3"/><g class="paper" style="transform-origin:1430px 374px"><path d="M1430.0 330.0L1454.6 360.0L1430.0 357.6Z" fill="#2f7de1"/><path d="M1430.0 330.0L1405.4 360.0L1430.0 357.6Z" fill="#f5b82e"/><path d="M1405.4 360.0L1430.0 390.0L1430.0 357.6Z" fill="#f5b82e"/><path d="M1454.6 360.0L1430.0 390.0L1430.0 357.6Z" fill="#2f7de1"/><path d="M1430 386.4l6.6 9.6h-13.2z" fill="#f5b82e"/><path d="M1430 330L1430 390M1407.4 359.4Q1430 341.4 1452.6 359.4" fill="none" stroke="#3b2416" stroke-opacity=".55" stroke-width="1.0"/></g></g>
-<g class="kite" data-kite="green" style="transform-origin:1700px 980px;--d:8.8s;--k:2deg"><path class="string" d="M1530 199.0Q1585 645 1700 980" fill="none" stroke="url(#str)" stroke-width="1.3"/><g class="paper" style="transform-origin:1530px 199px"><path d="M1530.0 170.0L1546.4 190.0L1530.0 188.4Z" fill="#2fb36d"/><path d="M1530.0 170.0L1513.6 190.0L1530.0 188.4Z" fill="#fffaf0"/><path d="M1513.6 190.0L1530.0 210.0L1530.0 188.4Z" fill="#2fb36d"/><path d="M1546.4 190.0L1530.0 210.0L1530.0 188.4Z" fill="#fffaf0"/><path d="M1530 207.6l4.4 6.4h-8.8z" fill="#2fb36d"/><path d="M1530 170L1530 210M1515.6 189.6Q1530 177.6 1544.4 189.6" fill="none" stroke="#3b2416" stroke-opacity=".55" stroke-width="1.0"/></g></g>
-<g class="kite" data-kite="lab" style="transform-origin:1500px 1000px;--d:9.5s;--k:-3deg"><path class="string" d="M1250 197.9Q1345 645 1500 1000" fill="none" stroke="url(#str)" stroke-width="1.3"/><g class="paper" style="transform-origin:1250px 198px"><path d="M1250.0 108.0L1300.8 170.0L1250.0 165.0Z" fill="#f5b82e"/><path d="M1250.0 108.0L1199.2 170.0L1250.0 165.0Z" fill="#2f7de1"/><path d="M1199.2 170.0L1250.0 232.0L1250.0 165.0Z" fill="#2fb36d"/><path d="M1300.8 170.0L1250.0 232.0L1250.0 165.0Z" fill="#e8453c"/><path d="M1250 224.56l13.6 19.8h-27.3z" fill="#2fb36d"/><path d="M1250 108L1250 232M1201.2 168.8Q1250 131.6 1298.8 168.8" fill="none" stroke="#3b2416" stroke-opacity=".55" stroke-width="2.1"/></g></g>
-</svg>
-<!--/scene-->
-    <div class="wrap">
-      <span class="tag">Independent game studio · Kolkata, India</span>
-      <h1 class="title" id="hero-title">Small games,<br>flown from<br>Kolkata.</h1>
-      <p class="lede">Kite Lab Games makes quick puzzle and arcade games that start in a moment on any phone. Both of ours are playable on this page. No download, no sign-up.</p>
-      <div class="ctas"><a class="btn buoy" href="#play">Play a level of Arrow Bay</a><a class="btn" href="#hue-drift">Try Hue Drift</a></div>
-    </div>
-    <p class="caption" data-caption>Howrah Bridge, a winter afternoon. <span>Tap a kite to cut its string.</span></p>
-  </section>
-
-  <section class="river" id="play" aria-labelledby="play-title">
-    <div class="wrap">
-      <div class="how">
-        <span class="tag">Arrow Bay · one level, on the house</span>
-        <h2 class="title" id="play-title">Clear the pier.</h2>
-        <p class="lede">Tap a crate and it slides the way its arrow points, if nothing is in the way. <b>Three of a colour sail off on the barge. Seven aboard sinks it.</b></p>
-        <ul class="legend" aria-label="Every colour has its own shape">
-          <li><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="#b02c25"/><rect x="3" y="3" width="16" height="16" rx="3" fill="#e8453c"/><circle cx="11" cy="11" r="4.2" fill="#fffaf0"/></svg>Circle</li>
-          <li><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="#c48610"/><rect x="3" y="3" width="16" height="16" rx="3" fill="#f5b82e"/><rect x="7.2" y="7.2" width="7.6" height="7.6" fill="#fffaf0"/></svg>Square</li>
-          <li><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="#1c58ab"/><rect x="3" y="3" width="16" height="16" rx="3" fill="#2f7de1"/><path d="M11 6.6 15.4 14.6H6.6Z" fill="#fffaf0"/></svg>Triangle</li>
-          <li><svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="#1d8550"/><rect x="3" y="3" width="16" height="16" rx="3" fill="#2fb36d"/><path d="M11 6.4 15.6 11 11 15.6 6.4 11Z" fill="#fffaf0"/></svg>Diamond</li>
-        </ul>
-        <p class="keys">Keyboard: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> to pick a crate, <kbd>Enter</kbd> to push it.</p>
-        <button class="sound" type="button" data-sound aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 9q2 3 0 6M18.5 6.5q4.5 5.5 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound off</span></button>
+<main id="main" class="ride" tabindex="-1">
+<div class="stage">
+  <div class="street" aria-hidden="true"></div>
+  <div class="tarmac" aria-hidden="true"><div class="kerb"></div></div>
+  <div class="bus">
+    <svg class="nose" viewBox="0 0 190 1000" aria-hidden="true"><defs><linearGradient id="gl" x2="1" y2="1"><stop stop-color="#bfe6f5"/><stop offset=".45" stop-color="#5b86b8"/><stop offset="1" stop-color="#1a2446"/></linearGradient></defs>
+<path d="M190 0H96Q66 0 60 40H190Z" fill="#fff"/><path d="M60 40H190V460H27Z" fill="#ffc21a"/><path d="M27 460H190V525H22Z" fill="#e0301e"/><path d="M27 460H190v5H26ZM22 520H190v5H21Z" fill="#fff"/><path d="M22 525H190V930H14V600Q14 550 22 525Z" fill="#1440c4"/><path d="M22 525H190V570H17Z" fill="#fff" opacity=".12"/><path d="M14 930H190V950H14Z" fill="#e0301e"/><path d="M14 950H190V1000H40Q14 1000 14 970Z" fill="#10122b"/>
+<path d="M72 78H104L84 420H44Z" fill="url(#gl)" stroke="#10122b" stroke-width="7" stroke-linejoin="round"/><path d="M124 78H190V420H106Z" fill="#e0301e"/><path d="M134 92H190V406H119Z" fill="url(#gl)"/>
+<path d="M58 170H22V150" fill="none" stroke="#10122b" stroke-width="8"/><rect x="4" y="150" width="26" height="112" rx="10" fill="#10122b"/><rect x="9" y="158" width="10" height="94" rx="5" fill="#a8dcf0"/>
+<path d="M14 690H50Q66 690 66 726T50 762H14Z" fill="#fff3c4" stroke="#10122b" stroke-width="6"/><path d="M14 780H42V812H14Z" fill="#ff8a1e" stroke="#10122b" stroke-width="5"/><rect x="0" y="862" width="150" height="50" rx="14" fill="#dfe5ee" stroke="#10122b" stroke-width="6"/><path d="M12 876H138" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
+    <div class="body">
+      <div class="bay cab">
+        <div class="up wins" style="--pad:14px" aria-hidden="true"><div class="win"><div class="far"></div><i class="strap" style="left:60%"></i><svg class="rider" style="left:26%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#c48610"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#f5b82e"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#ffdc80"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(0 50 51)"/></svg></div></div>
+        <button class="horn sign" type="button" data-horn>Blow horn</button>
+        <div class="wheel" style="left:16%" aria-hidden="true"><img src="/assets/bus/wheel.svg" alt="" width="200" height="200"></div>
       </div>
-      <div class="pier" data-pier>
-        <div class="board" data-sign aria-live="polite">12 crates on the pier. Tap one.</div>
-        <canvas tabindex="0" aria-label="A playable Arrow Bay level: a five by four wooden pier with twelve arrow crates above a seven-slot barge. Use the arrow keys to pick a crate and Enter to push it."></canvas>
-        <button class="btn buoy again" type="button" data-again hidden>Try again</button>
-      </div>
-    </div>
-  </section>
 
-  <section class="band ab" id="arrow-bay" aria-labelledby="ab-title">
-    <div class="wrap game">
-      <div class="device">
-        <video src="/assets/media/arrow-bay-play.mp4" poster="/assets/media/arrow-bay-play.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Arrow Bay gameplay: crates slide off a pier onto a barge and sail away in threes"></video>
-      </div>
-      <div>
-        <span class="status"><i></i>Coming first to CrazyGames</span>
-        <h2 class="title" id="ab-title">Arrow Bay</h2>
-        <p class="pitch">Every crate on the pier knows one direction. The puzzle is the order you push them in.</p>
-        <p>Hundreds of piers, from a 3×3 warm-up to a packed 7×9 where every push changes what can move next. Three lifebuoys a level, one undo and two hints when you're stuck. Play with a mouse, the keyboard or a thumb, and pick up where you left off.</p>
-        <ul class="stickers">
-          <li><b>Hundreds</b>of levels</li>
-          <li><b>4 shapes</b>colour optional</li>
-          <li><b>114 KB</b>the whole game</li>
-          <li><b>3 ways</b>tap, click or keys</li>
-        </ul>
-        <div class="ctas"><a class="btn buoy" href="#play">Play a level</a><a class="btn" href="/games/arrow-bay/">Game page and press kit</a></div>
-      </div>
-    </div>
-  </section>
+      <section class="bay name" aria-labelledby="name">
+        <div class="up"><div class="wins" style="height:100%" aria-hidden="true"><div class="win"><div class="far"></div><i class="strap" style="left:22%"></i><i class="strap" style="left:62%"></i><svg class="rider" style="left:8%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#b02c25"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#e8453c"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#ff8a7e"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(90 50 51)"/></svg><svg class="rider" style="left:54%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#1c58ab"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#2f7de1"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#79b0ff"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(0 50 51)"/></svg></div><div class="win"><div class="far"></div><i class="strap" style="left:14%"></i><i class="strap" style="left:72%"></i><svg class="rider" style="left:24%;height:56%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b0d18"/><g fill="none" stroke-width="15"><path d="M26 26A34 34 0 0 1 74 26" stroke="#ff5d73"/><path d="M77 29A34 34 0 0 1 77 71" stroke="#ffc53d"/><path d="M74 74A34 34 0 0 1 26 74" stroke="#3ddc97"/><path d="M23 71A34 34 0 0 1 23 29" stroke="#4d9dff"/></g></svg></div><div class="win"><div class="far"></div><i class="strap" style="left:18%"></i><i class="strap" style="left:66%"></i><svg class="rider" style="left:40%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#1d8550"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#2fb36d"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#74dba2"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(-90 50 51)"/></svg></div></div></div>
+        <div class="low">
+          <h1 class="sign" id="name">Kite Lab Games</h1>
+          <div class="row"><a class="ticket" href="#arrow-bay">Play Arrow Bay <small>Fare: free</small></a><a class="ticket pink" href="#hue-drift">Play Hue Drift <small>Fare: free</small></a></div>
+        </div>
+        <p class="tell">Small puzzle and arcade games from Kolkata. Both are playable right here on the bus.</p>
+      </section>
 
-  <section class="band hd" id="hue-drift" aria-labelledby="hd-title">
-    <div class="wrap game flip">
-      <div class="device phone">
-        <div class="cover" data-cover>
-          <video src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay: the ring turns so each falling orb lands on its own colour"></video>
-          <button class="btn buoy" type="button" data-play>Play it here</button>
+      <div class="bay door" aria-hidden="true"><div class="leaf"><div class="far"></div><i class="strap" style="left:16%;height:26%"></i><i class="strap" style="left:68%;height:26%"></i><div class="steps"></div><div class="pole"></div></div></div>
+
+      <div class="bay gate" id="arrow-bay">
+        <div class="hole pier" data-pier>
+          <div class="say" data-sign aria-live="polite">12 crates on the pier. Tap one.</div>
+          <canvas tabindex="0" aria-label="A playable Arrow Bay level: a five by four wooden pier with twelve arrow crates above a seven-slot barge. Use the arrow keys to pick a crate and Enter to push it."></canvas>
+          <button class="ticket again" type="button" data-again hidden>Try again</button>
         </div>
       </div>
-      <div>
-        <span class="status"><i></i>In development · Google Play</span>
-        <h2 class="title" id="hd-title">Hue Drift</h2>
-        <p class="pitch">Four colours, one ring, and orbs that refuse to slow down.</p>
-        <p>Spin the ring left or right so each orb lands on its own colour. Every catch makes the next one fall faster, and one miss ends the run. Made for the minute you spend waiting for a bus.</p>
-        <ul class="stickers">
-          <li><b>1 thumb</b>left or right</li>
-          <li><b>Offline</b>no signal needed</li>
-          <li><b>Short runs</b>then one more</li>
-          <li><b>Android</b>coming first</li>
-        </ul>
-        <div class="ctas"><a class="btn" href="/games/hue-drift/">Game page and press kit</a></div>
-        <p class="keys">Play it now on the phone in this section. On a computer, click it, then use <kbd>←</kbd> <kbd>→</kbd> or click either side of the ring.</p>
-      </div>
-    </div>
-<!--night-->
-<svg class="skyline" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-<path d="M0 220L0 127L36 127L36 179L62 179L62 138L90 138L90 133L141 133L141 124L153 124L153 133L157 133L157 178L190 178L190 171L231 171L231 120L264 120L264 118L310 118L310 160L341 160L341 159L378 159L378 158L408 158L408 118L456 118L456 128L510 128L510 172L561 172L561 148L573 148L573 139L585 139L585 148L590 148L590 163L635 163L635 139L698 139L698 168L730 168L730 159L742 159L742 168L749 168L749 144L787 144L787 135L799 135L799 144L816 144L816 132L837 132L837 123L849 123L849 132L853 132L853 116L917 116L917 131L943 131L943 158L994 158L994 149L1022 149L1022 139L1080 139L1080 135L1097 135L1097 126L1109 126L1109 135L1118 135L1118 171L1148 171L1148 174L1175 174L1175 145L1216 145L1216 170L1225 170L1225 161L1237 161L1237 170L1256 170L1256 141L1306 141L1306 140L1322 140L1322 131L1334 131L1334 140L1342 140L1342 114L1373 114L1373 170L1415 170L1415 145L1456 145L1456 122L1509 122L1509 136L1537 136L1537 123L1541 123L1541 114L1553 114L1553 123L1607 123L1600 220Z" fill="#141a33"/>
-<g class="wins"><rect x="19" y="162" width="5" height="7" fill="#cfe3ff" style="animation-delay:-4.9s"/><rect x="20" y="158" width="5" height="7" fill="#ffc53d" style="animation-delay:-0.9s"/><rect x="41" y="191" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.7s"/><rect x="43" y="188" width="5" height="7" fill="#cfe3ff" style="animation-delay:-7.8s"/><rect x="51" y="200" width="5" height="7" fill="#cfe3ff" style="animation-delay:-1.9s"/><rect x="173" y="201" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.6s"/><rect x="166" y="187" width="5" height="7" fill="#cfe3ff" style="animation-delay:-4.2s"/><rect x="215" y="204" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.6s"/><rect x="241" y="171" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.3s"/><rect x="252" y="180" width="5" height="7" fill="#ff9f5a" style="animation-delay:-5.4s"/><rect x="246" y="185" width="5" height="7" fill="#cfe3ff" style="animation-delay:-4.0s"/><rect x="314" y="199" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.0s"/><rect x="331" y="206" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.8s"/><rect x="324" y="203" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.4s"/><rect x="356" y="205" width="5" height="7" fill="#ff9f5a" style="animation-delay:-0.7s"/><rect x="352" y="173" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.0s"/><rect x="387" y="168" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.8s"/><rect x="395" y="176" width="5" height="7" fill="#ffc53d" style="animation-delay:-3.8s"/><rect x="427" y="146" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.3s"/><rect x="463" y="172" width="5" height="7" fill="#ffc53d" style="animation-delay:-0.9s"/><rect x="476" y="173" width="5" height="7" fill="#ffc53d" style="animation-delay:-2.3s"/><rect x="486" y="167" width="5" height="7" fill="#ffc53d" style="animation-delay:-2.2s"/><rect x="523" y="203" width="5" height="7" fill="#cfe3ff" style="animation-delay:-7.3s"/><rect x="565" y="169" width="5" height="7" fill="#ff9f5a" style="animation-delay:-8.5s"/><rect x="569" y="179" width="5" height="7" fill="#cfe3ff" style="animation-delay:-1.7s"/><rect x="580" y="193" width="5" height="7" fill="#cfe3ff" style="animation-delay:-3.5s"/><rect x="602" y="171" width="5" height="7" fill="#cfe3ff" style="animation-delay:-3.4s"/><rect x="602" y="172" width="5" height="7" fill="#ff9f5a" style="animation-delay:-4.8s"/><rect x="655" y="190" width="5" height="7" fill="#cfe3ff" style="animation-delay:-1.8s"/><rect x="687" y="198" width="5" height="7" fill="#ffc53d" style="animation-delay:-6.0s"/><rect x="647" y="156" width="5" height="7" fill="#ffc53d" style="animation-delay:-6.6s"/><rect x="706" y="203" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.8s"/><rect x="778" y="183" width="5" height="7" fill="#ffc53d" style="animation-delay:-6.3s"/><rect x="792" y="162" width="5" height="7" fill="#ffc53d" style="animation-delay:-3.4s"/><rect x="963" y="204" width="5" height="7" fill="#ff9f5a" style="animation-delay:-1.0s"/><rect x="1009" y="175" width="5" height="7" fill="#cfe3ff" style="animation-delay:-8.4s"/><rect x="1007" y="163" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.4s"/><rect x="1044" y="191" width="5" height="7" fill="#ffc53d" style="animation-delay:-4.4s"/><rect x="1030" y="186" width="5" height="7" fill="#ff9f5a" style="animation-delay:-2.9s"/><rect x="1138" y="198" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.3s"/><rect x="1136" y="194" width="5" height="7" fill="#cfe3ff" style="animation-delay:-6.6s"/><rect x="1134" y="181" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.5s"/><rect x="1202" y="180" width="5" height="7" fill="#cfe3ff" style="animation-delay:-8.7s"/><rect x="1204" y="168" width="5" height="7" fill="#cfe3ff" style="animation-delay:-4.5s"/><rect x="1191" y="173" width="5" height="7" fill="#cfe3ff" style="animation-delay:-2.9s"/><rect x="1231" y="200" width="5" height="7" fill="#ffc53d" style="animation-delay:-3.1s"/><rect x="1244" y="192" width="5" height="7" fill="#ff9f5a" style="animation-delay:-7.6s"/><rect x="1227" y="193" width="5" height="7" fill="#cfe3ff" style="animation-delay:-8.1s"/><rect x="1312" y="183" width="5" height="7" fill="#ffc53d" style="animation-delay:-0.6s"/><rect x="1360" y="135" width="5" height="7" fill="#ffc53d" style="animation-delay:-4.2s"/><rect x="1359" y="148" width="5" height="7" fill="#ff9f5a" style="animation-delay:-5.3s"/><rect x="1357" y="204" width="5" height="7" fill="#ffc53d" style="animation-delay:-2.8s"/><rect x="1393" y="186" width="5" height="7" fill="#ffc53d" style="animation-delay:-2.4s"/><rect x="1405" y="199" width="5" height="7" fill="#ffc53d" style="animation-delay:-4.3s"/><rect x="1431" y="182" width="5" height="7" fill="#cfe3ff" style="animation-delay:-8.3s"/><rect x="1471" y="179" width="5" height="7" fill="#ff9f5a" style="animation-delay:-1.6s"/><rect x="1466" y="154" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.1s"/><rect x="1513" y="148" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.6s"/><rect x="1519" y="182" width="5" height="7" fill="#cfe3ff" style="animation-delay:-5.8s"/><rect x="1547" y="170" width="5" height="7" fill="#ffc53d" style="animation-delay:-4.2s"/></g>
-<path d="M0 220L0 159L49 159L49 150L61 150L61 159L66 159L66 197L119 197L119 188L131 188L131 197L135 197L135 176L153 176L153 167L165 167L165 176L180 176L180 159L230 159L230 186L269 186L269 189L333 189L333 153L343 153L343 144L355 144L355 153L401 153L401 182L420 182L420 173L432 173L432 182L459 182L459 169L499 169L499 171L524 171L524 162L536 162L536 171L559 171L559 200L587 200L587 197L599 197L599 188L611 188L611 197L656 197L656 159L685 159L685 150L697 150L697 159L705 159L705 157L737 157L737 151L794 151L794 167L861 167L861 184L890 184L890 160L917 160L917 151L929 151L929 160L943 160L943 159L1009 159L1009 171L1076 171L1076 169L1080 169L1080 160L1092 160L1092 169L1124 169L1124 189L1128 189L1128 180L1140 180L1140 189L1179 189L1179 166L1215 166L1215 164L1232 164L1232 155L1244 155L1244 164L1279 164L1279 164L1307 164L1307 190L1334 190L1334 181L1346 181L1346 190L1366 190L1366 150L1393 150L1393 141L1405 141L1405 150L1412 150L1412 183L1445 183L1445 169L1473 169L1473 198L1482 198L1482 189L1494 189L1494 198L1509 198L1509 183L1547 183L1547 179L1582 179L1582 154L1623 154L1600 220Z" fill="#0f1328"/>
-<g class="wins"><rect x="35" y="197" width="5" height="7" fill="#ffc53d" style="animation-delay:-3.4s"/><rect x="32" y="168" width="5" height="7" fill="#ff9f5a" style="animation-delay:-6.5s"/><rect x="139" y="195" width="5" height="7" fill="#ffc53d" style="animation-delay:-6.6s"/><rect x="155" y="203" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.9s"/><rect x="218" y="199" width="5" height="7" fill="#cfe3ff" style="animation-delay:-3.5s"/><rect x="258" y="201" width="5" height="7" fill="#ff9f5a" style="animation-delay:-2.3s"/><rect x="236" y="197" width="5" height="7" fill="#cfe3ff" style="animation-delay:-1.9s"/><rect x="309" y="199" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.2s"/><rect x="300" y="206" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.0s"/><rect x="371" y="194" width="5" height="7" fill="#ff9f5a" style="animation-delay:-1.6s"/><rect x="444" y="204" width="5" height="7" fill="#cfe3ff" style="animation-delay:-0.2s"/><rect x="417" y="196" width="5" height="7" fill="#ff9f5a" style="animation-delay:-4.5s"/><rect x="416" y="203" width="5" height="7" fill="#cfe3ff" style="animation-delay:-2.7s"/><rect x="522" y="202" width="5" height="7" fill="#ffc53d" style="animation-delay:-4.4s"/><rect x="549" y="186" width="5" height="7" fill="#ffc53d" style="animation-delay:-0.3s"/><rect x="527" y="183" width="5" height="7" fill="#cfe3ff" style="animation-delay:-3.1s"/><rect x="572" y="209" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.1s"/><rect x="570" y="208" width="5" height="7" fill="#cfe3ff" style="animation-delay:-3.0s"/><rect x="612" y="206" width="5" height="7" fill="#ff9f5a" style="animation-delay:-6.3s"/><rect x="615" y="206" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.8s"/><rect x="646" y="206" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.5s"/><rect x="667" y="179" width="5" height="7" fill="#ff9f5a" style="animation-delay:-7.8s"/><rect x="664" y="186" width="5" height="7" fill="#ffc53d" style="animation-delay:-9.0s"/><rect x="668" y="176" width="5" height="7" fill="#ff9f5a" style="animation-delay:-8.2s"/><rect x="725" y="178" width="5" height="7" fill="#ffc53d" style="animation-delay:-4.9s"/><rect x="743" y="202" width="5" height="7" fill="#ff9f5a" style="animation-delay:-2.1s"/><rect x="851" y="184" width="5" height="7" fill="#ff9f5a" style="animation-delay:-8.6s"/><rect x="866" y="193" width="5" height="7" fill="#ffc53d" style="animation-delay:-3.3s"/><rect x="872" y="201" width="5" height="7" fill="#cfe3ff" style="animation-delay:-8.0s"/><rect x="880" y="200" width="5" height="7" fill="#ff9f5a" style="animation-delay:-4.4s"/><rect x="916" y="193" width="5" height="7" fill="#cfe3ff" style="animation-delay:-6.3s"/><rect x="975" y="181" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.0s"/><rect x="1100" y="199" width="5" height="7" fill="#ff9f5a" style="animation-delay:-2.6s"/><rect x="1099" y="183" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.3s"/><rect x="1137" y="200" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.5s"/><rect x="1186" y="181" width="5" height="7" fill="#ffc53d" style="animation-delay:-2.4s"/><rect x="1205" y="187" width="5" height="7" fill="#ffc53d" style="animation-delay:-8.0s"/><rect x="1185" y="189" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.9s"/><rect x="1255" y="205" width="5" height="7" fill="#ffc53d" style="animation-delay:-2.7s"/><rect x="1244" y="191" width="5" height="7" fill="#ff9f5a" style="animation-delay:-1.5s"/><rect x="1262" y="194" width="5" height="7" fill="#cfe3ff" style="animation-delay:-0.2s"/><rect x="1295" y="202" width="5" height="7" fill="#ffc53d" style="animation-delay:-6.7s"/><rect x="1283" y="177" width="5" height="7" fill="#ff9f5a" style="animation-delay:-3.4s"/><rect x="1295" y="202" width="5" height="7" fill="#ff9f5a" style="animation-delay:-6.2s"/><rect x="1352" y="202" width="5" height="7" fill="#cfe3ff" style="animation-delay:-2.7s"/><rect x="1329" y="198" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.4s"/><rect x="1329" y="199" width="5" height="7" fill="#cfe3ff" style="animation-delay:-7.8s"/><rect x="1389" y="177" width="5" height="7" fill="#cfe3ff" style="animation-delay:-5.9s"/><rect x="1423" y="192" width="5" height="7" fill="#ff9f5a" style="animation-delay:-0.6s"/><rect x="1429" y="194" width="5" height="7" fill="#cfe3ff" style="animation-delay:-5.8s"/><rect x="1422" y="202" width="5" height="7" fill="#ffc53d" style="animation-delay:-3.3s"/><rect x="1455" y="182" width="5" height="7" fill="#ffc53d" style="animation-delay:-1.6s"/><rect x="1455" y="193" width="5" height="7" fill="#ffc53d" style="animation-delay:-6.5s"/><rect x="1477" y="206" width="5" height="7" fill="#cfe3ff" style="animation-delay:-1.9s"/><rect x="1484" y="207" width="5" height="7" fill="#cfe3ff" style="animation-delay:-9.0s"/><rect x="1535" y="202" width="5" height="7" fill="#cfe3ff" style="animation-delay:-5.9s"/><rect x="1560" y="189" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.5s"/><rect x="1603" y="186" width="5" height="7" fill="#ffc53d" style="animation-delay:-5.9s"/><rect x="1609" y="187" width="5" height="7" fill="#ffc53d" style="animation-delay:-7.1s"/></g>
-</svg>
-<!--/night-->
-  </section>
-
-  <section class="studio" id="studio" aria-labelledby="studio-title">
-    <div class="wrap">
-      <span class="tag">The studio</span>
-      <h2 class="say" id="studio-title">Kite Lab is <em>Rohan</em>, a desk in Kolkata, and one small game at a time.</h2>
-      <div class="body">
-        <div>
-          <p><b>Every game is built from scratch in plain JavaScript,</b> with no engine to download, so it starts in a moment on a cheap phone over a weak connection.</p>
-          <p>Each one goes to the web first. If players come back, it gets more levels and an Android version. If they don't, we say so and start the next one.</p>
+      <section class="bay about" aria-labelledby="ab">
+        <div class="up rules"><b>Three of a colour sail off. Seven aboard sinks the barge.</b><p class="keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> pick a crate, <kbd>Enter</kbd> pushes it.</p><button class="quiet" type="button" data-sound aria-pressed="false"><span>Sound off</span></button></div>
+        <div class="low">
+          <h2 class="sign" id="ab">Arrow Bay</h2>
+          <p>Every crate on the pier knows one direction. The puzzle is the order you push them in. Hundreds of levels, coming first to CrazyGames.</p>
+          <a class="ticket sky" href="/games/arrow-bay/">Game page and press kit</a>
         </div>
-        <div>
-          <p>That's why there are two games here and not twenty. <b>Arrow Bay</b> is finished and on its way to CrazyGames. <b>Hue Drift</b> is next in line for Google Play.</p>
-          <p>Ads, when a game has them, wait until a run is over. Rewarded ads only play when you ask for one.</p>
+      </section>
+
+      <div class="bay phone" id="hue-drift">
+        <div class="hole night">
+          <video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay: the ring turns so each falling orb lands on its own colour"></video>
+          <button class="ticket pink" type="button" data-play>Play it here</button>
         </div>
       </div>
-      <div class="why">
-      <svg class="latai" viewBox="0 0 420 300" role="img" aria-label="A latai, the wooden spool Kolkata winds its kite string on, with a red kite tugging at the end of the line">
-        <path d="M262 128C300 92 330 70 378 40" fill="none" stroke="#b02c25" stroke-width="2"/>
-        <g transform="rotate(-12 384 36)"><path d="M384 6 404 36 384 46Z" fill="#e8453c"/><path d="M384 6 364 36 384 46Z" fill="#ff8a7e"/><path d="M364 36 384 46 384 70Z" fill="#b02c25"/><path d="M404 36 384 46 384 70Z" fill="#e8453c"/><path d="M384 6V70M366 37Q384 20 402 37" fill="none" stroke="#5c3d2e" stroke-opacity=".6" stroke-width="1.5"/><path d="M384 68l6 10h-12z" fill="#b02c25"/></g>
-        <rect x="20" y="146" width="370" height="16" rx="8" fill="#8a5022"/>
-        <rect x="20" y="146" width="370" height="5" rx="2.5" fill="#d4955a"/>
-        <ellipse cx="96" cy="154" rx="26" ry="96" fill="#8a5022"/>
-        <rect x="96" y="66" width="190" height="176" fill="#e8453c"/>
-        <g stroke="#b02c25" stroke-width="2.4" opacity=".75">
-          <path d="M96 76 286 86M96 92 286 102M96 108 286 118M96 124 286 134M96 140 286 150M96 156 286 166M96 172 286 182M96 188 286 198M96 204 286 214M96 220 286 230"/>
-        </g>
-        <path d="M96 66h190v12H96z" fill="#ff8a7e" opacity=".5"/>
-        <g fill="#b9773f"><rect x="96" y="56" width="190" height="10" rx="5"/><rect x="96" y="242" width="190" height="10" rx="5"/></g>
-        <ellipse cx="286" cy="154" rx="26" ry="96" fill="#b9773f"/>
-        <ellipse cx="286" cy="154" rx="17" ry="80" fill="#d4955a"/>
-        <ellipse cx="286" cy="154" rx="7" ry="10" fill="#5e3517"/>
-        <path d="M282 154H400" stroke="#8a5022" stroke-width="16" stroke-linecap="round"/>
-        <path d="M290 149H398" stroke="#d4955a" stroke-width="4" stroke-linecap="round"/>
-        <path d="M18 154H70" stroke="#5e3517" stroke-width="16" stroke-linecap="round"/>
-      </svg>
-        <div>
-          <h3>Why kites</h3>
-          <p>Every September, on Vishwakarma Puja, Kolkata's rooftops fly kites from noon until the light goes. Strings are wound on a wooden <i>latai</i> like this one, and the whole street shouts <b>“bhokatta!”</b> when one string cuts another loose.</p>
-          <p>A kite is a few sticks, some paper and glue, and you only find out whether it flies by sending it up. We make games the same way: small, by hand, and out where people can try them early.</p>
+      <section class="bay about" aria-labelledby="hd">
+        <div class="up rules"><b>One miss ends the run. Every catch makes the next orb faster.</b><p class="keys">Click either side of the ring to spin it, or press <kbd>←</kbd> <kbd>→</kbd>.</p></div>
+        <div class="low">
+          <h2 class="sign" id="hd">Hue Drift</h2>
+          <p>Four colours, one ring, one thumb. Made for the minute you spend waiting for a bus. In development for Google Play.</p>
+          <a class="ticket mint" href="/games/hue-drift/">Game page and press kit</a>
         </div>
-      </div>
-      <div class="proof">
-        <div style="--c:var(--yellow)"><b>300</b><span>Arrow Bay levels a bot solves before every build. If one can't be finished, the build fails.</span></div>
-        <div style="--c:var(--blue)"><b>114<small>KB</small></b><span>The whole of Arrow Bay, fonts included. Smaller than one photo from your phone.</span></div>
-        <div style="--c:var(--red)"><b>0</b><span>Ads in the middle of a level. Not in Arrow Bay, not in Hue Drift, not later.</span></div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class="lab" aria-labelledby="lab-title">
-    <div class="wrap">
-      <h2 id="lab-title">Also from the lab</h2>
-      <div class="row">
-        <a href="https://rohanstar46.gumroad.com/l/freelancer-tracker" rel="noopener">
-          <span class="ic"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="20" height="20" rx="3"/><path d="M3 9h20M10 9v14M3 15h20"/></svg></span>
-          <span><b>Freelancer Income, Invoice &amp; Tax Tracker</b><span>A spreadsheet that shows who owes you and what to set aside for tax.</span></span>
-          <span class="go">Gumroad</span>
-        </a>
-        <a href="/work/">
-          <span class="ic"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="22" height="16" rx="2"/><path d="M9 24h8M13 20v4M6 9h8M6 13h12"/></svg></span>
-          <span><b>Client work</b><span>Spreadsheets and websites for small teams, with six case studies.</span></span>
-          <span class="go">See the work</span>
-        </a>
-      </div>
-    </div>
-  </section>
+      <section class="bay studio" id="studio" aria-labelledby="st">
+        <div class="up wins" aria-hidden="true"><div class="win"><div class="far"></div><i class="strap" style="left:48%"></i><svg class="rider" style="left:10%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#1c58ab"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#2f7de1"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#79b0ff"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(180 50 51)"/></svg></div><div class="win"><div class="far"></div><i class="strap" style="left:70%"></i><img class="rider" style="left:22%;height:78%;bottom:-6%;width:auto" src="/assets/bus/kite.svg" alt=""></div><div class="win"><div class="far"></div><i class="strap" style="left:34%"></i><svg class="rider" style="left:4%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#c48610"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#f5b82e"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#ffdc80"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(90 50 51)"/></svg><svg class="rider" style="left:52%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#b02c25"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#e8453c"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#ff8a7e"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(0 50 51)"/></svg></div></div>
+        <div class="low">
+          <h2 class="sign" id="st">Rohan, one desk, one small game at a time.</h2>
+          <p>Every game is built from scratch in plain JavaScript, so it starts in a moment on a cheap phone. It goes to the web first. If players come back, it gets more levels and an Android version. If they don't, we say so and start the next one.</p>
+        </div>
+      </section>
 
-  <section class="contact" id="contact" aria-labelledby="contact-title">
-    <div class="wrap">
-      <span class="tag" id="contact-title">Say hello</span><br>
-      <a class="mail" href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a>
-      <div class="routes">
-        <div><b>Players</b><p>Stuck on a level, or found a bug? Tell us the game and your device. A screenshot helps. Every message gets read.</p></div>
-        <div><b>Portals and press</b><p>Builds, covers, screenshots and trailers for either game, ready the same day you ask.</p></div>
-        <div><b>Privacy</b><p>Ask what we hold about you, or have it deleted. See the <a href="/privacy/">privacy policy</a>. We reply within 30 days.</p></div>
-      </div>
+      <section class="bay chart" aria-labelledby="fc">
+        <div class="plate"><h2 id="fc">Fare chart</h2><dl>
+          <div><dt>300</dt><dd>Arrow Bay levels a bot solves before every build. If one can't be finished, the build fails.</dd></div>
+          <div><dt>114<small>KB</small></dt><dd>The whole of Arrow Bay, fonts included. Smaller than one photo from your phone.</dd></div>
+          <div><dt>0</dt><dd>Ads in the middle of a level. Not in Arrow Bay, not in Hue Drift, not later.</dd></div>
+        </dl></div>
+      </section>
+
+      <section class="bay stubs" id="tickets" aria-labelledby="tk">
+        <div class="in"><h2 id="tk" hidden>Tickets</h2><ul>
+          <li><a class="ticket" href="/games/arrow-bay/#press">Arrow Bay press kit <small>Covers, screenshots, trailers. Free to use</small></a></li>
+          <li><a class="ticket pink" href="/games/hue-drift/#press">Hue Drift press kit <small>Icon, screenshots, gameplay clip. Free to use</small></a></li>
+          <li><a class="ticket mint" href="/work/">Client work <small>Spreadsheets and websites for small teams, with six case studies</small></a></li>
+          <li><a class="ticket sky" href="https://rohanstar46.gumroad.com/l/freelancer-tracker" rel="noopener">Freelancer tracker <small>Who owes you, and what to keep for tax. On Gumroad</small></a></li>
+        </ul></div>
+      </section>
+
+      <section class="bay rear" aria-label="See you again">
+        <div class="up wins" aria-hidden="true"><div class="win"><div class="far"></div><i class="strap" style="left:12%"></i><i class="strap" style="left:70%"></i><svg class="rider" style="left:30%" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="96" rx="12" fill="#1d8550"/><rect x="13" y="13" width="74" height="78" rx="7" fill="#2fb36d"/><rect x="13" y="13" width="74" height="8" rx="4" fill="#74dba2"/><path d="M13 38h74M13 66h74" stroke="#000" stroke-opacity=".15" stroke-width="3"/><path d="M50 20 71 47H57V80H43V47H29Z" fill="#fff" stroke="#28120466" stroke-width="3" stroke-linejoin="round" transform="rotate(90 50 51)"/></svg></div><div class="win"><div class="far"></div><i class="strap" style="left:20%"></i><i class="strap" style="left:56%"></i></div></div>
+        <div class="low"><h2 class="sign" lang="bn">আবার দেখা হবে</h2><p>See you again</p></div>
+        <div class="wheel" style="right:4%" aria-hidden="true"><img src="/assets/bus/wheel.svg" alt="" width="200" height="200"></div>
+      </section>
     </div>
-    <div class="dusk" aria-hidden="true">
-<!--roofs-->
-<svg class="roofs" viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
-<path d="M1290 62Q1300 120 1232 136" fill="none" stroke="#f4ecdd" stroke-opacity=".4" stroke-width="1.4"/>
-<g transform="translate(1290 62) scale(1.9) translate(-1290 -62)"><g class="kite-n" style="transform-origin:1290px 62px"><path d="M1290 6 1310 33 1290 38Z" fill="#f5b82e"/><path d="M1290 6 1270 33 1290 38Z" fill="#2f7de1"/><path d="M1270 33 1290 38 1290 64Z" fill="#2fb36d"/><path d="M1310 33 1290 38 1290 64Z" fill="#e8453c"/><path d="M1290 62l5 9h-10z" fill="#2fb36d"/></g></g>
-<path d="M0 300L0 155L0 141L93 141L93 155L93 166L93 152L212 152L212 166L212 189L212 175L395 175L395 189L395 188L395 174L516 174L516 188L516 228L516 214L698 214L698 228L698 151L698 137L890 137L890 151L890 150L890 136L998 136L998 150L998 202L998 188L1161 188L1161 202L1161 168L1161 154L1259 154L1259 168L1259 215L1259 201L1417 201L1417 215L1417 187L1417 173L1567 173L1567 187L1567 211L1567 197L1752 197L1752 211L1600 300Z" fill="#04161d"/>
-<path d="M1170 300V150h120v150z" fill="#04161d"/><path d="M1170 150v-12h120v12" fill="#04161d"/><path d="M1218 138l10-6h8l-4 6z" fill="#b9773f"/>
-<path d="M305 175v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M310 145h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M443 174v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M448 144h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M538 214v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M543 184h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M1085 188v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M1090 158h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M1197 154v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M1202 124h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M1279 201v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M1284 171h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M1457 173v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M1462 143h20" stroke="#0b2a34" stroke-width="2"/>
-<path d="M1635 197v-26q0-6 15-6t15 6v26z" fill="#020c10"/><path d="M1640 167h20" stroke="#0b2a34" stroke-width="2"/>
-<g class="wins"><rect x="30" y="207" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-10.9s"/><rect x="180" y="194" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-3.3s"/><rect x="323" y="229" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-8.8s"/><rect x="429" y="209" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-3.0s"/><rect x="463" y="248" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-6.9s"/><rect x="650" y="249" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-5.6s"/><rect x="568" y="279" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-9.0s"/><rect x="787" y="200" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-8.9s"/><rect x="1120" y="249" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-1.6s"/><rect x="1084" y="258" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-4.3s"/><rect x="1204" y="206" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-4.5s"/><rect x="1185" y="207" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-10.6s"/><rect x="1327" y="252" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-8.5s"/><rect x="1514" y="239" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-0.4s"/><rect x="1505" y="240" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-9.6s"/><rect x="1622" y="261" width="10" height="16" rx="5" fill="#f5b82e" opacity=".85" style="animation-delay:-5.5s"/></g>
-<path d="M180 168Q260 186 340 170" fill="none" stroke="#0b2a34" stroke-width="2"/><g fill="#0b2a34"><rect x="220" y="174" width="18" height="26"/><rect x="262" y="178" width="26" height="16"/><rect x="300" y="174" width="14" height="30"/></g>
-</svg>
-<!--/roofs-->
+<svg class="tail" viewBox="0 0 90 1000" aria-hidden="true"><path d="M0 0H34Q62 0 64 40H0Z" fill="#fff"/><path d="M0 40H64L70 460H0Z" fill="#ffc21a"/><path d="M0 460H70V525H0Z" fill="#e0301e"/><path d="M0 460H70v5H0ZM0 520H70v5H0Z" fill="#fff"/><path d="M0 525H70V930H0Z" fill="#1440c4"/><path d="M0 930H70V950H0Z" fill="#e0301e"/><path d="M0 950H70V975Q70 1000 48 1000H0Z" fill="#10122b"/><rect x="44" y="700" width="26" height="70" rx="5" fill="#ff4a36" stroke="#10122b" stroke-width="5"/><rect x="44" y="778" width="26" height="34" rx="5" fill="#ffb21a" stroke="#10122b" stroke-width="5"/><g stroke="#dfe5ee" stroke-width="7" fill="none"><path d="M82 60V880"/><path d="M66 90H82M66 230H82M66 370H82M66 560H82M66 680H82M66 850H82"/></g></svg>
+
+    <div class="walls">
+      <button class="kitefly" type="button" aria-label="Cut the kite's string"><img src="/assets/bus/kite.svg" alt="" width="200" height="240"></button><svg class="line" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true"><path d="M68 112Q70 300 0 400" fill="none" stroke="#10122b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <section class="wall" aria-labelledby="wk"><h2 id="wk">Why kites</h2>
+        <p>Every September, on Vishwakarma Puja, Kolkata's rooftops fly kites from noon until the light goes. The whole street shouts “bhokatta!” when one string cuts another loose.</p>
+        <p>A kite is a few sticks, some paper and glue, and you only find out whether it flies by sending it up. We make games the same way.</p>
+        <p data-shout aria-live="polite"><b>Tap the kite to cut its string.</b></p></section>
+      <section class="wall" id="contact" aria-labelledby="ct"><h2 id="ct">Write to us</h2>
+        <a class="mail" href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a>
+        <p><b>Players:</b> stuck, or found a bug? Tell us the game and your device.</p>
+        <p><b>Portals and press:</b> builds, covers and trailers, ready the same day you ask.</p>
+        <p><b>Privacy:</b> ask what we hold about you, or have it deleted. We reply within 30 days.</p>
+        <nav class="foot" aria-label="Footer"><a href="/work/">Client work</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><span style="align-self:center">© 2026 Kite Lab Games</span></nav></section>
     </div>
-  </section>
+  </div>
+</div>
 </main>
-
-<footer><div class="wrap">
-  <span>© 2026 Kite Lab Games · Made in Kolkata</span>
-  <nav aria-label="Footer"><a href="/work/">Client work</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></nav>
-</div></footer>
-
 <script src="/assets/pier.js" defer></script>
-<script>
-/* Kites over the hero: tap one and its string is cut, the way Kolkata's rooftops do it every Vishwakarma Puja. */
-(function(){
-  var hero=document.querySelector('.hero'),cap=document.querySelector('[data-caption] span'),cut=0;
-  if(!hero)return;
-  hero.querySelectorAll('.kite').forEach(function(k){
-    k.addEventListener('pointerdown',function(e){
-      if(k.classList.contains('cut'))return;
-      k.classList.add('cut');cut++;
-      var r=hero.getBoundingClientRect(),b=document.createElement('span');
-      b.className='bhokatta';b.textContent='Bhokatta!';
-      b.style.left=(e.clientX-r.left)+'px';b.style.top=(e.clientY-r.top-40)+'px';
-      hero.appendChild(b);setTimeout(function(){b.remove()},1700);
-      if(cap)cap.textContent=cut===1?'One kite cut loose. "Bhokatta" is what Kolkata shouts when it happens.':cut+' kites cut. Another one is already going up.';
-      setTimeout(function(){
-        k.classList.remove('cut');k.classList.add('rise');
-        k.addEventListener('animationend',function f(ev){if(ev.target!==k)return;k.classList.remove('rise');k.removeEventListener('animationend',f)});
-      },3300);
-    });
-  });
-})();
-document.querySelector('[data-play]').addEventListener('click',function(){
-  var f=document.createElement('iframe');f.src='/games/hue-drift/play.html';f.title='Hue Drift';f.allow='autoplay';
-  document.querySelector('[data-cover]').replaceWith(f);f.addEventListener('load',function(){try{f.contentWindow.focus()}catch(e){}});
-});
-</script>
+<script src="/assets/bus.js" defer></script>
+<script src="/assets/clips.js" defer></script>
 </body>
 </html>
