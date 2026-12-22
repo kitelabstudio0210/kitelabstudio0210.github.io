@@ -1,4 +1,4 @@
-/* Six Arrow Bay piers for the studio home page.
+/* Six Arrow Bay piers the site plays in games/arrow-bay/play.html.
    Drawn the way the game draws its pier, crates and barge. No dependencies. */
 (function () {
   'use strict';
@@ -231,7 +231,7 @@
     const dist = Math.hypot(ex - from.x, ey - from.y) / L.cell;
     items.push({ c, kind: 'fly', t: 0, slide: (0.1 + dist * 0.07) * T, fly: 0.42 * T, from, out: { x: ex, y: ey }, slot: bay.length });
     void edge;
-    bay.push(c); busy++; sfx.push(); ink(ex, ey, c.k, 0.8);
+    bay.push(c); busy++; sfx.push();
     setSign(count() ? count() + (count() === 1 ? ' crate' : ' crates') + ' on the pier.' : 'Last one…');
   }
 
@@ -242,7 +242,7 @@
     if (same.length === 3) {
       const at = same.map(b => bay.indexOf(b));
       at.forEach(j => burst(slotC(j).x, slotC(j).y, k, 10));
-      ink(0, L.bayY, k, 1.6); ink(W, L.bayY, k, 1.6);
+     
       bay = bay.filter(b => b.k !== k);
       if (!count() && !bay.length) win();
       else { sfx.match(); setSign(['Three reds sail away.', 'Three yellows sail away.', 'Three blues sail away.', 'Three greens sail away.'][k] + ' ' + count() + ' left.'); }
@@ -254,7 +254,7 @@
   }
   function win() {
     over = 'won'; sfx.win();
-    for (let k = 0; k < 4; k++) { ink(0, H * (k + 0.5) / 4, k, 1.1); ink(W, H * (k + 0.5) / 4, 3 - k, 1.1); }
+    for (let k = 0; k < 4; k++) { }
     const end = level === LEVELS.length - 1;
     cleared = Math.max(cleared, level + 1); level = (level + 1) % LEVELS.length;
     try { localStorage.setItem('kl-piers', cleared); } catch (e) { /* private mode */ }
@@ -262,12 +262,6 @@
     setSign(end ? 'All six cleared. The full game has hundreds more.' : 'Pier cleared in ' + pushes + ' pushes.');
     again.hidden = false; again.textContent = end ? 'Start over' : 'Next pier';
     for (let n = 0; n < 5; n++) burst(L.bx + Math.random() * L.bw, L.by + Math.random() * L.bh, n % 4, 16);
-  }
-  // Tell the page behind the pier which colour just moved (see ink.js).
-  const HUE = [0, 1, 3, 2];
-  function ink(x, y, k, force) {
-    const r = cv.getBoundingClientRect(), fx = Math.max(r.left, Math.min(r.right, r.left + x)), side = fx > r.left + r.width / 2 ? r.right + 24 : r.left - 24;
-    dispatchEvent(new CustomEvent('klg-ink', { detail: { x: side, y: r.top + y, hue: HUE[k], force } }));
   }
   function burst(x, y, k, n) {
     if (reduced) return;

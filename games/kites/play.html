@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bhokatta! · Kite Lab Games</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Anek;font-weight:500 800;src:url(../../assets/fonts/anek-bangla-hud.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#0a0716;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Kite cutting. Slash across the strings with a finger or the mouse, or press Space to cut the lowest kite. 30 seconds."></canvas>
+<script>
+/* Bhokatta!: a rooftop kite fight. Slash the strings with a finger or the mouse; cut several in one slash for more. 30 seconds. */
+(function () {
+  'use strict';
+  const C = document.getElementById('c'), g = C.getContext('2d'), TIME = 30, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PAPER = [['#f0344f', '#ffd9c2'], ['#ffb81f', '#d92b3c'], ['#17b978', '#f4f1dc'], ['#2f6bff', '#ffc53d'], ['#f4f1dc', '#d92b3c'], ['#8a3ffc', '#ffb81f']];
+  const say = m => { if (parent !== self) parent.postMessage(m, '*'); };
+  let W, H, S, state = 'title', left = 0, score = 0, best = 0, kites = [], bits = [], words = [], slash = [], hits = 0, t = 0, next = 0, city, last = 0, paused = false, actx = null, overAt = 0;
+  try { best = +localStorage.getItem('kl-kites') || 0; } catch (e) { /* private mode */ }
+  const rnd = (a, b) => a + (b - a) * Math.random();
+  function tone(f, d, type, v, f2) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), a = actx.createGain(), n = actx.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f2 || f, n + d); a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(a); a.connect(actx.destination); o.start(); o.stop(n + d); } catch (e) { /* no sound */ } }
+
+  // The night behind the kites: haze, moon, and rooftops with people's lights on.
+  function backdrop() {
+    city = document.createElement('canvas'); city.width = C.width; city.height = C.height; const b = city.getContext('2d'), k = C.width / W; b.scale(k, k);
+    const G = b.createLinearGradient(0, 0, 0, H); G.addColorStop(0, '#0a0718'); G.addColorStop(.55, '#20103a'); G.addColorStop(.85, '#54204a'); G.addColorStop(1, '#8a3a3c'); b.fillStyle = G; b.fillRect(0, 0, W, H);
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++) { b.fillStyle = 'rgba(255,255,255,' + r() * .5 + ')'; b.fillRect(r() * W, r() * H * .6, 1.5, 1.5); }
+    const mx = W * .82, my = H * .17, m = b.createRadialGradient(mx, my, 0, mx, my, S * 3); m.addColorStop(0, 'rgba(255,226,170,.34)'); m.addColorStop(1, 'rgba(255,226,170,0)'); b.fillStyle = m; b.fillRect(0, 0, W, H); b.fillStyle = '#ffe9bd'; b.beginPath(); b.arc(mx, my, S * .62, 0, 7); b.fill();
+    [['#2b1438', .77, .11], ['#190c26', .86, .10], ['#0b0612', .94, .09]].forEach(([c, y, v], row) => {
+      for (let x = -20; x < W;) { const w = S * (1 + r() * 1.7), top = H * (y - r() * v); b.fillStyle = c; b.fillRect(x, top, w + 1, H); if (r() < .4) { b.fillRect(x + w * .3, top - S * .34, S * .4, S * .4); }
+        if (r() < .3) { b.fillRect(x + w * .7, top - S * .6, 2, S * .6); b.fillRect(x + w * .7 - S * .14, top - S * .5, S * .3, 2); }
+        for (let i = 0; i < w / 15; i++) for (let j = 0; j < 7; j++) if (r() < .16 + row * .05) { b.fillStyle = r() < .85 ? '#ffb75c' : '#8fd0ff'; b.globalAlpha = .35 + row * .28; b.fillRect(x + 7 + i * 15, top + 10 + j * 18, 6, 9); b.globalAlpha = 1; } b.fillStyle = c; x += w; }
+    });
+  }
+  function size() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; S = Math.min(W * .15, H * .12); C.width = W * d; C.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); backdrop(); }
+  function outline() { g.beginPath(); g.moveTo(0, -1); g.quadraticCurveTo(.42, -.5, .96, -.1); g.quadraticCurveTo(.42, .44, 0, .94); g.quadraticCurveTo(-.42, .44, -.96, -.1); g.quadraticCurveTo(-.42, -.5, 0, -1); g.closePath(); }
+  function paint(p) {
+    const [a, b] = PAPER[p]; g.fillStyle = b; g.beginPath(); g.moveTo(0, .78); g.lineTo(.25, 1.2); g.lineTo(-.25, 1.2); g.closePath(); g.fill();
+    g.save(); outline(); g.clip(); g.fillStyle = a; g.fillRect(-1, -1, 2, 2); g.fillStyle = b;
+    if (p % 4 === 0) { g.beginPath(); g.arc(0, -.2, .31, 0, 7); g.fill(); } if (p % 4 === 1) { g.beginPath(); g.moveTo(-1, -.1); g.lineTo(1, -.1); g.lineTo(0, .32); g.fill(); } if (p % 4 === 2) g.fillRect(-1, -1, 1, 2); if (p % 4 === 3) g.fillRect(-1, -1, 2, .6);
+    g.fillStyle = 'rgba(10,7,22,.18)'; g.fillRect(0, -1, 1, 2); g.restore();
+    g.strokeStyle = 'rgba(10,7,22,.6)'; g.lineWidth = .03; g.beginPath(); g.moveTo(0, -1); g.lineTo(0, .94); g.moveTo(-.96, -.1); g.quadraticCurveTo(0, -.86, .96, -.1); g.stroke();
+  }
+  function launch() { const x = rnd(.1, .9) * W, z = rnd(.6, 1.05); kites.push({ p: Math.floor(rnd(0, 6)), x, y: H + S, ax: x + rnd(-.25, .25) * W, tx: rnd(.08, .92) * W, ty: rnd(.12, .5) * H, z, q: rnd(0, 6), vx: 0, vy: 0, cut: 0, turn: 0, spin: 0 }); }
+  function start() { state = 'play'; left = TIME; score = 0; kites = []; bits = []; words = []; slash = []; next = 0; for (let i = 0; i < 4; i++) { launch(); kites[i].y = kites[i].ty + H * .3; } C.focus({ preventScroll: true }); say({ klgGame: 'start' }); }
+  function loose(k, x, y) {
+    if (k.cut) return; k.cut = .001; k.vx = rnd(1, 3); k.vy = -3; k.spin = rnd(-.06, .06); hits++; const pay = hits; score += pay;
+    if (hits > 1) words.pop(); words.push({ s: hits > 1 ? 'Bhokatta! ×' + hits : 'Bhokatta!', x: k.x, y: Math.max(150, k.y - S * .9), t: 0 }); for (let i = 0; i < 16; i++) bits.push({ x, y, vx: rnd(-5, 5), vy: rnd(-6, 2), t: 0, c: PAPER[k.p][i % 2] }); tone(520 + hits * 110, .16, 'triangle', .12, 900 + hits * 160); if (navigator.vibrate) navigator.vibrate(12);
+  }
+  // Does the slash from a to b cross the string from k to its anchor (or the kite itself)?
+  function crosses(a, b, k) {
+    const c = [k.x, k.y], d = [k.ax, H + 40], o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) return true; return Math.hypot(b[0] - k.x, b[1] - k.y) < S * k.z * .8;
+  }
+  function down(e) { e.preventDefault(); if (state !== 'play') { if (state === 'title' || t - overAt > .7) start(); return; } hits = 0; slash = [[e.clientX, e.clientY, t]]; cutAt([e.clientX - 1, e.clientY], [e.clientX, e.clientY]); }
+  function move(e) { if (state !== 'play' || !slash.length || !(e.buttons || e.pointerType === 'touch')) return; const a = slash[slash.length - 1], b = [e.clientX, e.clientY, t]; cutAt(a, b); slash.push(b); if (slash.length > 14) slash.shift(); }
+  function cutAt(a, b) { for (const k of kites) if (!k.cut && k.y < H * .85 && crosses(a, b, k)) loose(k, (k.x + b[0]) / 2, (k.y + b[1]) / 2); }
+  C.addEventListener('pointerdown', down); C.addEventListener('pointermove', move); addEventListener('pointerup', () => { slash = []; });
+  let keyAt = 0;
+  addEventListener('keydown', e => { if (e.key === 'Escape') return say({ klgExit: true }); if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (e.repeat) return; if (state !== 'play') { if (state === 'title' || t - overAt > .7) start(); return; } if (t - keyAt < .45) return; keyAt = t; hits = 0; const k = kites.filter(k => !k.cut && k.y < H * .85).sort((a, b) => b.y - a.y)[0]; if (k) loose(k, k.x, k.y); });
+  addEventListener('message', e => { const m = e.data && e.data.klgGame; if (e.source !== parent) return; if (m === 'play') { paused = false; if (state !== 'play') start(); } if (m === 'pause') paused = true; if (m === 'resume') paused = false; });
+  function finish() { state = 'over'; overAt = t; const record = score > best; best = Math.max(best, score); try { localStorage.setItem('kl-kites', best); } catch (e) { /* private mode */ } over = record ? 'Your best yet!' : 'Your best: ' + best; tone(392, .5, 'triangle', .12, 262); say({ klgGame: 'over', score, best }); }
+  let over = '';
+  function step(dt) {
+    t += dt; if (state === 'play') { left -= dt; next -= dt; if (next < 0 && kites.filter(k => !k.cut).length < 7) { launch(); next = rnd(.25, .7); } if (left <= 0) finish(); }
+    if (state !== 'play' && kites.length < 4) launch();
+    kites = kites.filter(k => {
+      if (k.cut) { k.cut += dt; k.vx += .06; k.vy += .05; k.x += k.vx; k.y += k.vy; k.turn += k.spin; return k.cut < 2.2; }
+      k.q += dt * (state === 'play' ? 1.5 : .6); const gx = k.tx + Math.sin(k.q) * W * .1, gy = k.ty + Math.sin(k.q * 1.7) * H * .05; k.vx = (k.vx + (gx - k.x) * .0035) * .95; k.vy = (k.vy + (gy - k.y) * .0045) * .93; k.x += k.vx; k.y += k.vy; k.turn = Math.atan2(k.x - k.ax, H + 40 - k.y) * .7 + k.vx * .04; return true;
+    });
+    bits = bits.filter(b => { b.t += dt; b.vy += .22; b.x += b.vx; b.y += b.vy; return b.t < .9; }); words = words.filter(w => (w.t += dt) < .9);
+  }
+  const txt = (s, x, y, z, c, a) => { g.font = '800 ' + z + 'px Anek,system-ui,sans-serif'; g.textAlign = a || 'center'; g.fillStyle = c || '#fff'; g.fillText(s, x, y); };
+  function draw() {
+    g.drawImage(city, 0, 0, W, H);
+    for (const k of kites) if (!k.cut) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(k.x, k.y); g.quadraticCurveTo((k.x + k.ax) / 2 + 14, (k.y + H) / 2 + 30, k.ax, H + 40); g.stroke(); }
+    for (const k of kites) { g.save(); g.globalAlpha = k.cut ? Math.max(0, 1 - k.cut / 2.2) : 1; g.translate(k.x, k.y); g.rotate(k.turn); const z = S * k.z; g.scale(z, z); paint(k.p); g.restore(); }
+    for (const b of bits) { g.globalAlpha = 1 - b.t / .9; g.fillStyle = b.c; g.fillRect(b.x - 3, b.y - 3, 7, 5); } g.globalAlpha = 1;
+    const line = slash.filter(p => t - p[2] < .18); if (line.length > 1) { g.lineCap = 'round'; for (let i = 1; i < line.length; i++) { g.strokeStyle = '#fff'; g.lineWidth = 1 + i / line.length * 7; g.beginPath(); g.moveTo(line[i - 1][0], line[i - 1][1]); g.lineTo(line[i][0], line[i][1]); g.stroke(); } }
+    for (const w of words) { g.globalAlpha = Math.min(1, (0.9 - w.t) * 3); txt(w.s, Math.max(S * 1.5, Math.min(W - S * 1.5, w.x)), w.y - w.t * 40, Math.round(S * .5), '#ffc53d'); } g.globalAlpha = 1;
+    const u = Math.min(W * .16, H * .11, 84);
+    if (state === 'play') { txt(score, 20, 26 + u * .62, u, '#fff', 'left'); txt(Math.ceil(left), W / 2, 26 + u * .62, u, left < 6 ? '#ff5d73' : '#ffc53d'); if (left > TIME - 4) txt(matchMedia('(hover:hover)').matches ? 'Hold the mouse and slash the strings' : 'Slash the strings', W / 2, H * .74, Math.min(30, W * .06)); }
+    else { g.fillStyle = 'rgba(10,7,22,.55)'; g.fillRect(0, 0, W, H); const h = Math.min(W * .19, H * .2); if (state === 'title') { txt('Bhokatta!', W / 2, H * .42, h, '#ffc53d'); txt('Slash the kite strings. Cut several at once for more.', W / 2, H * .42 + h * .5, Math.min(24, W * .04)); txt('Tap to start', W / 2, H * .7, Math.min(34, W * .07)); } else { txt(score, W / 2, H * .44, h * 1.4, '#ffc53d'); txt(over, W / 2, H * .44 + h * .5, Math.min(32, W * .07)); txt('Tap to go again', W / 2, H * .72, Math.min(30, W * .06)); } }
+  }
+  let acc = 0;
+  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; if (paused) return; acc += dt; while (acc > .0167) { step(.0167); acc -= .0167; } draw(); }
+  addEventListener('resize', size); size(); window.__kites = { get s() { return { state, score, left, kites }; } }; requestAnimationFrame(n => { last = n; frame(n); say({ klgGame: 'ready' }); });
+})();
+</script></body></html>

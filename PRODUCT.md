@@ -15,14 +15,15 @@ Static HTML, CSS and plain JavaScript on GitHub Pages. No build step, no depende
 - Small businesses looking at client work are a secondary audience, served by /work/.
 
 ## Product Purpose
-The home of Kite Lab Games, a one-person game studio in Kolkata, India. It exists to get a visitor playing, and to make a portal or a journalist confident enough to write. Success is a visitor finishing a level.
+The home of Kite Lab Games, a one-person game studio in Kolkata, India. It exists to get a visitor playing, and to make a portal or a journalist confident enough to write. Success is a visitor finishing a run in a game.
 
 ## Positioning
-All three games and the kite game are playable on the page itself, full screen. Arrow Bay is about 114 KB, fonts included, so it starts on a cheap phone over a weak connection.
+The home page is itself a game: a taxi you drive around night-time Kolkata, with four games parked in it that open full screen. Arrow Bay is about 114 KB, fonts included, so it starts on a cheap phone over a weak connection.
 
 ## Capabilities and Constraints
 - Arrow Bay: arrow-escape puzzle. Release candidate, coming first to CrazyGames, not released yet.
 - Last Fare: night taxi driving game, in 3D, made for this site first.
+- Bhokatta!: thirty-second kite-cutting game, only on this site.
 - Hue Drift: one-thumb arcade game. In development for Google Play.
 - Must work with touch, mouse and keyboard. Fonts and assets are self-hosted.
 - /privacy/ and /terms/ content and URLs, /work/, and press kit downloads must stay intact.

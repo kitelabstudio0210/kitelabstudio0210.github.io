@@ -1,46 +1,39 @@
 ---
 name: Kite Lab Games
 colors:
-  dark: "#07070c"
+  night: "#0b0714"
+  panel: "#150e24"
+  lift: "#251a3b"
   white: "#ffffff"
-  soft: "#d9d9e3"
-  red: "#ff5d73"
-  yellow: "#ffc53d"
-  green: "#3ddc97"
-  blue: "#6ba6ff"
+  soft: "#d5cde4"
+  plate: "#ffc21a"
+  ink: "#17120a"
+  enamel: "#1238a8"
 typography:
-  display: { fontFamily: "Radio Canada Big", fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 0.86 }
-  body: { fontFamily: "Radio Canada Big", fontWeight: 500, fontSize: 18px, lineHeight: 1.5 }
+  all: { fontFamily: "Anek Bangla", fontWeight: "500 to 800", width: 87.5 }
 ---
 
 # Design
 
 ## Overview
-Colour in the dark. The page is near-black water. Four colours of light flow through it like ink and follow the visitor's hand. Very large white type sits on top. Chosen by the owner on 22 December 2026 from four sketches, after rejecting three bright illustrated versions.
+The site is a game. The home page is a small Kolkata at night, seen from above, that the visitor drives a yellow taxi around. Games open where they are parked in the city. Chosen on 22 December 2026 after the owner said the earlier dark version was "more of a product display website" and asked for "strictly gaming oriented". Don't bring back a scrolling home page or the flowing-colour background.
 
-## The stage (`assets/arcade.js`)
-The home page opens on a game, not on the studio. One game runs by itself behind its title; a row of three covers switches games; Play grows the same game to the full screen. A framed game that covers the whole stage is marked `data-solid` and the page's colour rests while it shows. Hue Drift is see-through on the stage, so it plays over the page's own colour. The message protocol is at the top of `arcade.js`.
+## Home page
+- `assets/city/kit.js`: shapes shared with Last Fare (cars, signs, the Memorial, the festival gate). `assets/city/city.js`: the city, driving, traffic, coins and drawing. `assets/hub.js`: signs, score, garage, menus, sound and game frames. `assets/hub.css`: everything the page looks like.
+- Places: Last Fare at the festival gate on the avenue, Hue Drift at the fairground wheel, Arrow Bay on the river pier, Bhokatta! on the kite house roof, the studio under a kite made of bulbs.
+- Stars: three a game, twelve in all. Two light Howrah Bridge, four the Memorial, eight put lights in every street, twelve set off fireworks. Limits are at the top of `hub.js`.
+- Coins are ₹5, back every day. A new star pays ₹100. Money buys taxi extras at the studio.
+- `All games` always reaches every game without driving. It is also what the page shows without JavaScript. Without WebGL 2 the city becomes a picture and the menu still works.
+- The picture steps down through five quality levels when frames run slow.
 
-## Kites (`assets/kites.js`)
-Four paper fighter kites, drawn in code, tow the colour across the page and are the only illustration on it. Cutting them is a 20-second game.
+## Signs and plates
+- Yellow plate with black type and a double edge, after Kolkata's commercial number plates: the main action, one a screen where possible.
+- Blue enamel with a white line, after the city's street signs: names of places. Nothing else is blue.
+- White-outlined squares: small tools (horn, sound, close).
+- Panels are flat, dark and unbordered.
 
-## Colors
-Black and white carry everything that is read. Red, yellow, green and blue are the four colours of Hue Drift and appear as moving light, never as panels. A link to a game takes that game's colour as its underline: yellow for Last Fare, blue for Arrow Bay, red for Hue Drift, green for the kites. The one solid colour block on a screen is its Play button.
+## Type
+Anek Bangla throughout, heavy and tight for names, 500 for reading. 16px or larger, apart from star rows. Sentence case. The file holds Latin, ₹, arrows and only a few Bengali letters.
 
-## Typography
-One family, two weights. Headings are huge, tight and white. Text is 16px or larger. Sentence case. No small labels above headings.
-
-## Layout
-Full-width sections on one side margin (`--pad`), with no cards, borders or rules. Each section leads with one very large thing: a name, a number, a word or a playable game.
-
-## Colour engine (`assets/ink.js`)
-- A small fluid simulation in WebGL 2, fixed behind the page. Scrolling carries the colour with it.
-- `data-hues="0123"` on a section picks which colours flow there (0 red, 1 yellow, 2 green, 3 blue).
-- `data-shade=".3"` on a text block keeps the colour dim behind it. Use about .3 for reading text and .5 for large type. White text must hold 4.5:1, or 3:1 at 24px and up, against the brightest colour behind it.
-- `data-hue` on a link draws a line of that colour behind it on hover or focus.
-- Games add colour with the `klg-ink` event, or `postMessage({ klgInk })` from a frame. A crate leaving the pier or a caught orb sends its own colour into the page.
-- Slow devices drop to a smaller simulation, then half the frames, then a held picture. Without WebGL 2 the page shows `assets/img/ink-still.jpg`. With reduced motion the colour is a still picture.
-
-## Do and don't
-- Do let the games' own art be the only other colour.
-- Don't add illustrated scenes, light grounds, cards, gradients on text or glow on buttons. The kites are the one exception to "no illustration".
+## Other pages
+Game pages, privacy, terms and 404 use `assets/site.css` with the same signs and plates. Game pages come from `tools/gamepages.py`.

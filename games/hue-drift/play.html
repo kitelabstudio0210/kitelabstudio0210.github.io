@@ -4,10 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hue Drift</title>
 <style>
-@font-face{font-family:RCB;font-weight:400 700;src:url(../../assets/fonts/radio-canada-big-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:RCB;font-weight:500 800;src:url(../../assets/fonts/anek-bangla-hud.woff2) format('woff2')}
 html,body{margin:0;height:100%;background:#0f1222;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 canvas{display:block;width:100vw;height:100vh}
-.glass,.glass body{background:transparent}
 </style></head><body>
 <canvas id="c"></canvas>
 <script>
@@ -15,13 +14,13 @@ canvas{display:block;width:100vw;height:100vh}
 // Ad hooks: window.Ads.showRewarded(cb) / showInterstitial() are provided by the native wrapper; stubs below for the web.
 window.Ads = window.Ads || { showRewarded(cb){ cb(true); }, showInterstitial(){} };
 const C=document.getElementById('c'),X=C.getContext('2d');
-// On the home page (?attract=1) the game is see-through over the page's colour and plays itself until told to start.
-const GLASS=/[?&]attract=1/.test(location.search),CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let demo=GLASS,paused=false;if(GLASS)document.documentElement.classList.add('glass');
+// ?stage=1: framed by the site, which starts it with { klgGame: 'play' }. The ring is the fairground wheel, with the fair's lights behind it.
+const GLASS=/[?&]stage=1/.test(location.search);
+let paused=false;
 const say=m=>{if(parent!==self)parent.postMessage(m,'*');};
 const COLS=['#ff5d73','#ffc53d','#3ddc97','#4d9dff'];
 let W,H,DPR,R,cx,cy;
-function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*DPR;C.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);R=Math.min(W,H)*0.17;cx=W/2;cy=H*0.74;if(GLASS){R=Math.min(W*.24,H*.17);cy=H*.68;}if(demo){const wide=W>860;R=wide?Math.min(W*.15,H*.2):Math.min(W*.24,H*.13);cx=wide?W*.72:W/2;cy=wide?H*.52:H*.33;}}
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*DPR;C.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);R=Math.min(W,H)*0.17;cx=W/2;cy=H*0.74;if(GLASS){R=Math.min(W*.24,H*.17);cy=H*.68;}}
 addEventListener('resize',size);size();
 let state='menu',score=0,best=0,orbs=[],rot=0,target=0,spawnT=0,speed=0,parts=[],revived=false,games=0,flash=0;
 try{best=+localStorage.getItem('hd_best')||0;}catch(e){}
@@ -31,33 +30,38 @@ function topIndex(){ // segment i is centred at rot + i*90deg - 90deg; find the 
 function spawn(){const lane=(Math.random()<Math.min(0.35,score/120))?(Math.random()<.5?-1:1):0;
   orbs.push({x:cx+lane*0,y:-20,c:Math.floor(Math.random()*4),v:speed*(0.9+Math.random()*0.2)});}
 function burst(x,y,col,n=14){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:0.6,c:col});}}
-function input(e){e.preventDefault();if(demo)return;const p=e.touches?e.touches[0]:e;
+function input(e){e.preventDefault();const p=e.touches?e.touches[0]:e;
   if(state!=='play'){ if(state==='over'&&revBtn&&hit(p,revBtn)){Ads.showRewarded(ok=>{if(ok){revived=true;orbs=[];state='play';}});return;} reset();return;}
   target+= (p.clientX<W/2?-1:1)*Math.PI/2;}
 let revBtn=null;function hit(p,b){return p.clientX>b.x&&p.clientX<b.x+b.w&&p.clientY>b.y&&p.clientY<b.y+b.h;}
 C.addEventListener('touchstart',input,{passive:false});C.addEventListener('mousedown',input);
-addEventListener('keydown',e=>{if(e.key==='Escape')say({klgExit:true});if(demo)return;if(state==='play'){if(e.key==='ArrowLeft')target-=Math.PI/2;if(e.key==='ArrowRight')target+=Math.PI/2;}else if(e.key===' '||e.key==='Enter')reset();});
+addEventListener('keydown',e=>{if(e.key==='Escape')say({klgExit:true});if(state==='play'){if(e.key==='ArrowLeft')target-=Math.PI/2;if(e.key==='ArrowRight')target+=Math.PI/2;}else if(e.key===' '||e.key==='Enter')reset();});
 addEventListener('message',e=>{const m=e.data&&e.data.klgGame;if(e.source!==parent||!m)return;
-  if(m==='play'){demo=false;paused=false;size();reset();}
-  if(m==='attract'){demo=true;paused=false;size();reset();}
-  if(m==='pause')paused=true;if(m==='resume')paused=false;});
-function over(){if(demo){reset();return;}state='over';games++;if(score>best){best=score;try{localStorage.setItem('hd_best',best);}catch(e){}}flash=0.4;say({klgGame:'over',score,best});
+  if(m==='play'){paused=false;size();reset();}
+    if(m==='pause')paused=true;if(m==='resume')paused=false;});
+function over(){state='over';games++;if(score>best){best=score;try{localStorage.setItem('hd_best',best);}catch(e){}}flash=0.4;say({klgGame:'over',score,best});
   if(games%3===0)Ads.showInterstitial();}
 let last=performance.now();
-function loop(t){const dt=Math.min(0.033,(t-last)/1000);last=t;requestAnimationFrame(loop);if(paused)return;if(!(demo&&CALM))update(dt);draw();}
+function loop(t){const dt=Math.min(0.033,(t-last)/1000);last=t;requestAnimationFrame(loop);if(paused)return;update(dt);draw();}
 function update(dt){rot+=(target-rot)*Math.min(1,dt*18);flash=Math.max(0,flash-dt);
   parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt;});parts=parts.filter(p=>p.l>0);
   if(state!=='play')return;
-  if(demo){const o=orbs.find(o=>!o.done);if(score>24)reset();if(o&&o.y>cy-R*3.4&&topIndex()!==o.c&&Math.abs(target-rot)<.05)target+=Math.PI/2;}
   spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(0.42,1.15-score*0.012);}
-  speed=(demo?240:170)+score*4.2;
+  speed=170+score*4.2;
   for(const o of orbs){o.y+=o.v*dt;
     if(o.y>=cy-R-10&&!o.done){o.done=true;
-      if(topIndex()===o.c){score++;say({klgInk:o.c,x:cx/W,y:(cy-R)/H});burst(cx,cy-R,COLS[o.c]);if(navigator.vibrate&&!demo)navigator.vibrate(8);}
+      if(topIndex()===o.c){score++;say({klgInk:o.c,x:cx/W,y:(cy-R)/H});burst(cx,cy-R,COLS[o.c]);if(navigator.vibrate)navigator.vibrate(8);}
       else{burst(cx,cy-R,'#ffffff',30);over();}}}
   orbs=orbs.filter(o=>!o.done);}
-function txt(s,x,y,sz,col='#fff',w='700'){X.fillStyle=col;X.font=`${w} ${sz}px RCB,system-ui,sans-serif`;X.textAlign='center';X.fillText(s,x,y);}
-function draw(){if(GLASS)X.clearRect(0,0,W,H);else{const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#151a33');g.addColorStop(1,'#0b0d18');X.fillStyle=g;X.fillRect(0,0,W,H);}
+const LAMPS=Array.from({length:46},(_,i)=>[Math.random(),Math.random(),18+Math.random()*58,COLS[i%4],Math.random()*6]);let sky=null,skyW=0;
+function fair(){if(!sky||skyW!==W*H){skyW=W*H;sky=document.createElement('canvas');sky.width=W;sky.height=H;const b=sky.getContext('2d'),g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a0716');g.addColorStop(.7,'#1f1036');g.addColorStop(1,'#3a1638');b.fillStyle=g;b.fillRect(0,0,W,H);
+    b.globalCompositeOperation='lighter';for(const l of LAMPS){const x=l[0]*W,y=H*(.12+.88*Math.pow(l[1],.6)),r=l[2]*(.5+l[1]);const k=b.createRadialGradient(x,y,0,x,y,r);k.addColorStop(0,l[3]+'2e');k.addColorStop(.8,l[3]+'20');k.addColorStop(1,l[3]+'00');b.fillStyle=k;b.fillRect(x-r,y-r,2*r,2*r);}}
+  X.drawImage(sky,0,0,W,H);
+  // Wheel: spokes and legs, turning with the ring.
+  X.strokeStyle='#ffffff30';X.lineWidth=3;X.beginPath();X.moveTo(cx,cy);X.lineTo(cx-R*.9,H);X.moveTo(cx,cy);X.lineTo(cx+R*.9,H);X.stroke();X.lineWidth=2;for(let i=0;i<12;i++){const a=rot+i*Math.PI/6;X.beginPath();X.moveTo(cx,cy);X.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);X.stroke();}
+  for(let i=0;i<32;i++){const a=rot+i*Math.PI/16;X.globalAlpha=.5+.5*Math.sin(performance.now()/260+i*1.7);X.fillStyle='#fff';X.beginPath();X.arc(cx+Math.cos(a)*R*1.24,cy+Math.sin(a)*R*1.24,2.6,0,7);X.fill();}X.globalAlpha=1;}
+function txt(s,x,y,sz,col='#fff',w='700'){X.fillStyle=col;X.font=`${w==='700'?'800':w} ${sz}px RCB,system-ui,sans-serif`;X.textAlign='center';X.fillText(s,x,y);}
+function draw(){if(GLASS)fair();else{const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#151a33');g.addColorStop(1,'#0b0d18');X.fillStyle=g;X.fillRect(0,0,W,H);}
   // guide line
   X.strokeStyle='rgba(255,255,255,.06)';X.lineWidth=2;X.beginPath();X.moveTo(cx,0);X.lineTo(cx,cy-R);X.stroke();
   // ring
@@ -65,7 +69,7 @@ function draw(){if(GLASS)X.clearRect(0,0,W,H);else{const g=X.createLinearGradien
     const m=rot+i*Math.PI/2-Math.PI/2;X.arc(cx,cy,R,m-Math.PI/4+0.04,m+Math.PI/4-0.04);X.stroke();}
   X.fillStyle='#0f1222';X.beginPath();X.arc(cx,cy,R*0.55,0,7);X.fill();
   txt(score,cx,cy+R*0.18,R*0.5);
-  if(GLASS&&!demo&&state==='play'&&score<3)txt(matchMedia('(hover:hover)').matches?'Left and right arrow keys spin the ring':'Tap left or right to spin the ring',cx,cy+R*1.62,Math.min(20,W*.048));
+  if(GLASS&&state==='play'&&score<3)txt(matchMedia('(hover:hover)').matches?'Left and right arrow keys spin the ring':'Tap left or right to spin the ring',cx,cy+R*1.62,Math.min(20,W*.048));
   for(const o of orbs){X.fillStyle=COLS[o.c];X.shadowColor=COLS[o.c];X.shadowBlur=18;X.beginPath();X.arc(o.x,o.y,R*0.16,0,7);X.fill();X.shadowBlur=0;}
   for(const p of parts){X.globalAlpha=Math.max(0,p.l/0.6);X.fillStyle=p.c;X.fillRect(p.x-3,p.y-3,6,6);}X.globalAlpha=1;
   if(flash>0){X.fillStyle=`rgba(255,255,255,${flash})`;X.fillRect(0,0,W,H);}
@@ -74,6 +78,5 @@ function draw(){if(GLASS)X.clearRect(0,0,W,H);else{const g=X.createLinearGradien
     revBtn=null;if(!revived&&score>=5){revBtn={x:cx-120,y:H*0.38,w:240,h:52};X.fillStyle='#3ddc97';X.beginPath();X.roundRect(revBtn.x,revBtn.y,revBtn.w,revBtn.h,26);X.fill();txt('Continue once',cx,H*0.38+33,18,'#0b0d18');}
     txt('Tap anywhere else to retry',cx,H*0.52,16,'#aab','500');}
 }
-if(GLASS)reset();
 requestAnimationFrame(loop);say({klgGame:'ready'});
 </script></body></html>
