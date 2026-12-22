@@ -95,7 +95,7 @@ p{margin:0;text-wrap:pretty}
 .ib{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:56px;margin-top:36px;align-items:start}
 .brief{font-size:17.5px}
 .brief b{font-weight:700}
-.spec{margin-top:28px;border-top:1.5px solid var(--ink)}
+.spec dl{margin:0}.spec{margin-top:28px;border-top:1.5px solid var(--ink)}
 .spec h3,.notes h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:12px 0 8px}
 .spec div{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--rule);font-size:15.5px}
 .spec div::after{content:"";order:2;flex:1;border-bottom:1.5px dotted #a7abb3;transform:translateY(-4px)}
@@ -214,19 +214,19 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <div class="ib">
         <div>
           <p class="brief"><b>Brief.</b> Fernhill exported 440 orders a year from their billing tool into a spreadsheet nobody read. The founder wanted revenue, profit and target attainment by month, region and rep, without learning Power BI.</p>
-          <dl class="spec"><h3>Spec</h3>
+          <div class="spec"><h3>Spec</h3><dl>
             <div><dt>Tabs</dt><dd>Start Here, Dashboard, Lists, Orders</dd></div>
             <div><dt>Formulas</dt><dd>2,438, zero errors</dd></div>
             <div><dt>Filters</dt><dd>month and region</dd></div>
             <div><dt>Charts</dt><dd>revenue vs target, product mix</dd></div>
             <div><dt>File</dt><dd>.xlsx · 55 KB</dd></div>
-          </dl>
+          </dl></div>
           <div class="notes"><h3>Decisions</h3>
             <p><b>The raw export stays untouched</b> on its own tab, so next month's data is a paste, not a rebuild.</p>
             <p><b>Every figure is a SUMIFS</b> against that tab, with "All" handled as a wildcard so one formula serves every filter.</p>
           </div>
         </div>
-        <figure class="fig"><img src="/img/sheet-sales.webp" alt="Sales dashboard with six KPI figures, a monthly revenue and target table, product and rep breakdowns, and two charts" width="2043" height="1572" loading="lazy"><figcaption><b>Fig. 1</b>Dashboard tab with Month and Region set to All. Change either yellow cell and every number and chart follows.</figcaption></figure>
+        <figure class="fig"><img src="/img/sheet-sales.webp" alt="Sales dashboard with six KPI figures, a monthly revenue and target table, product and rep breakdowns, and two charts" width="1940" height="1493" loading="lazy"><figcaption><b>Fig. 1</b>Dashboard tab with Month and Region set to All. Change either yellow cell and every number and chart follows.</figcaption></figure>
       </div>
       <div class="order"><p><b>KL-101 · Sales management dashboard</b> · opens in Excel, Google Sheets and LibreOffice</p><a class="btn" href="/files/Sales-Management-Dashboard.xlsx" download><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v9M3 6l4 4 4-4M1 13h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Download the .xlsx</a></div>
     </article>
@@ -236,19 +236,19 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <div class="ib">
         <div>
           <p class="brief"><b>Brief.</b> Kestrel ran a monthly ops review from four different spreadsheets. They needed one scorecard where "lower is better" metrics like cost per lead score correctly, and where amber means something specific.</p>
-          <dl class="spec"><h3>Spec</h3>
+          <div class="spec"><h3>Spec</h3><dl>
             <div><dt>Tabs</dt><dd>Scorecard, Settings, KPIs, Actuals, Trends</dd></div>
             <div><dt>Formulas</dt><dd>227</dd></div>
             <div><dt>Statuses</dt><dd>on track, at risk, off track</dd></div>
             <div><dt>Amber band</dt><dd>a setting, 10% by default</dd></div>
-            <div><dt>File</dt><dd>.xlsx · 21 KB</dd></div>
-          </dl>
+            <div><dt>File</dt><dd>.xlsx · 22 KB</dd></div>
+          </dl></div>
           <div class="notes"><h3>Decisions</h3>
             <p><b>Each KPI carries a direction,</b> so attainment flips for cost and response-time metrics instead of rewarding them for going up.</p>
             <p><b>Adding a KPI is one row.</b> Conditional formatting reads the same rules as the formulas, so colours can't disagree with numbers.</p>
           </div>
         </div>
-        <figure class="fig"><img src="/img/sheet-kpi.webp" alt="KPI scorecard with on track, at risk and off track statuses, trend arrows, year to date status and a department chart" width="2040" height="1459" loading="lazy"><figcaption><b>Fig. 2</b>Scorecard for December, picked from one month cell. Status, month-on-month trend and year-to-date status per KPI.</figcaption></figure>
+        <figure class="fig"><img src="/img/sheet-kpi.webp" alt="KPI scorecard with on track, at risk and off track statuses, trend arrows, year to date status and a department chart" width="1937" height="1385" loading="lazy"><figcaption><b>Fig. 2</b>Scorecard for December, picked from one month cell. Status, month-on-month trend and year-to-date status per KPI.</figcaption></figure>
       </div>
       <div class="order"><p><b>KL-102 · Team KPI scorecard</b> · opens in Excel, Google Sheets and LibreOffice</p><a class="btn" href="/files/Team-KPI-Tracker.xlsx" download><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v9M3 6l4 4 4-4M1 13h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Download the .xlsx</a></div>
     </article>
@@ -258,21 +258,21 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <div class="ib">
         <div>
           <p class="brief"><b>Brief.</b> Brightleaf was counting stock by hand and typing invoices in Word. They wanted to stop running out of best-sellers and stop retyping line items.</p>
-          <dl class="spec"><h3>Spec</h3>
+          <div class="spec"><h3>Spec</h3><dl>
             <div><dt>Tabs</dt><dd>Stock, Invoice, Settings, Products, Movements</dd></div>
             <div><dt>Formulas</dt><dd>531</dd></div>
             <div><dt>Stock flags</dt><dd>OK, REORDER, OUT OF STOCK</dd></div>
             <div><dt>Invoice</dt><dd>up to 8 lines, tax and due date</dd></div>
-            <div><dt>File</dt><dd>.xlsx · 25 KB</dd></div>
-          </dl>
+            <div><dt>File</dt><dd>.xlsx · 26 KB</dd></div>
+          </dl></div>
           <div class="notes"><h3>Decisions</h3>
             <p><b>One movements log is the only place anyone types.</b> IN for purchases, OUT for sales; everything else is derived, so stock can't drift.</p>
             <p><b>Suggested orders use real sales velocity:</b> reorder point plus lead time and cover. The invoice pulls lines with INDEX and SMALL, no VBA.</p>
           </div>
         </div>
         <div class="figs duo">
-          <figure class="fig"><img src="/img/sheet-stock.webp" alt="Stock tab showing on-hand units, stock value, days of cover, reorder status and suggested order quantities" width="1865" height="1544" loading="lazy"><figcaption><b>Fig. 3</b>Stock tab: reorder flags and suggested quantities.</figcaption></figure>
-          <figure class="fig"><img src="/img/sheet-invoice.webp" alt="Print-ready invoice generated from the sales log" width="1311" height="1200" loading="lazy"><figcaption><b>Fig. 4</b>Pick an invoice number; the rest fills in.</figcaption></figure>
+          <figure class="fig"><img src="/img/sheet-stock.webp" alt="Stock tab showing on-hand units, stock value, days of cover, reorder status and suggested order quantities" width="1771" height="1466" loading="lazy"><figcaption><b>Fig. 3</b>Stock tab: reorder flags and suggested quantities.</figcaption></figure>
+          <figure class="fig"><img src="/img/sheet-invoice.webp" alt="Print-ready invoice generated from the sales log" width="1244" height="1138" loading="lazy"><figcaption><b>Fig. 4</b>Pick an invoice number; the rest fills in.</figcaption></figure>
         </div>
       </div>
       <div class="order"><p><b>KL-103 · Stock and invoice automation</b> · opens in Excel, Google Sheets and LibreOffice</p><a class="btn" href="/files/Inventory-Invoice-Automation.xlsx" download><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v9M3 6l4 4 4-4M1 13h12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Download the .xlsx</a></div>
@@ -287,12 +287,12 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <div class="ib">
         <div>
           <p class="brief"><b>Brief.</b> Overdue automates late-payment reminders for small architecture and design studios. The audience is allergic to generic SaaS pages, and their real worry is "will this make me look pushy?"</p>
-          <dl class="spec"><h3>Spec</h3>
+          <div class="spec"><h3>Spec</h3><dl>
             <div><dt>World</dt><dd>the studio's post room</dd></div>
             <div><dt>Type</dt><dd>Schibsted Grotesk, Source Serif 4</dd></div>
             <div><dt>Interactive</dt><dd>four-step schedule, live trial form</dd></div>
             <div><dt>Build</dt><dd>one HTML file, no framework</dd></div>
-          </dl>
+          </dl></div>
           <div class="notes"><h3>Decisions</h3>
             <p><b>The hero is the actual email,</b> pulled from a window envelope on security-tint blue, franked with its send day. It answers the worry before any feature list.</p>
             <p><b>The schedule is four franks.</b> Click one and the letter changes to that day's email, in the owner's voice.</p>
@@ -311,12 +311,12 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <div class="ib">
         <div>
           <p class="brief"><b>Brief.</b> Pinegrove gets most new patients from phone searches, many of them nervous. The site needed open slots and prices before anything else, and a calm voice on the way.</p>
-          <dl class="spec"><h3>Spec</h3>
+          <div class="spec"><h3>Spec</h3><dl>
             <div><dt>World</dt><dd>a pocket field guide</dd></div>
             <div><dt>Type</dt><dd>Alegreya, Alegreya Sans SC</dd></div>
             <div><dt>Interactive</dt><dd>slot picker that fills the form</dd></div>
             <div><dt>Mobile</dt><dd>sticky Book button, tap to call</dd></div>
-          </dl>
+          </dl></div>
           <div class="notes"><h3>Decisions</h3>
             <p><b>The first thing you can do is pick a time.</b> The slot picker sits on the first screen and carries your choice into the request form.</p>
             <p><b>Pine-green cloth instead of clinic teal,</b> with prices set as a keyed list so nothing feels hidden.</p>
@@ -335,12 +335,12 @@ footer a{text-decoration:none}footer a:hover{text-decoration:underline}
       <div class="ib">
         <div>
           <p class="brief"><b>Brief.</b> Ember &amp; Saffron has a tandoor and a natural wine list. They wanted tonight's specials and a table request up front, without a third-party booking widget.</p>
-          <dl class="spec"><h3>Spec</h3>
+          <div class="spec"><h3>Spec</h3><dl>
             <div><dt>World</dt><dd>natural wine labels</dd></div>
             <div><dt>Type</dt><dd>Shrikhand, Hanken Grotesk</dd></div>
             <div><dt>Interactive</dt><dd>tabbed menu, table finder</dd></div>
             <div><dt>Images</dt><dd>none needed to load</dd></div>
-          </dl>
+          </dl></div>
           <div class="notes"><h3>Decisions</h3>
             <p><b>The front label is the booking form.</b> Date, time and guests sit on the label itself, and tonight's specials are the back label beside it.</p>
             <p><b>Saffron and chilli inks, no stock food photos.</b> It loads fast for people deciding where to eat right now.</p>
