@@ -23,7 +23,8 @@ const COLS=['#ff5d73','#ffc53d','#3ddc97','#4d9dff'];
 let W,H,DPR,R,cx,cy;
 function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;C.width=W*DPR;C.height=H*DPR;X.setTransform(DPR,0,0,DPR,0,0);R=Math.min(W,H)*0.17;cx=W/2;cy=H*0.74;if(GLASS){R=Math.min(W*.24,H*.17);cy=H*.68;}if(demo){const wide=W>860;R=wide?Math.min(W*.15,H*.2):Math.min(W*.24,H*.13);cx=wide?W*.72:W/2;cy=wide?H*.52:H*.33;}}
 addEventListener('resize',size);size();
-let state='menu',score=0,best=+localStorage.getItem('hd_best')||0,orbs=[],rot=0,target=0,spawnT=0,speed=0,parts=[],revived=false,games=0,flash=0;
+let state='menu',score=0,best=0,orbs=[],rot=0,target=0,spawnT=0,speed=0,parts=[],revived=false,games=0,flash=0;
+try{best=+localStorage.getItem('hd_best')||0;}catch(e){}
 function reset(){score=0;orbs=[];rot=target=0;spawnT=0.6;speed=170;parts=[];revived=false;state='play';}
 function topIndex(){ // segment i is centred at rot + i*90deg - 90deg; find the one facing up
   return ((Math.round(-rot/(Math.PI/2))%4)+4)%4;}
@@ -40,7 +41,7 @@ addEventListener('message',e=>{const m=e.data&&e.data.klgGame;if(e.source!==pare
   if(m==='play'){demo=false;paused=false;size();reset();}
   if(m==='attract'){demo=true;paused=false;size();reset();}
   if(m==='pause')paused=true;if(m==='resume')paused=false;});
-function over(){if(demo){reset();return;}state='over';games++;if(score>best){best=score;localStorage.setItem('hd_best',best);}flash=0.4;say({klgGame:'over',score,best});
+function over(){if(demo){reset();return;}state='over';games++;if(score>best){best=score;try{localStorage.setItem('hd_best',best);}catch(e){}}flash=0.4;say({klgGame:'over',score,best});
   if(games%3===0)Ads.showInterstitial();}
 let last=performance.now();
 function loop(t){const dt=Math.min(0.033,(t-last)/1000);last=t;requestAnimationFrame(loop);if(paused)return;if(!(demo&&CALM))update(dt);draw();}
