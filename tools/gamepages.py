@@ -15,7 +15,7 @@ GAMES = {
   body=['Click or tap a crate and it slides off the pier the way its arrow points, as long as nothing stands in its way. Crates land on a seven-slot barge. Three of a colour sail away, but seven aboard sinks it, so the question is never only which crate can move, but which one should go first.',
         'Hundreds of piers grow from a 3×3 warm-up to a packed 7×9, and a bot plays every one before each build to prove it can be cleared.'],
   device='<div class="phone wide"><video data-loop src="press/preview-portrait-1080x1620.mp4" poster="/assets/media/arrow-bay-play.jpg" muted loop playsinline preload="metadata" aria-label="Arrow Bay trailer"></video></div>',
-  cta='<a class="play y" href="/#arrow-bay" data-hue="1">Play a level</a><a class="play" href="#press">Press kit</a>',
+  cta='<a class="play y" href="/#arrow-bay" data-hue="1">Play six piers</a><a class="play" href="#press">Press kit</a>',
   shots=[('thumb-screenshot-1-crate-in-flight.jpg', 'screenshot-1-crate-in-flight-1080x1920.png', 'A crate in flight to the barge'),
          ('thumb-screenshot-2-three-sail-away.jpg', 'screenshot-2-three-sail-away-1080x1920.png', 'Three purples sail away'),
          ('thumb-screenshot-3-full-pier.jpg', 'screenshot-3-full-pier-1080x1920.png', 'A packed 7×9 pier'),
@@ -39,13 +39,13 @@ GAMES = {
   pitch='Four colours, one ring, and orbs that refuse to slow down.',
   body=['Tap left or right to spin the ring so each orb lands on the segment of its own colour. Every catch makes the next one fall faster, and one miss ends the run.',
         'It is made for the minute you spend waiting for a bus: no signal needed, one thumb, and a run is over before the bus is.'],
-  device='<div class="phone hole" id="ring"><video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay"></video><button class="play" type="button" data-play>Play it here</button></div>',
-  cta='<a class="play r" href="#ring" data-hue="0">Play it</a><a class="play" href="#press">Press kit</a>',
+  device='<div class="phone hole" id="ring"><video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay"></video><button class="play" type="button" data-play><span class="btn r">Play it here</span></button></div>',
+  cta='<a class="play r" href="/#hue-drift" data-hue="0">Play full screen</a><a class="play" href="#press">Press kit</a>',
   shots=[('thumb-screenshot-1-start.jpg', 'screenshot-1-start-1080x1920.png', 'The start screen'),
          ('thumb-screenshot-2-catch.jpg', 'screenshot-2-catch-1080x1920.png', 'Two orbs on the way down'),
          ('thumb-screenshot-3-faster.jpg', 'screenshot-3-faster-1080x1920.png', 'Fourteen in, and faster')],
   facts=[('Developer', 'Kite Lab Games, Kolkata, India'), ('Release', 'Google Play first. Playable on this page now.'), ('Platforms', 'Android (coming), any modern browser'),
-         ('Price', 'Free. Ads only after a run ends, and a continue only if you ask for it.'), ('Size', '5 KB for the web version'), ('Input', 'One thumb. Left and right arrow keys on a computer.'),
+         ('Price', 'Free. Ads only after a run ends, and a continue only if you ask for it.'), ('Size', size(ROOT / 'games/hue-drift/play.html') + ' for the web version'), ('Input', 'One thumb. Left and right arrow keys on a computer.'),
          ('Offline', 'Yes, no signal needed'), ('Language', 'English')],
   features=['One-touch controls: you are playing within a second.', 'Speed rises with every catch, so no two runs feel the same.',
             'Your best score is kept on your device, nowhere else.', 'Small enough to play on the oldest phone in the house.'],
@@ -77,7 +77,7 @@ PAGE = '''<!DOCTYPE html>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="logo" href="/" aria-label="Kite Lab Games, home"><img src="/favicon.svg" alt="" width="22" height="27"><span>Kite Lab Games</span></a>
-  <nav aria-label="Main"><ul><li><a href="/games/arrow-bay/"{ab_cur}>Arrow Bay</a></li><li><a href="/games/hue-drift/"{hd_cur}>Hue Drift</a></li><li><a href="/#studio">Studio</a></li><li class="wk"><a href="/work/">Work</a></li><li><a href="/#contact">Write</a></li></ul></nav>
+  <nav aria-label="Main"><ul>{nav}<li><a href="/#contact">Write</a></li></ul></nav>
 </header>
 
 <main id="main">
@@ -127,7 +127,7 @@ for slug, g in GAMES.items():
     e = html.escape
     out = PAGE.format(
         slug=slug, title=g['title'], meta=e(g['meta']), theme=g['theme'], cls=g['cls'],
-        ab_cur=' aria-current="page"' if slug == 'arrow-bay' else '', hd_cur=' aria-current="page"' if slug == 'hue-drift' else '',
+        nav=''.join(f'<li><a href="/games/{s}/"' + (' aria-current="page"' if s == slug else '') + f'>{x["title"]}</a></li>' for s, x in GAMES.items()),
         device=g['device'], status=g['status'], pitch=e(g['pitch']),
         body=''.join(f'<p>{e(p)}</p>' for p in g['body']), cta=g['cta'],
         shots=''.join(f'<li><a href="press/{full}"><img src="press/{th}" width="540" height="960" loading="lazy" alt="{e(cap)}"></a><span data-shade=".3">{e(cap)}</span></li>' for th, full, cap in g['shots']),

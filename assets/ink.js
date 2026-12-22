@@ -36,7 +36,8 @@ uniform sampler2D A,B;uniform vec2 e,q,shift;uniform float k,z,r;uniform vec4 w;
   const press = program('void main(){' + AROUND + 'o=vec4((L.x+R.x+U.x+D.x-texture(B,u).x)*.25,0,0,1);}');
   const project = program('void main(){' + AROUND + 'o=vec4(texture(B,u).xy-.5*vec2(R.x-L.x,U.x-D.x),0,1);}');
   const show = program(`void main(){
- vec4 a=texture(A,u),l=texture(A,u-e*1.5),h=texture(A,u+e*1.5);float s=dot(l-h,vec4(1));
+ // Thin colour falls away to black instead of turning muddy.
+ vec4 a=texture(A,u);a*=smoothstep(.02,.34,a);vec4 l=texture(A,u-e*1.5),h=texture(A,u+e*1.5);float s=dot(l-h,vec4(1));
  float sum=dot(a,vec4(1)),top=max(max(a.x,a.y),max(a.z,a.w));a*=mix(vec4(1),a/(top+.001)*min(1.,1.6/(sum+.001)),smoothstep(.9,2.,sum));
  vec3 t=a.x*vec3(1.5,.07,.24)+a.y*vec3(2.,.82,.03)+a.z*vec3(.02,.85,.42)+a.w*vec3(.07,.24,1.7);
  vec3 c=min((1.-exp(-t*2.1))*.9*(1.+clamp(s*1.1,-.5,.6)),vec3(.95));
@@ -125,7 +126,7 @@ uniform sampler2D A,B;uniform vec2 e,q,shift;uniform float k,z,r;uniform vec4 w;
   function wander() {
     const t = n * 0.016, set = hues();
     for (let i = 0; i < 8; i++) {
-      if ((n + i * 23) % 92 > 33) continue;
+      if ((n + i * 23) % 92 > 33 || i > 2 && fed && n - fed < 20) continue; // the kites do most of it while they fly
       const s = i * 1.7, x = 0.55 + 0.42 * Math.sin(t * 0.31 + s * 2.1), y = 0.5 + 0.44 * Math.cos(t * 0.43 + s * 1.3);
       add(x, y, 0.9 * Math.cos(t * 0.7 + s * 3), 0.9 * Math.sin(t * 0.9 + s * 2), set[i % set.length], 0.17, 0.0008);
     }
@@ -139,8 +140,14 @@ uniform sampler2D A,B;uniform vec2 e,q,shift;uniform float k,z,r;uniform vec4 w;
     const d = e.detail, x = d.x / innerWidth, y = 1 - d.y / cv.clientHeight, f = d.force || 1;
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + n; add(x + Math.cos(a) * 0.012, y + Math.sin(a) * 0.012, Math.cos(a) * 2.6 * f, Math.sin(a) * 2.6 * f, d.hue, 0.3 * f, 0.0013); }
   }
+  // One thread of colour, for things that move: position in viewport pixels, speed in the same direction.
+  let fed = 0;
+  window.klgTrail = (x, y, vx, vy, hue, amount) => {
+    if (calm || y < -40 || y > innerHeight + 40) return;
+    fed = n; add(x / innerWidth, 1 - y / cv.clientHeight, vx, -vy, hue, amount, 0.0006);
+  };
   addEventListener('klg-ink', splash);
-  addEventListener('message', e => { if (e.data && e.data.klgInk >= 0) { const f = [...document.querySelectorAll('iframe')].find(f => f.contentWindow === e.source); if (f) { const r = f.getBoundingClientRect(); splash({ detail: { x: r.left + r.width / 2, y: r.top + r.height * 0.55, hue: e.data.klgInk & 3, force: 1.5 } }); } } });
+  addEventListener('message', e => { if (e.data && e.data.klgInk >= 0) { const f = [...document.querySelectorAll('iframe')].find(f => f.contentWindow === e.source); if (f) { const r = f.getBoundingClientRect(); splash({ detail: { x: r.left + r.width * (e.data.x || 0.5), y: r.top + r.height * (e.data.y || 0.55), hue: e.data.klgInk & 3, force: 1.5 } }); } } });
   addEventListener('pointermove', e => {
     if (calm) return;
     const x = e.clientX / innerWidth, y = 1 - e.clientY / cv.clientHeight;
@@ -172,6 +179,7 @@ uniform sampler2D A,B;uniform vec2 e,q,shift;uniform float k,z,r;uniform vec4 w;
   function frame(now) {
     if (lost || held) return;
     requestAnimationFrame(frame);
+    if (window.klgHold) { last = now; return; } // a game is covering the page
     const dt = now - last; if (dt < 12 || half && dt < 28) return;
     last = now;
     if (dt < 400) { seen++; slow += dt; }

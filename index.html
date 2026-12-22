@@ -8,9 +8,9 @@
 (function(){var h=location.hash.slice(1);if(/^(fernhill|kestrel|brightleaf|overdue|pinegrove|ember|sheets|sites|process)$/.test(h))location.replace('/work/#'+h);})();
 </script>
 <title>Kite Lab Games · Small games from Kolkata</title>
-<meta name="description" content="Kite Lab Games is a small independent game studio in Kolkata, India. Play a level of Arrow Bay right on the page, and try Hue Drift before it reaches Google Play.">
+<meta name="description" content="Kite Lab Games is a small independent game studio in Kolkata, India. Three free games to play right on the page: Last Fare, Arrow Bay and Hue Drift.">
 <meta property="og:title" content="Kite Lab Games">
-<meta property="og:description" content="Small puzzle and arcade games from Kolkata. Play a level of Arrow Bay and a run of Hue Drift right on the page.">
+<meta property="og:description" content="Small puzzle and arcade games from Kolkata. Three free games to play right on the page: Last Fare, Arrow Bay and Hue Drift.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kitelabgames.com/">
 <meta property="og:image" content="https://kitelabgames.com/assets/img/og-kite-lab.jpg">
@@ -24,66 +24,74 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="logo" href="/" aria-label="Kite Lab Games, home"><img src="/favicon.svg" alt="" width="22" height="27"><span>Kite Lab Games</span></a>
-  <nav aria-label="Main"><ul><li><a href="#arrow-bay">Arrow Bay</a></li><li><a href="#hue-drift">Hue Drift</a></li><li><a href="#studio">Studio</a></li><li class="wk"><a href="/work/">Work</a></li><li><a href="#contact">Write</a></li></ul></nav>
+  <nav aria-label="Main"><ul><li><a href="#main">Games</a></li><li><a href="#kites">Kites</a></li><li><a href="#studio">Studio</a></li><li class="wk"><a href="/work/">Work</a></li><li><a href="#contact">Write</a></li></ul></nav>
 </header>
 
 <main id="main" tabindex="-1">
-<section class="hero" data-hues="0123">
-  <h1 data-shade=".52">Kite<br>Lab<br>Games</h1>
-  <div data-shade=".3"><p>Small puzzle and arcade games from Kolkata. Both play right here on the page.</p>
-    <a class="play y" href="#arrow-bay" data-hue="1">Play Arrow Bay</a><a class="play r" href="#hue-drift" data-hue="0">Play Hue Drift</a></div>
+<section class="stage" data-stage data-hues="0123" aria-labelledby="top">
+  <div class="pane" id="p-taxi" role="tabpanel" aria-labelledby="t-taxi" data-solid>
+    <iframe title="Last Fare" data-src="/games/last-fare/play.html?attract=1" allow="autoplay"></iframe>
+    <div class="tell">
+      <h2 class="big">Last Fare</h2>
+      <p class="rule">Get every fare to the stop before the meter runs out. Skim past traffic to win time.</p>
+      <div class="do"><button class="btn y" type="button" data-go>Play</button><a class="play y" href="/games/last-fare/">About the game</a></div>
+    </div>
+    <button class="shut" type="button" data-close>Close</button>
+  </div>
+  <div class="pane" id="p-arrow" role="tabpanel" aria-labelledby="t-arrow" hidden>
+    <div class="pier" data-pier>
+      <div class="say" data-sign aria-live="polite">Pier 1 of 6. 12 crates to clear.</div>
+      <canvas tabindex="0" aria-label="Arrow Bay: a five by four wooden pier of arrow crates above a seven-slot barge. Use the arrow keys to pick a crate and Enter to push it."></canvas>
+      <button class="again" type="button" data-again hidden>Try again</button>
+    </div>
+    <div class="tell" data-shade=".34">
+      <h2 class="big">Arrow Bay</h2>
+      <p class="rule">Three of a colour sail off. Seven aboard sinks the barge.</p>
+      <div class="do"><button class="btn b" type="button" data-go>Play</button><a class="play b" href="/games/arrow-bay/">About the game</a></div>
+    </div>
+    <button class="quiet" type="button" data-sound aria-pressed="false"><span>Sound off</span></button>
+    <button class="shut" type="button" data-close>Close</button>
+  </div>
+  <div class="pane" id="p-hue" role="tabpanel" aria-labelledby="t-hue" hidden>
+    <iframe title="Hue Drift" data-src="/games/hue-drift/play.html?attract=1" allow="autoplay"></iframe>
+    <div class="tell" data-shade=".34">
+      <h2 class="big">Hue Drift</h2>
+      <p class="rule">Catch every orb on its own colour. One miss ends the run.</p>
+      <div class="do"><button class="btn r" type="button" data-go>Play</button><a class="play r" href="/games/hue-drift/">About the game</a></div>
+    </div>
+    <button class="shut" type="button" data-close>Close</button>
+  </div>
+  <div class="pick" data-shade=".4">
+    <h1 id="top">Three free games from Kite Lab Games</h1>
+    <div role="tablist" aria-label="Choose a game">
+      <button role="tab" type="button" id="t-taxi" aria-controls="p-taxi" aria-selected="true" class="y" data-game="last-fare" data-key="last-fare_best"><img src="/games/last-fare/press/thumb-cover.jpg" alt=""><span><b>Last Fare</b><small data-best="last-fare">Night taxi, wet roads</small></span></button>
+      <button role="tab" type="button" id="t-arrow" aria-controls="p-arrow" aria-selected="false" class="b" data-game="arrow-bay" data-key="kl-piers"><img src="/games/arrow-bay/press/thumb-cover.jpg" alt=""><span><b>Arrow Bay</b><small data-best="arrow-bay">Puzzle, six piers</small></span></button>
+      <button role="tab" type="button" id="t-hue" aria-controls="p-hue" aria-selected="false" class="r" data-game="hue-drift" data-key="hd_best"><img src="/games/hue-drift/press/thumb-cover.jpg" alt=""><span><b>Hue Drift</b><small data-best="hue-drift">One thumb, one ring</small></span></button>
+    </div>
+  </div>
 </section>
 
-<section class="game" id="arrow-bay" aria-labelledby="ab" data-hues="1301">
-  <div class="pier" data-pier>
-    <div class="say" data-sign aria-live="polite">12 crates on the pier. Tap one.</div>
-    <canvas tabindex="0" aria-label="A playable Arrow Bay level: a five by four wooden pier with twelve arrow crates above a seven-slot barge. Use the arrow keys to pick a crate and Enter to push it."></canvas>
-    <button class="again" type="button" data-again hidden>Try again</button>
+<section class="sky" id="kites" aria-labelledby="kt" data-hues="0123" data-kites=".04 .12 .96 .5" data-kites-phone=".08 .13 .92 .42">
+  <h2 class="cry" id="kt" data-shade=".52">Bhokatta!</h2>
+  <div data-shade=".3">
+    <p class="rule">Cut as many kites as you can in 20 seconds.</p>
+    <p>Kolkata's rooftops fly kites every September, on Vishwakarma Puja. This is what the whole street shouts when one string cuts another loose.</p>
+    <div class="do"><button class="btn g" type="button" data-fly>Start cutting</button><output data-tally></output></div>
   </div>
-  <div class="tell" data-shade=".34">
-    <h2 class="big" id="ab">Arrow Bay</h2>
-    <p class="rule">Three of a colour sail off. Seven aboard sinks the barge.</p>
-    <p>Every crate on the pier knows one direction. The puzzle is the order you push them in. Hundreds of levels, coming first to CrazyGames.</p>
-    <p class="keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> pick a crate, <kbd>Enter</kbd> pushes it.</p>
-    <div class="do"><a class="play y" href="/games/arrow-bay/">More about Arrow Bay</a><button class="quiet" type="button" data-sound aria-pressed="false"><span>Sound off</span></button></div>
-  </div>
-</section>
-
-<section class="game flip" id="hue-drift" aria-labelledby="hd" data-hues="0123">
-  <div class="tell" data-shade=".34">
-    <h2 class="big" id="hd">Hue Drift</h2>
-    <p class="rule">One miss ends the run. Every catch makes the next orb faster.</p>
-    <p>Four colours, one ring, one thumb. Made for the minute you spend waiting for a bus. In development for Google Play.</p>
-    <p class="keys">Tap either side of the ring to spin it, or press <kbd>←</kbd> <kbd>→</kbd></p>
-    <div class="do"><a class="play r" href="/games/hue-drift/">More about Hue Drift</a></div>
-  </div>
-  <div class="phone hole"><video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay: the ring turns so each falling orb lands on its own colour"></video><button class="play" type="button" data-play>Play it here</button></div>
 </section>
 
 <section class="studio" id="studio" aria-labelledby="st" data-hues="32">
-  <h2 class="line" id="st" data-shade=".55">Rohan, one desk, one small game at a time.</h2>
-  <p data-shade=".3">Every game is built from scratch in plain JavaScript, so it starts in a moment on a cheap phone. It goes to the web first. If players come back, it gets more levels and an Android version. If they don't, we say so and start the next one.</p>
+  <h2 class="line" id="st" data-shade=".5">Rohan, one desk, one small game at a time.</h2>
+  <p data-shade=".3">Every game is built from scratch in plain JavaScript, so it starts in a moment on a cheap phone. No ads in the middle of a level, ever. If players come back to a game, it gets more levels and an Android version. If they don't, we say so and start the next one.</p>
 </section>
-
-<section class="facts" aria-label="What we hold ourselves to" data-hues="0312"><dl>
-  <div><dt data-shade=".52">300</dt><dd data-shade=".3">Arrow Bay levels a bot solves before every build. If one can't be finished, the build fails.</dd></div>
-  <div><dt data-shade=".52">114<small>KB</small></dt><dd data-shade=".3">The whole of Arrow Bay, fonts included. Smaller than one photo from your phone.</dd></div>
-  <div><dt data-shade=".52">0</dt><dd data-shade=".3">Ads in the middle of a level. Not in Arrow Bay, not in Hue Drift, not later.</dd></div>
-</dl></section>
 
 <section class="take" id="tickets" aria-label="Press kits, client work and products" data-hues="1023"><ul data-shade=".27">
-  <li><a class="y" data-hue="1" href="/games/arrow-bay/#press"><b>Arrow Bay press kit</b><span>Covers, screenshots, trailers. Free to use</span></a></li>
+  <li><a class="y" data-hue="1" href="/games/last-fare/#press"><b>Last Fare press kit</b><span>Cover, screenshots, gameplay clip. Free to use</span></a></li>
+  <li><a class="b" data-hue="3" href="/games/arrow-bay/#press"><b>Arrow Bay press kit</b><span>Covers, screenshots, trailers. Free to use</span></a></li>
   <li><a class="r" data-hue="0" href="/games/hue-drift/#press"><b>Hue Drift press kit</b><span>Icon, screenshots, gameplay clip. Free to use</span></a></li>
   <li><a class="g" data-hue="2" href="/work/"><b>Client work</b><span>Spreadsheets and websites for small teams, with six case studies</span></a></li>
-  <li><a class="b" data-hue="3" href="https://rohanstar46.gumroad.com/l/freelancer-tracker" rel="noopener"><b>Freelancer tracker</b><span>Who owes you, and what to keep for tax. On Gumroad</span></a></li>
+  <li><a class="y" data-hue="1" href="https://rohanstar46.gumroad.com/l/freelancer-tracker" rel="noopener"><b>Freelancer tracker</b><span>Who owes you, and what to keep for tax. On Gumroad</span></a></li>
 </ul></section>
-
-<section class="why" aria-labelledby="wk" data-hues="0120">
-  <button class="cry" type="button" data-cry data-shade=".52" aria-label="Shout bhokatta">Bhokatta!</button>
-  <div data-shade=".3"><h2 id="wk" class="skip">Why kites</h2>
-    <p>Every September, on Vishwakarma Puja, Kolkata's rooftops fly kites from noon until the light goes. That is what the whole street shouts when one string cuts another loose.</p>
-    <p>A kite is a few sticks, some paper and glue, and you only find out whether it flies by sending it up. We make games the same way.</p></div>
-</section>
 
 <section class="write" id="contact" aria-labelledby="ct" data-hues="0123">
   <h2 class="line" id="ct" data-shade=".55">Write to us</h2>
@@ -95,7 +103,8 @@
 </main>
 <footer class="end" data-shade=".3"><span>© 2026 Kite Lab Games</span><nav aria-label="Footer"><a href="/work/">Client work</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></nav></footer>
 <script src="/assets/ink.js" defer></script>
+<script src="/assets/kites.js" defer></script>
 <script src="/assets/pier.js" defer></script>
-<script src="/assets/clips.js" defer></script>
+<script src="/assets/arcade.js" defer></script>
 </body>
 </html>
