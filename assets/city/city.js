@@ -224,15 +224,27 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
     const buf = (d, u) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, u || gl.STATIC_DRAW); return b; };
     const quad = buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
     function glowVao(b) { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b); [1, 2].forEach(i => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 1) * 16); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null); return v; }
+    // The city is stored in 40 m squares, so squares outside the picture are never drawn.
+    function squares(m) {
+      const S = 40, cells = {}, v = m.v; for (let i = 0; i < v.length; i += 39) { const k = Math.floor((v[i] + v[i + 13] + v[i + 26]) / 3 / S) + ',' + Math.floor((v[i + 2] + v[i + 15] + v[i + 28]) / 3 / S); (cells[k] = cells[k] || []).push(i); }
+      const out = new Float32Array(v.length), parts = []; let o = 0;
+      for (const k in cells) { const b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], from = o / 13; for (const i of cells[k]) for (let j = 0; j < 39; j++) { const x = v[i + j], c = j % 13; out[o++] = x; if (c < 3) { b[c * 2] = Math.min(b[c * 2], x); b[c * 2 + 1] = Math.max(b[c * 2 + 1], x); } } parts.push([from, o / 13 - from, b]); }
+      m.v = out; return parts;
+    }
+    function shows(b, mir) {   // is any of this box inside the picture?
+      const out = [0, 0, 0, 0, 0]; for (let i = 0; i < 8; i++) { const x = b[i & 1], y = b[2 + (i >> 1 & 1)] * mir, z = b[4 + (i >> 2)], X = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], Y = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if (X < -w) out[0]++; if (X > w) out[1]++; if (Y < -w) out[2]++; if (Y > w) out[3]++; if (w < 1) out[4]++; }
+      return !out.includes(8);
+    }
     function upload(m) {
       const n = m.v.length / 13, ab = new ArrayBuffer(n * 28), f = new Float32Array(ab), b = new Uint8Array(ab), v = m.v;
       for (let i = 0, o = 0; i < n; i++, o += 13) { const q = i * 7, c = i * 28; for (let j = 0; j < 5; j++) f[q + j] = v[o + j]; for (let j = 0; j < 3; j++) { b[c + 20 + j] = Math.round((Math.max(-1, Math.min(1, v[o + 5 + j])) * .5 + .5) * 255); b[c + 24 + j] = Math.round(Math.min(1, v[o + 9 + j]) * 255); } b[c + 23] = Math.round(v[o + 8] * 255); b[c + 27] = v[o + 12]; }
       const vao = gl.createVertexArray(); gl.bindVertexArray(vao); buf(ab); [[0, 3, gl.FLOAT, false, 0], [1, 2, gl.FLOAT, false, 12], [2, 4, gl.UNSIGNED_BYTE, true, 20], [3, 4, gl.UNSIGNED_BYTE, true, 24]].forEach(a => { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], a[2], a[3], 28, a[4]); }); gl.bindVertexArray(null);
       return { n, vao, gn: m.glow.length / 8, gv: m.glow.length ? glowVao(buf(new Float32Array(m.glow))) : null };
     }
-    function tex(src, rep) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (src.data && src.width && !(src instanceof HTMLElement)) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, src.width, src.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, src.data); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); return t; }
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    function tex(src, rep) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); if (src.data && src.width && !(src instanceof HTMLElement)) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, src.width, src.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, src.data); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); if (aniso) gl.texParameteri(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); return t; }
     const world = build();
-    const M = {}; for (const k of ['city', 'bridge', 'memo', 'wheel', 'extra']) M[k] = upload(world[k]);
+    const blocks = squares(world.city), M = {}; for (const k of ['city', 'bridge', 'memo', 'wheel', 'extra']) M[k] = upload(world[k]);
     const cars = {}; for (const k of ['amby', 'hatch', 'auto', 'bus', 'tram']) cars[k] = upload(K.carMesh(k));
     const coinMesh = (() => { const m = new Mesh(); for (let j = 0; j < 16; j++) { const a = j / 16 * 6.2832, b = (j + 1) / 16 * 6.2832, A = [Math.cos(a) * .7, Math.sin(a) * .7], B = [Math.cos(b) * .7, Math.sin(b) * .7]; [-1, 1].forEach(s => m.tri([0, 0, s * .12], [A[0], A[1], s * .12], [B[0], B[1], s * .12], [0, 0], [0, 0], [0, 0], [0, 0, s], [0, 0, s], [0, 0, s], [.95, .72, .22], 4)); m.quad([A[0], A[1], -.12], [B[0], B[1], -.12], [B[0], B[1], .12], [A[0], A[1], .12], [A[0], A[1], 0], [.70, .45, .12], 4); } return upload(m); })();
 
@@ -250,7 +262,7 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
     /* ---------- state ---------- */
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const taxi = { x: 39, z: -80, h: 1.5708, v: 0, spin: 0 }, cam = { x: 20, z: -60, y: 50, k: 1 };
-    let mode = 'title', lapse = .0167, tour = 0, t = 0, W = 0, H = 0, q = 0, route = null, wantDir = [0, 0], aim = null, near = null, stars = 0, wear = {}, last = 0, running = false, slow = [], fire = [], sparks = [], kites = [], done = null, VP = null, lights = 1;
+    let mode = 'title', lapse = .0167, tour = 0, t = 0, W = 0, H = 0, q = 0, route = null, wantDir = [0, 0], aim = null, near = null, stars = 0, wear = {}, last = 0, running = false, slow = [], fire = [], sparks = [], kites = [], drawn = 0, done = null, VP = null, lights = 1;
     const powers = () => ({ bridge: stars >= 2 ? 1 : 0, memo: stars >= 4 ? 1 : 0, extra: stars >= 8 ? 1 : 0 }), pow = { bridge: 0, memo: 0, extra: 0 };
     // Coins along the streets, a new set each day.
     const coins = []; { const cr = rng(9); const add = (x, z) => { if (!PLACES.some(p => Math.hypot(p.x - x, p.z - z) < 8)) coins.push({ x, z, i: coins.length, got: false }); }; for (const z of RD) for (let i = 0; i < 3; i++) for (let k = 0; k < 5; k++) add(AV[i] + 15 + k * 5.2 + cr() * 2, z + (cr() < .5 ? -2.8 : 2.8)); for (const x of AV) for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) add(x + (i % 2 ? 2.8 : -2.8), RD[i] + 16 + k * 5.5); for (let k = 0; k < 9; k++) add(-64 - k * 7, 34 + Math.sin(k) * 3); }
@@ -328,7 +340,7 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
     const near2 = (x, z) => Math.abs(x - cam.x) < 80 && z > cam.z - 45 && z < cam.z + 110;
     function solids(p, mir) {
       gl.uniform1f(p.u.uMir, mir); gl.uniform1f(p.u.uCar, 0); gl.uniform3f(p.u.uTint, 1, 1, 1);
-      mesh(p, M.city, I, 1); mesh(p, M.bridge, I, pow.bridge); mesh(p, M.memo, I, pow.memo); mesh(p, M.wheel, spinM(-18, 16, -55, calm ? .3 : t * .16), 1);
+      gl.uniformMatrix4fv(p.u.uM, false, I); gl.uniform1f(p.u.uPow, 1); gl.bindVertexArray(M.city.vao); for (const b of blocks) if (shows(b[2], mir)) { gl.drawArrays(gl.TRIANGLES, b[0], b[1]); drawn += b[1]; } mesh(p, M.bridge, I, pow.bridge); mesh(p, M.memo, I, pow.memo); mesh(p, M.wheel, spinM(-18, 16, -55, calm ? .3 : t * .16), 1);
       traffic.forEach(c => { if (!near2(c.x, c.z)) return; gl.uniform3fv(p.u.uTint, c.tint); mesh(p, cars[c.kind], put(c.x, 0, c.z, c.h, c.kind === 'tram' ? .9 : 1.12), 1); });
       gl.uniform3fv(p.u.uTint, wear.gold ? [1, .56, .10] : [1, .70, .06]); mesh(p, cars.amby, put(taxi.x, 0, taxi.z, taxi.h, 1.3, -taxi.spin * Math.min(.05, taxi.v * .004)), 1);
       kites.forEach(k => mesh(p, kiteMesh[k[4]], put(k[0], k[1], k[2], Math.sin(k[3]) * .4, k[5], Math.cos(k[3] * .8) * .35), 1));
@@ -351,16 +363,24 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
       if (stars >= 12 && !calm && Math.random() < .035) { const x = cam.x + (Math.random() - .5) * 90, z = cam.z + 50 + Math.random() * 30, c = HUES[Math.random() * 4 | 0], y = 30 + Math.random() * 12; for (let i = 0; i < 34; i++) { const a = Math.random() * 6.28, b = Math.acos(2 * Math.random() - 1), v = 11; sparks.push([x, y, z, Math.sin(b) * Math.cos(a) * v, Math.cos(b) * v + 3, Math.sin(b) * Math.sin(a) * v, 1.3, 1, c]); } }
       gl.bindBuffer(gl.ARRAY_BUFFER, dynB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dyn.subarray(0, dynN * 8));
     }
-    const LV = [2, 1.5, 1.1, .8, .6];
+    // Pixels drawn for each screen pixel, by quality level. Phones have dense screens held close, so they never go below 1.5: reflections and rain go first.
+    const touch = matchMedia('(pointer: coarse)').matches, LV = touch ? [2.5, 2.2, 2, 1.75, 1.5] : [2, 1.6, 1.3, 1, .85]; let skip = 40, before = 0;
+    function watchSpeed(ms) {
+      if (!slow || ms > 200 || ms <= 0) return; if (skip) { skip--; return; }   // the first frames are slow while the page loads
+      slow.push(ms); if (slow.length < 45) return; const a = slow.sort((x, y) => x - y)[27]; slow = [];
+      // A step down that bought nothing means the screen is capped, as on a phone saving power: go back up and stay.
+      if (before && a > before * .9) { q--; slow = null; return; }
+      if (a > (touch ? 27 : 23) && q < 4) { before = a; q++; skip = 8; } else before = 0;
+    }
     function size() { const s = Math.min(LV[q], Math.max(.6, Math.min(devicePixelRatio || 1, LV[q])), Math.sqrt(3.2e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight))), w = Math.max(1, Math.round(canvas.clientWidth * s)), h = Math.max(1, Math.round(canvas.clientHeight * s)); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; } }
     function draw() {
-      size(); const v = view(), P = powers(); for (const k in pow) pow[k] += (P[k] - pow[k]) * (calm ? 1 : .02); movingLights();
+      size(); drawn = 0; const v = view(), P = powers(); for (const k in pow) pow[k] += (P[k] - pow[k]) * (calm ? 1 : .02); movingLights();
       gl.viewport(0, 0, W, H); gl.clearColor(.045, .035, .06, 1); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       [noise, tLight, tSigns, tPaint, tMask].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
       const w = progs.world, g = progs.ground, s = progs.glow, texs = p => { gl.uniform1i(p.u.uNoise, 0); gl.uniform1i(p.u.uLight, 1); if (p.u.uSigns) { gl.uniform1i(p.u.uSigns, 2); gl.uniform1i(p.u.uPaint, 3); gl.uniform1i(p.u.uMask, 4); } };
       const add = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); };
       common(w, v); texs(w); gl.uniform1f(w.u.uLit, pow.bridge);
-      if (q < 4) solids(w, -1);
+      if (q < 3) solids(w, -1);
       common(s, v); gl.uniform2fv(s.u.uAsp, v.asp); add(); glows(s, -1);
       common(g, v); texs(g); gl.uniform4fv(g.u.uAv, AV); gl.uniform4fv(g.u.uRd, RD); gl.uniform3fv(g.u.uStops, PLACES.flatMap(p => [p.x, p.z, 0])); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(ground); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); common(w, v); solids(w, 1);
@@ -370,16 +390,16 @@ vC=iC.rgb*mix(dim,1.,.4)*tw*uPow*(uMir<0.?.42:1.)*exp(-pow(c.w/330.,3.));vK=iC.a
     }
     function frame(now) {
       if (!running) return; requestAnimationFrame(frame); const ms = now - last; last = now; const dt = Math.max(0, Math.min(.05, ms / 1000));
-      if (ms < 200) { slow.push(ms); if (slow.length >= 45) { const a = slow.sort((x, y) => x - y)[27]; slow = []; if (a > 23 && q < 4) q++; } }
+      watchSpeed(ms);
       t += dt; lapse = dt; if (mode === 'title') cruise(); if (!calm || mode === 'drive') { for (let k = dt; k > 0; k -= .0167) step(Math.min(.0167, k)); } people(dt); draw(); on('frame', dt);
     }
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; on('lost'); });
-    q = matchMedia('(pointer: coarse)').matches ? 1 : 0;
+    q = touch ? 1 : 0;
     return {
       PLACES, taxi, coins, cam, at, pick, drive,
       start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }, stop() { running = false; }, draw,
       mode(m) { mode = m; if (m === 'drive') { route = null; if (near) on('near', near); } }, steer(x, z) { wantDir = [x, z]; }, aim(p) { aim = p; }, stars(n) { stars = n; }, wear(o) { wear = o; },
-      get near() { return near; }, get busy() { return !!route; }, quality(n) { if (n != null) q = n; return q; }, tick(s) { Object.assign(pow, powers()); for (let i = 0; i < s * 60; i++) { t += .0167; lapse = .0167; if (mode === 'title') cruise(); step(.0167); people(.0167); view(); } }
+      get near() { return near; }, get load() { return [drawn, M.city.n]; }, get busy() { return !!route; }, quality(n) { if (n != null) { q = n; slow = null; } return q; }, tick(s) { Object.assign(pow, powers()); for (let i = 0; i < s * 60; i++) { t += .0167; lapse = .0167; if (mode === 'title') cruise(); step(.0167); people(.0167); view(); } }
     };
   }
   return { create, PLACES };
