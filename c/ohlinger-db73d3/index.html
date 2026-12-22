@@ -2,127 +2,334 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Ohlinger Automotive · Springfield, Ohio</title>
+<title>Ohlinger Automotive · Auto repair &amp; fabrication in Springfield, Ohio</title>
 <meta name="description" content="Engines, brakes, alignments and custom fabrication, done by Reginald Ohlinger&#x27;s team on West Leffel Lane. All work guaranteed.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className+=" js"</script>
 <style>
-:root{--paper:#F3F2EF;--ink:#16191D;--muted:#5E646B;--accent:#D2451E;--accent-ink:#FFFFFF;--soft:#E4E2DD;--line:#D3D0C9}
+
+@font-face{font-family:"Overpass";src:url(fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Overpass Mono";src:url(fonts/overpass-mono.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--ink:#14171A;--paper:#FFFFFF;--muted:#565C61;--spec:#0F7A45;--spec-deep:#0A5C33;--out:#B3261E;--appt:#9A5B00;
+--lit:color-mix(in srgb,var(--spec) 24%,var(--paper));--tx:"Overpass",system-ui,sans-serif;--mono:"Overpass Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Barlow, system-ui, sans-serif,'Noto Sans Bengali';}
-a{color:inherit}
-.demo{background:var(--ink);color:var(--paper);font-size:13px;padding:8px 16px;text-align:center}
-.demo a{color:var(--paper)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
-.brand{font:600 20px/1.1 'Barlow Condensed', 'Arial Narrow', sans-serif;letter-spacing:.01em;text-decoration:none}
-.brand small{display:block;font:500 12px/1.4 Barlow, system-ui, sans-serif;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
-.top .call{font-weight:600;text-decoration:none;font-size:15px;white-space:nowrap;display:none}
-.hero{padding:44px 0 36px;display:grid;gap:28px}
-.hero h1{font:600 clamp(34px,7vw,60px)/1.04 'Barlow Condensed', 'Arial Narrow', sans-serif;margin:0;letter-spacing:-.01em;max-width:15ch}
-.hero p.lede{font-size:18px;color:var(--muted);max-width:46ch;margin:14px 0 0}
-.rating{margin:16px 0 0;font-size:15px}
-.rating span{color:var(--accent);letter-spacing:2px}
-.status{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--soft)}
-.status.open::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2E9E5B;margin-right:7px;vertical-align:1px}
-.status.closed::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#B9493A;margin-right:7px;vertical-align:1px}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn svg{width:18px;height:18px}
-.facts{list-style:none;margin:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:#fff6;display:grid;gap:10px;align-self:start}
-.facts li{padding-left:22px;position:relative}
-.facts li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:2px;background:var(--accent)}
-section{padding:36px 0;border-top:1px solid var(--line)}
-h2{font:600 clamp(24px,4.4vw,34px)/1.15 'Barlow Condensed', 'Arial Narrow', sans-serif;margin:0 0 20px}
-.services{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.services li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px dashed var(--line)}
-.services li span{display:block;color:var(--muted);font-size:14px}
-.services em{font-style:normal;font-weight:600;white-space:nowrap}
-.reviews{display:grid;gap:16px}
-figure{margin:0;padding:20px;background:var(--soft);border-radius:14px}
-blockquote{margin:0 0 10px;font-size:17px}
-figcaption{color:var(--muted);font-size:14px}
-.visit{display:grid;gap:24px}
-table{border-collapse:collapse;width:100%;max-width:420px}
-th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-weight:400}
-th{width:64px;color:var(--muted)}
-tr.today th,tr.today td{font-weight:700;color:var(--ink)}
-.map{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:var(--soft)}
-address{font-style:normal;margin-bottom:14px}
-footer{padding:28px 0 96px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-.dock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
-.dock .btn{flex:1;justify-content:center;padding:0 10px}
-@media(min-width:820px){
- .hero{grid-template-columns:1.5fr 1fr;align-items:end;padding:72px 0 56px}
- .reviews{grid-template-columns:repeat(3,1fr)}
- .visit{grid-template-columns:1fr 1.2fr}
- .services{grid-template-columns:1fr 1fr;column-gap:48px}
- .dock{display:none}
- .top .call{display:inline}
- footer{padding-bottom:32px}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--ink) var(--paper);scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--tx);font-variant-numeric:tabular-nums;caret-color:var(--spec)}
+::selection{background:var(--spec);color:#fff}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.2em}
+p,li{text-wrap:pretty}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.demo{background:var(--ink);color:#fff;font-size:13px;line-height:1.45;padding:8px 16px;text-align:center}
+.demo a{color:#fff}
+.demo a:focus-visible{outline-color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lab{display:block;font:700 11.5px/1.2 var(--tx);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+/* Letterhead */
+.lh{padding:16px 0 0}
+.lh-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:12px;border-bottom:4px double var(--ink)}
+.brand{display:inline-block;font:800 24px/1.05 var(--tx);letter-spacing:-.01em;text-decoration:none}
+.kind{margin:6px 0 0;font:700 12px/1.35 var(--tx);text-transform:uppercase;letter-spacing:.09em}
+.kind .k{display:block}
+.kind .sep{display:none;margin:0 .55em}
+.lh-addr{display:none;margin:0;text-align:right;font:500 14px/1.4 var(--mono)}
+.lh-addr,.week,.sc,.car .pos,.read,.result strong,.cell .v.num{font-variant-ligatures:none}
+.lh-addr a{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:6px;font:600 15px/1.3 var(--tx)}
+.lh-addr .ic{width:18px;height:18px}
+
+/* Report header */
+h1{font:800 34px/1.04 var(--tx);letter-spacing:-.015em;margin:18px 0 18px;text-wrap:balance}
+.fields{display:flex;flex-direction:column}
+.tday{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 0 12px}
+.stamp .dot{margin:0 .6em}
+.read{margin:4px 0 0;font:700 19px/1.25 var(--mono);letter-spacing:-.01em}
+.read .r1,.read .r2{display:block}
+.read .r2{color:var(--ink);font-weight:600;font-size:16px;margin-top:3px}
+.read.open{color:var(--spec)}
+.read.shut{color:var(--out)}
+.read.appt{color:var(--appt)}
+.meter{margin-top:20px}
+.trk{display:block;position:relative;height:14px;border-bottom:1px solid var(--ink)}
+.trk .band{position:absolute;bottom:0;height:10px;background:var(--spec)}
+.ptr{position:absolute;top:-9px;bottom:-5px;width:0;border-left:2px solid var(--ink);color:var(--ink)}
+.ptr::before{content:"";position:absolute;top:-8px;left:-7px;border:6px solid transparent;border-top:8px solid currentColor}
+.open .ptr{border-left-color:var(--spec);color:var(--spec)}
+.shut .ptr{border-left-color:var(--out);color:var(--out)}
+.appt .ptr{border-left-color:var(--appt);color:var(--appt)}
+.week .ptr{top:-5px;bottom:-3px}
+.week .ptr::before{top:-6px;left:-6px;border-width:5px;border-top-width:6px}
+@media (prefers-reduced-motion:no-preference){.ptr{transition:left 1s cubic-bezier(.16,1,.3,1) .9s}}
+.sc{display:block;position:relative;height:18px}
+.sc i{position:absolute;top:0;height:5px;border-left:1px solid var(--ink)}
+.sc i span{position:absolute;top:5px;left:0;transform:translateX(-50%);font:500 11px/1.2 var(--mono);color:var(--muted)}
+.result{display:block;container-type:inline-size;background:var(--spec);color:#fff;text-decoration:none;padding:12px 14px 15px;margin:14px 0 0;transition:background-color .2s}
+.result .lab{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px}
+.result strong{display:block;font:700 33px/1 var(--mono);font-size:min(46px,calc(100cqi / 8.75));margin-top:10px;white-space:nowrap}
+.result:hover{background:var(--spec-deep)}
+.acts{display:flex;flex-wrap:wrap;gap:0 22px;font-weight:600}
+.act{display:inline-flex;align-items:flex-start;gap:8px;padding:12px 0}
+.act .ic,.line a .ic{margin-top:2px}
+.cells{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);margin-top:4px}
+.cell{padding:10px 12px 12px 0;border-bottom:1px solid var(--ink);min-width:0}
+.cell:nth-child(odd){border-right:1px solid var(--ink)}
+.cell:nth-child(even){padding-left:12px}
+.cell .v{margin:5px 0 0;font:700 17px/1.25 var(--tx)}
+.cell .v.num{font:700 26px/1.05 var(--mono);letter-spacing:-.02em}
+.cell .s{margin:3px 0 0;font-size:14.5px;line-height:1.35;color:var(--muted)}
+
+/* Sections */
+main section{padding:44px 0 40px}
+.top{padding:0 0 8px!important}
+.bar{background:var(--ink);color:#fff;font:800 15px/1 var(--tx);text-transform:uppercase;letter-spacing:.1em;padding:11px 12px 9px;margin:0 0 20px}
+h3{font:800 15px/1 var(--tx);text-transform:uppercase;letter-spacing:.1em;margin:30px 0 8px}
+
+/* Plan */
+.plan svg{display:block;width:100%;height:auto;overflow:visible}
+.plan-ph{margin:6px 0 14px}
+.plan-ph svg{max-width:420px;margin:0 auto}
+.plan-dk{display:none}
+.car .tyre{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;transition:fill .2s}
+.car .tread path{fill:none;stroke:var(--ink);stroke-width:.8;stroke-opacity:.5}
+.car .shell{fill:var(--paper);stroke:var(--ink);stroke-width:1.7;transition:fill .2s}
+.car .gh path{fill:none;stroke:var(--ink);stroke-width:1.1}
+.car .gh .soft{stroke-opacity:.45}
+.car .hid path{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:3.5 2.5;stroke-opacity:.75}
+.car .cl{fill:none;stroke:var(--ink);stroke-width:.9;stroke-dasharray:12 3 2 3;stroke-opacity:.65;transition:stroke .2s}
+.car .pos text{font:600 9.5px var(--mono);fill:var(--muted);text-anchor:middle;letter-spacing:.04em}
+.zn .f{fill:transparent;transition:fill .2s}
+.zn .s{fill:none;stroke:transparent;stroke-width:9;stroke-linecap:round;transition:stroke .2s}
+.plan[data-on=wheels] .tyre,.plan[data-on=tires] .tyre,.plan[data-on=align] .tyre{fill:var(--lit)}
+.plan[data-on=align] .cl{stroke:var(--spec);stroke-opacity:1;stroke-width:2}
+.plan[data-on=body] .shell{fill:var(--lit)}
+.co{cursor:pointer}
+.co path{fill:none;stroke:var(--ink);stroke-width:1;transition:stroke .2s}
+.co circle{fill:var(--ink);transition:fill .2s}
+.co text{font:700 13px var(--tx);fill:var(--ink);transition:fill .2s}
+.p-desk .co text{font-size:15px}
+.co.on path{stroke:var(--spec);stroke-width:1.6}
+.co.on circle{fill:var(--spec)}
+.co.on text{fill:var(--spec)}
+@media (prefers-reduced-motion:no-preference){
+ .js .plan .co path{stroke-dasharray:1;stroke-dashoffset:1}
+ .js .plan.go .co path{animation:lead .6s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i,0)*70ms + 200ms)}
 }
+@keyframes lead{to{stroke-dashoffset:0}}
+
+/* Services */
+.svc{margin-top:22px}
+.services{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.services li{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ink)}
+.services li[data-z]{cursor:pointer}
+.services li[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.services li.on .pn{color:var(--spec)}
+.mini{display:block;width:72px;height:33px}
+.pn{display:block;font-weight:700;font-size:17.5px;line-height:1.3;transition:color .2s}
+.note{display:block;color:var(--muted);font-size:15px;line-height:1.4;margin-top:1px}
+.aside{color:var(--muted);font-size:15px;margin:14px 0 0;max-width:60ch}
+
+.svc .lede{font-size:18px;line-height:1.5;margin:0 0 18px;max-width:46ch}
+.svc .more{margin:0 0 14px;max-width:60ch}
+
+/* Visit */
+.vgrid{display:grid;gap:28px}
+address{font:800 22px/1.25 var(--tx);font-style:normal;margin:0 0 10px;max-width:24ch}
+.line{margin:0}
+.line a{display:inline-flex;align-items:flex-start;gap:10px;padding:10px 0;font-weight:600}
+.week{border-collapse:collapse;width:100%;max-width:560px}
+.week th{text-align:left;font:600 13px/1 var(--mono);text-transform:uppercase;width:44px;padding:9px 0}
+.week th abbr{text-decoration:none}
+.week .m{padding:9px 12px 9px 0;width:100%}
+.week .t{white-space:nowrap;padding:9px 0;font:500 14px/1 var(--mono)}
+.week tr.shut .t,.week tr.shut th{color:var(--muted)}
+.week tr.appt .t{color:var(--appt);font-weight:600}
+.week tr.today th,.week tr.today .t{font-weight:700}
+.week tr.today th{color:var(--ink)}
+.week .scalerow .m{padding-top:0}
+.week .scalerow .sc{margin-top:-9px}
+.map{margin:0}
+.mapbox{position:relative;border:1px solid var(--ink);background:var(--paper)}
+.mapnote{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font:500 14px/1.5 var(--mono);color:var(--muted);font-variant-ligatures:none}
+.map iframe{position:relative;display:block;width:100%;aspect-ratio:4/3;border:0;background:transparent}
+.map figcaption{padding-top:4px}
+
+/* Sign-off */
+.close{padding:8px 0 44px!important}
+.signoff{border-top:4px double var(--ink);padding-top:36px}
+.ctitle{font:800 34px/1.05 var(--tx);letter-spacing:-.015em;margin:0 0 18px;text-wrap:balance}
+.sig{border-bottom:1px solid var(--ink);padding-bottom:8px;max-width:560px}
+.sig p{margin:4px 0 0;font:600 18px/1.3 var(--tx)}
+.close .result{max-width:560px;margin-top:22px}
+footer{padding:22px 0 100px;font-size:14px;color:var(--muted)}
+
+/* Dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--ink);transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s}
+.dock a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 12px;text-decoration:none;font:800 15.5px/1 var(--tx);border:1px solid var(--ink);white-space:nowrap}
+.dock .d1{background:var(--spec);color:#fff;border-color:var(--spec)}
+.dock.away{transform:translateY(calc(100% + 2px));visibility:hidden;transition:transform .35s cubic-bezier(.16,1,.3,1),visibility 0s .35s}
+@media (max-width:389px){.dock .dn{display:none}}
+@media (prefers-reduced-motion:reduce){.dock,.dock.away{transition:none}}
+
+@media (min-width:700px){
+ .vgrid{grid-template-columns:1fr 1fr;align-items:start}
+}
+@media (min-width:960px){
+ body{font-size:18px}
+ .wrap{padding:0 40px}
+ .lh{padding-top:22px}
+ .brand{font-size:32px}
+ .kind{font-size:13px}
+ .kind .k{display:inline}
+ .kind .sep{display:inline}
+ .lh-addr{display:block}
+ h1{font-size:60px;line-height:1;width:74%;margin:26px 0 24px}
+ .fields{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
+ .tday{grid-column:1/8;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:end;padding:14px 0 16px}
+ .tday .lab{grid-column:1/-1}
+ .read{font-size:22px}
+ .meter{margin:0}
+ .cells{grid-column:1/8;grid-row:2;grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:0;border-top:0}
+ .cell,.cell:nth-child(even){padding:12px 14px 14px;border-right:1px solid var(--ink)}
+ .cell:first-child{padding-left:0}
+ .cell:last-child{border-right:0}
+ .result{grid-column:8/13;grid-row:1/3;margin:0;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px 20px}
+ .acts{display:none}
+ main section{padding:64px 0 56px}
+ main .diagram{padding-top:40px}
+ .bar{font-size:16px;margin-bottom:18px}
+ .svc .lede{font-size:19px}
+ .dgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
+ .plan-ph{display:none}
+ .plan-dk{display:block;position:sticky;top:24px}
+ .svc{margin-top:0}
+ .vgrid{grid-template-columns:5fr 7fr;gap:56px}
+ .ctitle{font-size:56px}
+ .close .result{display:block;max-width:620px}
+ footer{padding-bottom:28px}
+ .dock{display:none}
+}
+
+.plan[data-on=engine] .zn-engine .f{fill:var(--lit)}.plan[data-on=engine] .zn-engine .s{stroke:var(--lit)}.plan[data-on=battery] .zn-battery .f{fill:var(--lit)}.plan[data-on=battery] .zn-battery .s{stroke:var(--lit)}.plan[data-on=axles] .zn-axles .f{fill:var(--lit)}.plan[data-on=axles] .zn-axles .s{stroke:var(--lit)}.plan[data-on=brakes] .zn-brakes .f{fill:var(--lit)}.plan[data-on=brakes] .zn-brakes .s{stroke:var(--lit)}.plan[data-on=under] .zn-under .f{fill:var(--lit)}.plan[data-on=under] .zn-under .s{stroke:var(--lit)}
 </style>
 </head>
 <body>
 <div class="demo">Concept prepared for Ohlinger Automotive by Kite Lab Studio. Not the official website. <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></div>
-<div class="wrap">
-<header class="top">
- <a class="brand" href="#">Ohlinger Automotive<small>Auto repair &amp; fabrication · Springfield, Ohio</small></a>
- <a class="call" href="tel:(937)325-6920">(937) 325-6920</a>
-</header>
-<div class="hero">
- <div>
+<header class="lh" id="top"><div class="wrap"><div class="lh-row">
+ <div><a class="brand" href="#top">Ohlinger Automotive</a><p class="kind"><span class="k">Auto repair &amp; fabrication</span><span class="sep" aria-hidden="true">·</span><span class="k">Springfield, Ohio</span></p></div>
+ <p class="lh-addr">1070 West Leffel Lane<br>Springfield, OH 45506<a href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg>Directions</a></p>
+</div></div></header>
+<main>
+ <section class="top"><div class="wrap">
   <h1>Springfield&#x27;s hometown repair shop since 1999.</h1>
-  <p class="lede">Engines, brakes, alignments and custom fabrication, done by Reginald Ohlinger&#x27;s team on West Leffel Lane. All work guaranteed.</p>
-  <p class="rating"><span aria-hidden="true">★★★★☆</span> 4.6 on Google · 54 reviews</p>
-  <span class="status" id="status" hidden></span>
-  <div class="ctas">
-   <a class="btn primary" href="tel:(937)325-6920"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg> Call (937) 325-6920</a>
-   
-   <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Directions</a>
+  <div class="fields">
+   <div class="tday" id="today"><span class="lab">Today<span class="stamp" hidden><span class="dot" aria-hidden="true">·</span><span class="when"></span></span></span><p class="read" id="status">Mon to Fri 8 am to 4:30 pm; Sat by appointment</p><div class="meter" aria-hidden="true"><span class="trk"></span><span class="sc" aria-hidden="true"><i style="left:0.00%"></i><i style="left:9.09%"><span>8</span></i><i style="left:18.18%"></i><i style="left:27.27%"><span>10</span></i><i style="left:36.36%"></i><i style="left:45.45%"><span>12</span></i><i style="left:54.55%"></i><i style="left:63.64%"><span>2</span></i><i style="left:72.73%"></i><i style="left:81.82%"><span>4</span></i><i style="left:90.91%"></i><i style="left:100.00%"><span>6</span></i></span></div></div>
+   <a class="result" href="tel:+19373256920"><span class="lab">Call for a quote <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><strong>(937) 325-6920</strong></a>
+   <div class="acts"><a class="act" href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg>Directions to 1070 West Leffel Lane</a></div>
+   <div class="plan plan-ph" data-plan><svg class="p-phone" viewBox="0 0 350 346" role="img" aria-label="Car seen from above, marked where each job is done: Engine repair &amp; tuning, Body repair, Brakes, Fabrication &amp; welding, Electrical, Suspension &amp; steering, Wheel alignment, Tires."><g class="car" transform="translate(115.0 30.0) scale(1.0)"><g class="tyres"><rect class="tyre" x="-6" y="50" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/><rect class="tyre" x="108" y="50" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/><rect class="tyre" x="-6" y="220" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/><rect class="tyre" x="108" y="220" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/></g><g class="tread"><path d="M0 55V89M6 55V89" vector-effect="non-scaling-stroke"/><path d="M114 55V89M120 55V89" vector-effect="non-scaling-stroke"/><path d="M0 225V259M6 225V259" vector-effect="non-scaling-stroke"/><path d="M114 225V259M120 225V259" vector-effect="non-scaling-stroke"/></g><path class="shell" d="M18 22C30 6 90 6 102 22C110 34 112 50 112 70L112 240C112 268 108 284 98 292C82 298 38 298 22 292C12 284 8 268 8 240L8 70C8 50 10 34 18 22Z" vector-effect="non-scaling-stroke"/><g class="zn zn-engine"><path class="f" d="M32 28H88V84H32Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-battery"><path class="f" d="M92 28H106V42H92Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-axles"><path class="f" d="M-6 64H126V92H-6ZM-6 234H126V250H-6Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-brakes"><path class="f" d="M11 58H20V86H11ZM100 58H109V86H100ZM11 228H20V256H11ZM100 228H109V256H100Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-under"><path class="s" d="M62 84V100L66 108V248" vector-effect="non-scaling-stroke"/><path class="f" d="M58 248H84V272H58Z" vector-effect="non-scaling-stroke"/></g><g class="hid"><path d="M30 20H90M32 28H88V84H32ZM42 38H78V70H42ZM92 28H106V42H92ZM95 28V24M103 28V24M12 72H108M26 86H94M26 86L12 80M94 86L108 80M12 242H108M15 60V84M105 60V84M15 230V254M105 230V254M62 84V100L66 108V248M58 248H84V272H58ZM78 272V300" vector-effect="non-scaling-stroke"/></g><g class="gh"><path d="M16 104H104L96 138V206L104 236H16L24 206V138ZM24 138H96M24 206H96M8 106H-3Q-6 106-6 109V113Q-6 116-3 116H8M112 106H123Q126 106 126 109V113Q126 116 123 116H112M8 170H24M96 170H112" vector-effect="non-scaling-stroke"/><path class="soft" d="M18 252C40 259 80 259 102 252" vector-effect="non-scaling-stroke"/></g><path class="cl" d="M60 -8V310" vector-effect="non-scaling-stroke"/><g class="pos" aria-hidden="true"><text x="-6" y="45">LF</text><text x="126" y="45">RF</text><text x="-6" y="215">LR</text><text x="126" y="215">RR</text><text x="60" y="-14">FRONT</text></g></g><g class="co" data-z="engine" style="--i:0"><path d="M147.0 61.0H103.0L99.0 61.0H99.0" pathLength="1"/><circle cx="147.0" cy="61.0" r="2.6"/><text x="95.0" y="65.4" text-anchor="end"><tspan x="95.0" dy="0">Engine repair</tspan><tspan x="95.0" dy="15">&amp; tuning</tspan></text></g><g class="co" data-z="battery" style="--i:1"><path d="M221.0 61.0H247.0L251.0 61.0H251.0" pathLength="1"/><circle cx="221.0" cy="61.0" r="2.6"/><text x="255.0" y="65.4" text-anchor="start"><tspan x="255.0" dy="0">Electrical</tspan></text></g><g class="co" data-z="axles" style="--i:2"><path d="M223.0 110.0H247.0L251.0 110.0H251.0" pathLength="1"/><circle cx="223.0" cy="110.0" r="2.6"/><text x="255.0" y="114.4" text-anchor="start"><tspan x="255.0" dy="0">Suspension &amp;</tspan><tspan x="255.0" dy="15">steering</tspan></text></g><g class="co" data-z="align" style="--i:3"><path d="M175.0 180.0H247.0L251.0 180.0H251.0" pathLength="1"/><circle cx="175.0" cy="180.0" r="2.6"/><text x="255.0" y="184.4" text-anchor="start"><tspan x="255.0" dy="0">Wheel</tspan><tspan x="255.0" dy="15">alignment</tspan></text></g><g class="co" data-z="body" style="--i:4"><path d="M123.0 202.0H103.0L99.0 202.0H99.0" pathLength="1"/><circle cx="123.0" cy="202.0" r="2.6"/><text x="95.0" y="206.4" text-anchor="end"><tspan x="95.0" dy="0">Body repair</tspan></text></g><g class="co" data-z="brakes" style="--i:5"><path d="M130.0 272.0H103.0L99.0 272.0H99.0" pathLength="1"/><circle cx="130.0" cy="272.0" r="2.6"/><text x="95.0" y="276.4" text-anchor="end"><tspan x="95.0" dy="0">Brakes</tspan></text></g><g class="co" data-z="tires" style="--i:6"><path d="M241.0 272.0H247.0L251.0 272.0H251.0" pathLength="1"/><circle cx="241.0" cy="272.0" r="2.6"/><text x="255.0" y="276.4" text-anchor="start"><tspan x="255.0" dy="0">Tires</tspan></text></g><g class="co" data-z="under" style="--i:7"><path d="M173.0 298.0H103.0L99.0 298.0H99.0" pathLength="1"/><circle cx="173.0" cy="298.0" r="2.6"/><text x="95.0" y="302.4" text-anchor="end"><tspan x="95.0" dy="0">Fabrication &amp;</tspan><tspan x="95.0" dy="15">welding</tspan></text></g></svg></div>
+   <div class="cells"><div class="cell"><span class="lab">Since</span><p class="v num">1999</p><p class="s">Family-run</p></div><div class="cell"><span class="lab">Work by</span><p class="v">Reginald Ohlinger&#x27;s team</p></div><div class="cell"><span class="lab">Google rating</span><p class="v num">4.6</p><p class="s">54 reviews</p></div><div class="cell"><span class="lab">Guarantee</span><p class="v">All work guaranteed</p></div></div>
   </div>
- </div>
- <ul class="facts"><li>Family-run since 1999</li><li>All work guaranteed</li><li>Welding &amp; custom fabrication in-house</li><li>Roadside service</li></ul>
-</div>
-<section id="services">
- <h2>What we fix</h2>
- <ul class="services"><li><div><strong>Major engine repair</strong><span>Diagnostics through rebuilds</span></div></li><li><div><strong>Brakes</strong></div></li><li><div><strong>Suspension &amp; steering</strong></div></li><li><div><strong>Wheel alignment</strong></div></li><li><div><strong>New tires</strong><span>Sourced and installed</span></div></li><li><div><strong>Electrical</strong></div></li><li><div><strong>Auto body repair</strong></div></li><li><div><strong>Custom fabrication &amp; welding</strong></div></li><li><div><strong>Performance tuning</strong></div></li><li><div><strong>Custom accessories</strong></div></li><li><div><strong>Roadside service</strong></div></li></ul>
- <p style="color:var(--muted);font-size:14px;margin-top:14px">Call for a quote. Saturday work by appointment.</p>
-</section>
-
-<section id="visit">
- <div class="visit">
-  <div>
-   <h2>Visit</h2>
-   <address>1070 West Leffel Lane, Springfield, OH 45506</address>
-   <table><tr data-day="0"><th>Mon</th><td>8 am – 4:30 pm</td></tr><tr data-day="1"><th>Tue</th><td>8 am – 4:30 pm</td></tr><tr data-day="2"><th>Wed</th><td>8 am – 4:30 pm</td></tr><tr data-day="3"><th>Thu</th><td>8 am – 4:30 pm</td></tr><tr data-day="4"><th>Fri</th><td>8 am – 4:30 pm</td></tr><tr data-day="5"><th>Sat</th><td>By appointment</td></tr><tr data-day="6"><th>Sun</th><td>Closed</td></tr></table>
+ </div></section>
+ <section class="diagram" id="work"><div class="wrap">
+  <h2 class="bar">What we work on</h2>
+  <div class="dgrid">
+   <div class="plan plan-dk" data-plan><svg class="p-desk" viewBox="0 0 680 577" role="img" aria-label="Car seen from above, marked where each job is done: Engine repair &amp; tuning, Body repair, Brakes, Fabrication &amp; welding, Electrical, Suspension &amp; steering, Wheel alignment, Tires."><g class="car" transform="translate(238.0 44.0) scale(1.7)"><g class="tyres"><rect class="tyre" x="-6" y="50" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/><rect class="tyre" x="108" y="50" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/><rect class="tyre" x="-6" y="220" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/><rect class="tyre" x="108" y="220" width="18" height="44" rx="3" vector-effect="non-scaling-stroke"/></g><g class="tread"><path d="M0 55V89M6 55V89" vector-effect="non-scaling-stroke"/><path d="M114 55V89M120 55V89" vector-effect="non-scaling-stroke"/><path d="M0 225V259M6 225V259" vector-effect="non-scaling-stroke"/><path d="M114 225V259M120 225V259" vector-effect="non-scaling-stroke"/></g><path class="shell" d="M18 22C30 6 90 6 102 22C110 34 112 50 112 70L112 240C112 268 108 284 98 292C82 298 38 298 22 292C12 284 8 268 8 240L8 70C8 50 10 34 18 22Z" vector-effect="non-scaling-stroke"/><g class="zn zn-engine"><path class="f" d="M32 28H88V84H32Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-battery"><path class="f" d="M92 28H106V42H92Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-axles"><path class="f" d="M-6 64H126V92H-6ZM-6 234H126V250H-6Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-brakes"><path class="f" d="M11 58H20V86H11ZM100 58H109V86H100ZM11 228H20V256H11ZM100 228H109V256H100Z" vector-effect="non-scaling-stroke"/></g><g class="zn zn-under"><path class="s" d="M62 84V100L66 108V248" vector-effect="non-scaling-stroke"/><path class="f" d="M58 248H84V272H58Z" vector-effect="non-scaling-stroke"/></g><g class="hid"><path d="M30 20H90M32 28H88V84H32ZM42 38H78V70H42ZM92 28H106V42H92ZM95 28V24M103 28V24M12 72H108M26 86H94M26 86L12 80M94 86L108 80M12 242H108M15 60V84M105 60V84M15 230V254M105 230V254M62 84V100L66 108V248M58 248H84V272H58ZM78 272V300" vector-effect="non-scaling-stroke"/></g><g class="gh"><path d="M16 104H104L96 138V206L104 236H16L24 206V138ZM24 138H96M24 206H96M8 106H-3Q-6 106-6 109V113Q-6 116-3 116H8M112 106H123Q126 106 126 109V113Q126 116 123 116H112M8 170H24M96 170H112" vector-effect="non-scaling-stroke"/><path class="soft" d="M18 252C40 259 80 259 102 252" vector-effect="non-scaling-stroke"/></g><path class="cl" d="M60 -8V310" vector-effect="non-scaling-stroke"/><g class="pos" aria-hidden="true"><text x="-6" y="45">LF</text><text x="126" y="45">RF</text><text x="-6" y="215">LR</text><text x="126" y="215">RR</text><text x="60" y="-14">FRONT</text></g></g><g class="co" data-z="engine" style="--i:0"><path d="M292.4 96.7H221.8L217.8 96.7H207.8" pathLength="1"/><circle cx="292.4" cy="96.7" r="3.2"/><text x="203.8" y="101.8" text-anchor="end"><tspan x="203.8" dy="0">Engine repair &amp; tuning</tspan></text></g><g class="co" data-z="battery" style="--i:1"><path d="M418.2 96.7H458.2L462.2 96.7H472.2" pathLength="1"/><circle cx="418.2" cy="96.7" r="3.2"/><text x="476.2" y="101.8" text-anchor="start"><tspan x="476.2" dy="0">Electrical</tspan></text></g><g class="co" data-z="axles" style="--i:2"><path d="M421.6 180.0H458.2L462.2 180.0H472.2" pathLength="1"/><circle cx="421.6" cy="180.0" r="3.2"/><text x="476.2" y="185.1" text-anchor="start"><tspan x="476.2" dy="0">Suspension &amp; steering</tspan></text></g><g class="co" data-z="align" style="--i:3"><path d="M340.0 299.0H458.2L462.2 299.0H472.2" pathLength="1"/><circle cx="340.0" cy="299.0" r="3.2"/><text x="476.2" y="304.1" text-anchor="start"><tspan x="476.2" dy="0">Wheel alignment</tspan></text></g><g class="co" data-z="body" style="--i:4"><path d="M251.6 336.4H221.8L217.8 336.4H207.8" pathLength="1"/><circle cx="251.6" cy="336.4" r="3.2"/><text x="203.8" y="341.5" text-anchor="end"><tspan x="203.8" dy="0">Body repair</tspan></text></g><g class="co" data-z="brakes" style="--i:5"><path d="M263.5 455.4H221.8L217.8 455.4H207.8" pathLength="1"/><circle cx="263.5" cy="455.4" r="3.2"/><text x="203.8" y="460.5" text-anchor="end"><tspan x="203.8" dy="0">Brakes</tspan></text></g><g class="co" data-z="tires" style="--i:6"><path d="M452.2 455.4H458.2L462.2 455.4H472.2" pathLength="1"/><circle cx="452.2" cy="455.4" r="3.2"/><text x="476.2" y="460.5" text-anchor="start"><tspan x="476.2" dy="0">Tires</tspan></text></g><g class="co" data-z="under" style="--i:7"><path d="M336.6 499.6H221.8L217.8 499.6H207.8" pathLength="1"/><circle cx="336.6" cy="499.6" r="3.2"/><text x="203.8" y="504.7" text-anchor="end"><tspan x="203.8" dy="0">Fabrication &amp; welding</tspan></text></g></svg></div>
+   <div class="svc"><p class="lede">Engines, brakes, alignments and custom fabrication, done by Reginald Ohlinger&#x27;s team on West Leffel Lane.</p><ul class="services"><li data-z="engine" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-engine:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Major engine repair</span><span class="note">Diagnostics through rebuilds</span></div></li><li data-z="brakes" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-brakes:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Brakes</span></div></li><li data-z="axles" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-axles:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Suspension &amp; steering</span></div></li><li data-z="align" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-wheels:var(--spec);--m-align:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Wheel alignment</span></div></li><li data-z="tires" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-wheels:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">New tires</span><span class="note">Sourced and installed</span></div></li><li data-z="battery" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-battery:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Electrical</span></div></li><li data-z="body" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-body:var(--lit);--m-shell:var(--spec);--m-sw:2px" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Auto body repair</span></div></li><li data-z="under" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-under:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Custom fabrication &amp; welding</span><span class="note">Done in-house</span></div></li><li data-z="engine" tabindex="0"><svg class="mini" viewBox="-6 -6 320 144" style="--m-engine:var(--spec)" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Performance tuning</span></div></li><li><svg class="mini" viewBox="-6 -6 320 144" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Custom accessories</span></div></li><li><svg class="mini" viewBox="-6 -6 320 144" aria-hidden="true"><use href="#car"/></svg><div><span class="pn">Roadside service</span></div></li></ul><p class="aside">Call for a quote. Saturday work by appointment.</p></div>
   </div>
-  <iframe class="map" loading="lazy" title="Map to Ohlinger Automotive" src="https://maps.google.com/maps?q=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506&amp;output=embed"></iframe>
- </div>
-</section>
-<footer>© Ohlinger Automotive, Springfield, Ohio. </footer>
-</div>
-<nav class="dock">
- <a class="btn primary" href="tel:(937)325-6920"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg> Call</a>
- <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Directions</a>
+ </div></section>
+ <section class="visit" id="visit"><div class="wrap">
+  <h2 class="bar">Visit</h2>
+  <div class="vgrid">
+   <div class="info">
+    <address>1070 West Leffel Lane, Springfield, OH 45506</address>
+    <p class="line"><a href="tel:+19373256920"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call (937) 325-6920</a></p>
+    
+    
+    <p class="line"><a href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg>Directions to 1070 West Leffel Lane</a></p>
+    <h3>Hours</h3><table class="week" data-lo="420" data-hi="1080"><caption class="vh">Opening hours</caption><tr data-day="0"><th scope="row"><abbr title="Monday">Mon</abbr></th><td class="m"><span class="trk"><i class="band" style="left:9.09%;width:77.27%"></i></span></td><td class="t">8 am – 4:30 pm</td></tr><tr data-day="1"><th scope="row"><abbr title="Tuesday">Tue</abbr></th><td class="m"><span class="trk"><i class="band" style="left:9.09%;width:77.27%"></i></span></td><td class="t">8 am – 4:30 pm</td></tr><tr data-day="2"><th scope="row"><abbr title="Wednesday">Wed</abbr></th><td class="m"><span class="trk"><i class="band" style="left:9.09%;width:77.27%"></i></span></td><td class="t">8 am – 4:30 pm</td></tr><tr data-day="3"><th scope="row"><abbr title="Thursday">Thu</abbr></th><td class="m"><span class="trk"><i class="band" style="left:9.09%;width:77.27%"></i></span></td><td class="t">8 am – 4:30 pm</td></tr><tr data-day="4"><th scope="row"><abbr title="Friday">Fri</abbr></th><td class="m"><span class="trk"><i class="band" style="left:9.09%;width:77.27%"></i></span></td><td class="t">8 am – 4:30 pm</td></tr><tr data-day="5" class=appt><th scope="row"><abbr title="Saturday">Sat</abbr></th><td class="m"><span class="trk"></span></td><td class="t">By appointment</td></tr><tr data-day="6" class=shut><th scope="row"><abbr title="Sunday">Sun</abbr></th><td class="m"><span class="trk"></span></td><td class="t">Closed</td></tr><tr class="scalerow" aria-hidden="true"><td></td><td class="m"><span class="sc" aria-hidden="true"><i style="left:0.00%"></i><i style="left:9.09%"><span>8</span></i><i style="left:18.18%"></i><i style="left:27.27%"><span>10</span></i><i style="left:36.36%"></i><i style="left:45.45%"><span>12</span></i><i style="left:54.55%"></i><i style="left:63.64%"><span>2</span></i><i style="left:72.73%"></i><i style="left:81.82%"><span>4</span></i><i style="left:90.91%"></i><i style="left:100.00%"><span>6</span></i></span></td><td></td></tr></table>
+   </div>
+   <figure class="map"><div class="mapbox"><p class="mapnote" aria-hidden="true">1070 West Leffel Lane, Springfield, OH 45506</p><iframe loading="lazy" title="Map showing Ohlinger Automotive" src="https://maps.google.com/maps?q=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506&amp;output=embed"></iframe></div>
+    <figcaption class="line"><a href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg>Open 1070 West Leffel Lane in Google Maps</a></figcaption></figure>
+  </div>
+ </div></section>
+ <section class="close"><div class="wrap"><div class="signoff">
+  <p class="ctitle">All work guaranteed.</p>
+  <div class="sig"><span class="lab">Work by</span><p>Reginald Ohlinger&#x27;s team, Ohlinger Automotive, Springfield, Ohio</p></div>
+  <a class="result" href="tel:+19373256920"><span class="lab">Call for a quote <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><strong>(937) 325-6920</strong></a>
+ </div></div></section>
+</main>
+<footer><div class="wrap">© Ohlinger Automotive, Springfield, Ohio.</div></footer>
+<nav class="dock" aria-label="Contact Ohlinger Automotive">
+ <a class="d1" href="tel:+19373256920"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call<span class="dn">&nbsp;(937) 325-6920</span></a>
+ <a class="d2" href="https://www.google.com/maps/search/?api=1&amp;query=Ohlinger%20Automotive%2C%201070%20West%20Leffel%20Lane%2C%20Springfield%2C%20OH%2045506"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/></svg>Directions</a>
 </nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="car" viewBox="-6 -6 320 144"><g transform="matrix(0 -1 1 0 0 126)"><rect x="-6" y="50" width="18" height="44" rx="3" style="fill:var(--m-wheels,#fff)" stroke="#14171A" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="108" y="50" width="18" height="44" rx="3" style="fill:var(--m-wheels,#fff)" stroke="#14171A" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="-6" y="220" width="18" height="44" rx="3" style="fill:var(--m-wheels,#fff)" stroke="#14171A" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="108" y="220" width="18" height="44" rx="3" style="fill:var(--m-wheels,#fff)" stroke="#14171A" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M18 22C30 6 90 6 102 22C110 34 112 50 112 70L112 240C112 268 108 284 98 292C82 298 38 298 22 292C12 284 8 268 8 240L8 70C8 50 10 34 18 22Z" style="fill:var(--m-body,#fff);stroke:var(--m-shell,#14171A);stroke-width:var(--m-sw,1px)" vector-effect="non-scaling-stroke"/><path d="M-6 58H126V98H-6ZM-6 228H126V256H-6Z" style="fill:var(--m-axles,transparent)"/><path d="M4 52H27V92H4ZM93 52H116V92H93ZM4 222H27V262H4ZM93 222H116V262H93Z" style="fill:var(--m-brakes,transparent)"/><path d="M28 24H92V90H28Z" style="fill:var(--m-engine,transparent)"/><path d="M84 18H114V48H84Z" style="fill:var(--m-battery,transparent)"/><path d="M62 84V100L66 108V248" style="fill:none;stroke:var(--m-under,transparent);stroke-width:20"/><path d="M54 244H88V278H54Z" style="fill:var(--m-under,transparent)"/><path d="M16 104H104L96 138V206L104 236H16L24 206V138Z" fill="none" stroke="#14171A" stroke-width="1" vector-effect="non-scaling-stroke" stroke-opacity=".45"/><path d="M60 -8V310" style="fill:none;stroke:var(--m-align,transparent);stroke-width:12"/></g></symbol></svg>
 <script>
 (function(){
- var H={"Mon": "08:00-16:30", "Tue": "08:00-16:30", "Wed": "08:00-16:30", "Thu": "08:00-16:30", "Fri": "08:00-16:30", "Sat": "By appointment", "Sun": "closed"},D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
- var now=new Date(Date.now()+(-300+new Date().getTimezoneOffset())*60000);
- var d=(now.getDay()+6)%7,m=now.getHours()*60+now.getMinutes();
- var row=document.querySelector('tr[data-day="'+d+'"]');if(row)row.className="today";
- var s=H[D[d]]||"closed",open=false,next="";
- if(/\d/.test(s))s.split(",").forEach(function(r){var p=r.split("-"),a=p[0].split(":"),b=p[1].split(":");
-  var A=+a[0]*60+ +a[1],B=+b[0]*60+ +b[1];if(m>=A&&m<B){open=true;next=p[1]}});
- var el=document.getElementById("status");el.hidden=false;
- el.className="status "+(open?"open":"closed");
- var q=next.split(":"),hh=+q[0],sx=hh<12?"am":"pm";hh=hh%12||12;
- el.textContent=open?"Open now, until "+hh+(q[1]!=="00"?":"+q[1]:"")+" "+sx:"Closed now";
+ var dock=document.querySelector(".dock");if(!dock||!("IntersectionObserver" in window))return;
+ var seen=[];
+ var io=new IntersectionObserver(function(es){es.forEach(function(x){var i=seen.indexOf(x.target);if(x.isIntersecting&&i<0)seen.push(x.target);if(!x.isIntersecting&&i>-1)seen.splice(i,1)});dock.classList.toggle("away",seen.length>0)},{threshold:.3});
+ document.querySelectorAll(".result").forEach(function(n){io.observe(n)});
+})();
+(function(){
+ var ps=document.querySelectorAll(".plan");
+ if(!("IntersectionObserver" in window)){ps.forEach(function(p){p.classList.add("go")});return}
+ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("go");io.unobserve(x.target)}})},{threshold:.75});
+ ps.forEach(function(p){io.observe(p)});
+})();
+(function(){
+ var plans=document.querySelectorAll("[data-plan]");if(!plans.length)return;
+ var cur="";
+ function light(z){cur=z;plans.forEach(function(p){p.setAttribute("data-on",z)});document.querySelectorAll("[data-z]").forEach(function(el){el.classList.toggle("on",!!z&&el.getAttribute("data-z")===z)})}
+ var kind="mouse",was="";
+ document.addEventListener("pointerdown",function(ev){kind=ev.pointerType;was=cur},true);
+ document.querySelectorAll("li[data-z]").forEach(function(el){
+  var z=el.getAttribute("data-z");
+  el.addEventListener("focus",function(){light(z)});
+  el.addEventListener("blur",function(){if(cur===z)light("")});
+ });
+ document.querySelectorAll("[data-z]").forEach(function(el){
+  var z=el.getAttribute("data-z");
+  el.addEventListener("pointerenter",function(ev){if(ev.pointerType==="mouse")light(z)});
+  el.addEventListener("pointerleave",function(ev){if(ev.pointerType==="mouse")light("")});
+  el.addEventListener("click",function(){light(kind==="mouse"||was!==z?z:"")});
+ });
+})();
+(function(){
+ var H={"Mon": "08:00-16:30", "Tue": "08:00-16:30", "Wed": "08:00-16:30", "Thu": "08:00-16:30", "Fri": "08:00-16:30", "Sat": "By appointment", "Sun": "closed"},D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],N=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+ if(!Object.keys(H).length)return;
+ var lo=420,hi=1080;
+ var TZ="America/New_York",OFF=-300,d=-1,m=NaN;
+ try{var o={};new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value});d=D.indexOf(o.weekday);m=(+o.hour%24)*60+ +o.minute}catch(err){}
+ if(d<0||isNaN(m)){var now=new Date(Date.now()+(OFF+new Date().getTimezoneOffset())*60000);d=(now.getDay()+6)%7;m=now.getHours()*60+now.getMinutes()}
+ function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+ function fmt(t){var p=t.split(":"),h=+p[0],s=h<12?"am":"pm";h=h%12||12;return h+(p[1]!=="00"?":"+p[1]:"")+" "+s}
+ function spans(i){var s=H[D[i]]||"closed";return /\d/.test(s)?s.split(",").map(function(r){return r.split("-")}):[]}
+ var open=null,next=null,v=H[D[d]]||"closed",appt=!/\d/.test(v)&&!/^closed$/i.test(v);
+ spans(d).forEach(function(p){if(m>=mins(p[0])&&m<mins(p[1]))open=p[1];else if(!next&&m<mins(p[0]))next=[d,p[0]]});
+ for(var k=1;!open&&!next&&k<8;k++){var j=(d+k)%7,s=spans(j);if(s.length)next=[j,s[0][0]]}
+ var cls=open?"open":appt?"appt":"shut";
+ var nb=function(t){return t.replace(/ /g," ")};
+ var st=document.getElementById("status");st.className="read "+cls;st.textContent="";
+ function run(c,t){var x=document.createElement("span");x.className=c;x.textContent=t;st.appendChild(x)}
+ if(open)run("r1","Open now, until "+nb(fmt(open)));
+ else if(appt)run("r1",v+" today");
+ else{run("r1","Closed now");if(next)run("r2","Opens "+(next[0]===d?"today":next[0]===(d+1)%7?"tomorrow":N[next[0]])+" at"+nb(" "+fmt(next[1])))}
+ var stamp=document.querySelector(".stamp");if(stamp){stamp.querySelector(".when").textContent=D[d]+" "+fmt(Math.floor(m/60)+":"+("0"+m%60).slice(-2));stamp.hidden=false}
+ document.getElementById("today").classList.add(cls);
+ var meter=document.querySelector(".tday .trk");
+ spans(d).forEach(function(p){var b=document.createElement("i");b.className="band";b.style.left=((mins(p[0])-lo)/(hi-lo)*100)+"%";b.style.width=((mins(p[1])-mins(p[0]))/(hi-lo)*100)+"%";meter.appendChild(b)});
+ var row=document.querySelector('.week tr[data-day="'+d+'"]');if(row)row.classList.add("today",cls);
+ var still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(m>lo&&m<hi){
+  [meter,row&&row.querySelector(".trk")].forEach(function(t){
+   if(!t)return;var p=document.createElement("b");p.className="ptr";p.style.left=still?((m-lo)/(hi-lo)*100)+"%":"0%";t.appendChild(p);
+   if(!still)requestAnimationFrame(function(){requestAnimationFrame(function(){p.style.left=((m-lo)/(hi-lo)*100)+"%"})});
+  });
+ }
 })();
 </script>
 </body>
