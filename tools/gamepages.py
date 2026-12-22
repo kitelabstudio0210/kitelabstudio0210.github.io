@@ -1,4 +1,4 @@
-"""Builds /games/arrow-bay/ and /games/hue-drift/ (game page + press kit). Run: python3 tools/gamepages.py (add --zip to rebuild the press kits)"""
+"""Builds /games/last-fare/, /games/arrow-bay/ and /games/hue-drift/ (game page + press kit). Run: python3 tools/gamepages.py (add --zip to rebuild the press kits)"""
 import os, sys, zipfile, pathlib, html
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -7,6 +7,24 @@ def size(p):
     return f'{b / 1048576:.1f} MB' if b >= 1048576 else f'{round(b / 1024)} KB'
 
 GAMES = {
+ 'last-fare': dict(
+  title='Last Fare', cls='1023', theme='#07070c', btn='y',
+  meta='Last Fare is a 3D night taxi game by Kite Lab Games: race each fare across rainy Kolkata before the meter runs out. Play it in the browser, plus fact sheet, screenshots and press kit.',
+  status='Playable now, only on this site',
+  pitch='Get every fare to the stop before the meter runs out. Skim past traffic to win time.',
+  body=['You drive a yellow Ambassador taxi across Kolkata on one rainy night, through Park Street, the Maidan, Howrah Bridge and College Street. Every bus, tram and auto you pass closely wins you time and money, and every stop hands you the next fare.',
+        'Every shop sign is drawn for the game, and every shop is invented.'],
+  device='<div class="phone land"><video data-loop src="press/gameplay-720x450.mp4" poster="/assets/media/last-fare-play.jpg" muted loop playsinline preload="metadata" aria-label="Last Fare gameplay: a yellow taxi weaves through traffic on a wet street at night"></video></div>',
+  cta='<a class="btn y" href="/#last-fare" data-hue="1">Play</a><a class="play" href="#press">Press kit</a>',
+  shots=[('thumb-screenshot-1-park-street.jpg', 'screenshot-1-park-street-1080x1920.jpg', 'Park Street'), ('thumb-screenshot-2-festival-gate.jpg', 'screenshot-2-festival-gate-1080x1920.jpg', 'Through the festival gate'),
+         ('thumb-screenshot-3-howrah-bridge.jpg', 'screenshot-3-howrah-bridge-1080x1920.jpg', 'Howrah Bridge'), ('thumb-screenshot-4-college-street.jpg', 'screenshot-4-college-street-1080x1920.jpg', 'College Street')],
+  facts=[('Developer', 'Kite Lab Games, Kolkata, India'), ('Release', 'Version 0.1.0, playable on this site now'), ('Platforms', 'Any browser with WebGL 2, desktop or phone'), ('Price', 'Free'),
+         ('Size', size(ROOT / 'games/last-fare/play.html') + ' for everything, fonts and signs included'), ('Input', 'Keyboard or touch'), ('Language', 'English, with shop signs in Bengali and English')],
+  features=['Four places on one route: Park Street, the Maidan, Howrah Bridge and College Street.', 'Six kinds of traffic: Ambassadors, hatchbacks, autos, buses, minibuses and trams.',
+            'Real 3D written from scratch, with no engine and nothing more to download.', 'A test driver has to finish 60 different nights before a build passes.'],
+  controls=[('Hold the left or right side', 'Steer, on a phone'), ('Hold both sides', 'Brake, on a phone'), ('← → or A D', 'Steer'), ('↓ or S', 'Brake'), ('Enter', 'Start'), ('M', 'Sound on or off'), ('Esc', 'Leave')],
+  kit=[('cover-landscape-1200x800.jpg', 'Cover, landscape'), ('screenshot-1-park-street-1080x1920.jpg', 'Screenshot 1, Park Street'), ('screenshot-2-festival-gate-1080x1920.jpg', 'Screenshot 2, festival gate'),
+       ('screenshot-3-howrah-bridge-1080x1920.jpg', 'Screenshot 3, Howrah Bridge'), ('screenshot-4-college-street-1080x1920.jpg', 'Screenshot 4, College Street'), ('gameplay-720x450.mp4', 'Gameplay clip, silent')]),
  'arrow-bay': dict(
   title='Arrow Bay', cls='1301', theme='#07070c',
   meta='Arrow Bay is an arrow puzzle on a riverside pier by Kite Lab Games: push crates onto a seven-slot barge, three of a colour sail away. Fact sheet, screenshots, covers and trailers.',
@@ -15,7 +33,7 @@ GAMES = {
   body=['Click or tap a crate and it slides off the pier the way its arrow points, as long as nothing stands in its way. Crates land on a seven-slot barge. Three of a colour sail away, but seven aboard sinks it, so the question is never only which crate can move, but which one should go first.',
         'Hundreds of piers grow from a 3×3 warm-up to a packed 7×9, and a bot plays every one before each build to prove it can be cleared.'],
   device='<div class="phone wide"><video data-loop src="press/preview-portrait-1080x1620.mp4" poster="/assets/media/arrow-bay-play.jpg" muted loop playsinline preload="metadata" aria-label="Arrow Bay trailer"></video></div>',
-  cta='<a class="play y" href="/#arrow-bay" data-hue="1">Play six piers</a><a class="play" href="#press">Press kit</a>',
+  cta='<a class="btn b" href="/#arrow-bay" data-hue="3">Play</a><a class="play" href="#press">Press kit</a>',
   shots=[('thumb-screenshot-1-crate-in-flight.jpg', 'screenshot-1-crate-in-flight-1080x1920.png', 'A crate in flight to the barge'),
          ('thumb-screenshot-2-three-sail-away.jpg', 'screenshot-2-three-sail-away-1080x1920.png', 'Three purples sail away'),
          ('thumb-screenshot-3-full-pier.jpg', 'screenshot-3-full-pier-1080x1920.png', 'A packed 7×9 pier'),
@@ -40,7 +58,7 @@ GAMES = {
   body=['Tap left or right to spin the ring so each orb lands on the segment of its own colour. Every catch makes the next one fall faster, and one miss ends the run.',
         'It is made for the minute you spend waiting for a bus: no signal needed, one thumb, and a run is over before the bus is.'],
   device='<div class="phone hole" id="ring"><video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay"></video><button class="play" type="button" data-play><span class="btn r">Play it here</span></button></div>',
-  cta='<a class="play r" href="/#hue-drift" data-hue="0">Play full screen</a><a class="play" href="#press">Press kit</a>',
+  cta='<a class="btn r" href="/#hue-drift" data-hue="0">Play</a><a class="play" href="#press">Press kit</a>',
   shots=[('thumb-screenshot-1-start.jpg', 'screenshot-1-start-1080x1920.png', 'The start screen'),
          ('thumb-screenshot-2-catch.jpg', 'screenshot-2-catch-1080x1920.png', 'Two orbs on the way down'),
          ('thumb-screenshot-3-faster.jpg', 'screenshot-3-faster-1080x1920.png', 'Fourteen in, and faster')],
@@ -77,7 +95,7 @@ PAGE = '''<!DOCTYPE html>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="logo" href="/" aria-label="Kite Lab Games, home"><img src="/favicon.svg" alt="" width="22" height="27"><span>Kite Lab Games</span></a>
-  <nav aria-label="Main"><ul>{nav}<li><a href="/#contact">Write</a></li></ul></nav>
+  <nav aria-label="Main"><ul>{nav}<li class="wk"><a href="/work/">Work</a></li><li><a href="/#contact">Write</a></li></ul></nav>
 </header>
 
 <main id="main">

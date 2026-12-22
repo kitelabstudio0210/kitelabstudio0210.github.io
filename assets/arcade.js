@@ -23,7 +23,7 @@
 
   function best(id, n) {
     const el = stage.querySelector('[data-best="' + id + '"]');
-    if (el && n > 0) { el.textContent = id === 'arrow-bay' ? n + ' of 6 piers cleared' : 'Your best: ' + n; }
+    if (el && n > 0) { el.textContent = id === 'arrow-bay' ? n + ' of 6 piers cleared' : 'Your best: ' + (id === 'last-fare' ? '₹' : '') + Math.round(n).toLocaleString('en-IN'); }
   }
   function bests() {
     tabs.forEach(t => { try { best(t.dataset.game, +localStorage.getItem(t.dataset.key) || 0); } catch (e) { /* private mode */ } });
