@@ -86,6 +86,20 @@
   document.fonts && document.fonts.ready.then(() => { measure(); if (location.hash) go(location.hash, false); });
   requestAnimationFrame(frame);
 
+  // While a game is being played the rest of the bus steps back; leaving it brings everything up again.
+  let from = 0;
+  function quiet(bay) {
+    bus.querySelectorAll('.bay.on').forEach(b => b.classList.remove('on'));
+    if (bay) bay.classList.add('on');
+    bus.classList.toggle('playing', !!bay); from = target();
+  }
+  const gameIn = el => { const h = el && el.closest && el.closest('.hole'); return h && (el.closest('canvas,iframe')) ? h.closest('.bay') : null; };
+  addEventListener('pointerdown', e => quiet(gameIn(e.target)));
+  addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) quiet(gameIn(e.target)); });
+  addEventListener('blur', () => setTimeout(() => { const b = gameIn(document.activeElement); if (b) quiet(b); }));
+  const left = () => { if (bus.classList.contains('playing') && Math.abs(target() - from) > 90) quiet(null); };
+  addEventListener('scroll', left, { passive: true }); stage.addEventListener('scroll', left, { passive: true });
+
   // The horn: two reeds a third apart, pressed twice.
   let ac;
   document.querySelectorAll('[data-horn]').forEach(b => b.addEventListener('click', () => {

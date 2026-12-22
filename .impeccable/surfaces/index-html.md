@@ -9,7 +9,21 @@ related_targets: ["games/arrow-bay/index.html","games/hue-drift/index.html"]
 
 Scope: / and the two game pages. Mode: experience. Audience: players on phones first, portal reviewers and press second. Job: get a visitor playing in seconds. Proof: both games run on the page.
 
-Grounded list, by resonance: 1 Bengali kite-paper patterns, 2 Chandannagar light panels, 3 hand-painted Kolkata private bus, 4 carrom board, 5 Bengali children's magazine covers, 6 enamel street signs, 7 conductor's paper tickets. The roll was degraded (service unreachable), so there were no catalog challengers. Unattended: direction taken from the roll, to be judged by the owner on a preview.
+Grounded list, by resonance: 1 Bengali kite-paper patterns, 2 Chandannagar light panels, 3 hand-painted Kolkata private bus, 4 carrom board, 5 Bengali children's magazine covers, 6 enamel street signs, 7 conductor's paper tickets. The first roll could not reach the catalog. It was repeated on the same seed on 2026-12-22 with the catalog open (306 approved worlds), and the assignment held at position 3. Unattended: the owner judges the direction on a preview.
+
+Challengers, judged on audience identification and product clarity. All declined:
+
+- Orizuru crane folds: closest in spirit to paper kites, but Japanese and instructional.
+- Versailles vistas: grand and formal, says nothing about small phone games.
+- Struck cathode numerals: a dark control panel, hides both games.
+- Oscilloscope bench: a lab instrument, no tie to the studio.
+- Streaming title wall: clear, but it is the category's usual page of banners.
+- Mezzotint night: slow and dark, wrong for a quick game.
+
+Raises taken from them:
+
+- **From the streaming wall:** the thing in use comes forward and everything else dims. The bus fades back while a game is being played.
+- **From the streaming wall:** a tile shows the work itself. Press-kit tickets carry the game's cover.
 
 ## Direction contract
 

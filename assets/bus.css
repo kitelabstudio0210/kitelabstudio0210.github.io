@@ -249,3 +249,9 @@ body.gone{background:var(--cobalt)}
 .gone .title{line-height:1.04;font-size:clamp(46px,8vw,104px)}
 .doc article ul{list-style:disc}.doc article li+li{margin-top:6px}
 .doc aside .tag{text-transform:none;letter-spacing:0;font-size:15px}
+.stubs .ticket img{width:100%;height:auto;min-height:0;flex:0 1 auto;aspect-ratio:16/9;object-position:50% 42%;object-fit:cover;border:2px solid var(--ink);border-radius:3px}
+@media (min-width:761px) and (min-aspect-ratio:1/1){.stubs ul{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:4% 20px}.stubs .ticket{padding-top:26px;padding-bottom:24px}}
+@media (max-width:760px),(max-aspect-ratio:1/1){.stubs .ticket img{display:none}}
+/* while a game is being played, the rest of the bus steps back */
+.bay{transition:opacity .35s}
+.bus.playing .bay:not(.on){opacity:.4}

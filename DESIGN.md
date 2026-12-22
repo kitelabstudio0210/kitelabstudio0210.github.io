@@ -35,7 +35,7 @@ Heights are shares of the bus body (`--bh`): window band 4 to 46%, painted belt 
 - **Wall** (`.wall`): whitewashed wall-writing beside the street.
 
 ## Motion
-One idea: the bus has weight. Straps, riders and wheels respond to scroll speed. Everything else stays still. Reduced motion keeps the ride and drops the sway.
+One idea: the bus has weight. Straps, riders and wheels respond to scroll speed. While a game is being played, the rest of the bus fades back. Everything else stays still. Reduced motion keeps the ride and drops the sway.
 
 ## Do and don't
 - Do draw new art as single brush strokes with a paler loaded edge (`petal()` in `tools/bus_art.py`).
