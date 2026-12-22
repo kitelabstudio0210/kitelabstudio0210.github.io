@@ -100,6 +100,19 @@ h3{font:800 22px/1.1 var(--xc);text-transform:uppercase;letter-spacing:.04em;mar
 .steps p{margin:0;font-size:18px;line-height:1.45;max-width:36ch}
 .two .prose p{margin:0 0 16px;font-size:18px;line-height:1.6;max-width:64ch}
 .two .prose p:first-child::first-line{font-weight:700}
+.clede{font-size:18px;line-height:1.6;margin:0 0 8px;max-width:56ch}
+.colx h3{margin-top:34px}
+.labels{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.labels li{position:relative;border:1.5px solid var(--ink);padding:8px 18px 7px;font:800 18px/1 var(--xc);text-transform:uppercase;letter-spacing:.06em}
+.labels li::before,.labels li::after{content:"";position:absolute;top:4px;bottom:4px;border-left:1.5px dashed var(--ink);opacity:.6}
+.labels li::before{left:5px}
+.labels li::after{right:5px}
+.slot{margin-top:34px}
+.slotbox{display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed var(--ink);background:color-mix(in srgb,var(--ink) 5%,var(--sheet));padding:22px}
+.proofnote{margin:0;max-width:36ch;text-align:center;font-size:16px;line-height:1.5}
+.proofnote b{font-weight:800}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shots img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:1.5px solid var(--ink)}
 .visit{display:grid;gap:28px}
 address{font:700 24px/1.2 var(--xc);text-transform:uppercase;letter-spacing:.03em;font-style:normal;margin:0 0 14px;max-width:24ch}
 .line{margin:0}
@@ -184,7 +197,8 @@ footer{padding:22px 0 100px;font-size:14px;color:var(--muted)}
  .pieces li{break-inside:avoid}
  .two{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
  .two h2{grid-column:1/5}
- .two .prose{grid-column:5/12}
+ .two .prose,.two .colx{grid-column:5/12}
+ .slotbox{aspect-ratio:5/2}
  .visit{grid-template-columns:5fr 7fr;gap:56px;align-items:start}
  .close .number{max-width:620px}
  footer{padding-bottom:28px}
@@ -214,9 +228,10 @@ footer{padding:22px 0 100px;font-size:14px;color:var(--muted)}
  <section id="pieces"><div class="wrap">
   <h2>Tailoring &amp; alterations</h2>
   <div class="cutline"><svg class="snip" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M8.1 7.6L21 17M8.1 16.4L21 7"/></svg></div>
-  <ul class="pieces"><li><span class="pn">Jackets and sport coats</span><span class="note">Sleeves, shoulders, armholes, chest and vents; full relining</span></li><li><span class="pn">Overcoats</span><span class="note">Shorten, reline or add a velvet collar</span></li><li><span class="pn">Trousers and shorts</span><span class="note">Hem or cuff (straight, angled or French), taper or let out, seat, rise and waistband</span></li><li><span class="pn">Shirts</span><span class="note">Sleeves, sides and back pleats</span></li><li><span class="pn">Repairs</span><span class="note">Tears and frays, zippers, buttons and waistbands</span></li><li><span class="pn">Buttons and buttonholes</span><span class="note">Horn, mother-of-pearl or metal; buttonholes cut and sewn by hand</span></li><li><span class="pn">Bespoke and made to measure</span><span class="note">Men&#x27;s suitings and shirtings</span></li><li><span class="pn">Women&#x27;s and children&#x27;s alterations</span></li></ul>
+  <ul class="pieces"><li><span class="pn">Jackets and sport coats</span><span class="note">Sleeves, shoulders, armholes, chest and vents; full relining</span></li><li><span class="pn">Overcoats</span><span class="note">Shorten, reline or add a velvet collar</span></li><li><span class="pn">Trousers and shorts</span><span class="note">Hem or cuff (straight, angled or French), taper or let out, seat, rise and waistband</span></li><li><span class="pn">Shirts</span><span class="note">Sleeves, sides and back pleats</span></li><li><span class="pn">Repairs</span><span class="note">Tears and frays, zippers, buttons and waistbands</span></li><li><span class="pn">Buttons and buttonholes</span><span class="note">Horn, mother-of-pearl or metal; buttonholes cut and sewn by hand</span></li><li><span class="pn">Women&#x27;s and children&#x27;s alterations</span></li></ul>
   
  </div></section>
+ <section id="collection"><div class="wrap two"><h2>Menswear</h2><div class="colx"><p class="clede">Bespoke suits and made-to-measure shirts for men, in suitings and shirtings.</p><ul class="pieces"><li><span class="pn">Bespoke suits</span><span class="note">Men&#x27;s suitings</span></li><li><span class="pn">Made-to-measure shirts</span><span class="note">Men&#x27;s shirtings</span></li></ul><div class="mapframe slot"><div class="slotbox"><p class="proofnote"><b>Concept note:</b> Brands Fahri&#x27;s carries and photos of the menswear collection go here once they&#x27;re sent over.</p></div></div></div></div></section>
  
  <section id="about"><div class="wrap two"><h2>About Fahri</h2><div class="prose"><p>Fahri started as an apprentice at 15, learning from master tailors while he looked after the shop. His first lesson was sewing buttonholes by hand, and he still enjoys doing it for his clients.</p><p>After more than 15 years of training at other tailor shops he became a master tailor, and he has worked as head tailor for Nordstrom, Jos. A. Bank and Brooks Brothers. Encouraged by his clients, he opened his own full-service shop in Downtown Pittsburgh.</p></div></div></section>
  <section id="visit"><div class="wrap">
