@@ -18,7 +18,7 @@ GAMES = {
   cta='<a class="plate" href="/#last-fare">Play</a><a class="plain" href="#press">Press kit</a>',
   shots=[('thumb-screenshot-1-park-street.jpg', 'screenshot-1-park-street-1080x1920.jpg', 'Park Street'), ('thumb-screenshot-2-festival-gate.jpg', 'screenshot-2-festival-gate-1080x1920.jpg', 'Through the festival gate'),
          ('thumb-screenshot-3-howrah-bridge.jpg', 'screenshot-3-howrah-bridge-1080x1920.jpg', 'Howrah Bridge'), ('thumb-screenshot-4-college-street.jpg', 'screenshot-4-college-street-1080x1920.jpg', 'College Street')],
-  facts=[('Developer', 'Kite Lab Games, Kolkata, India'), ('Release', 'Version 0.2.0, playable on this site now'), ('Platforms', 'Any browser with WebGL 2, desktop or phone'), ('Price', 'Free'),
+  facts=[('Developer', 'Kite Lab Games, Kolkata, India'), ('Release', 'Version 0.2.1, playable on this site now'), ('Platforms', 'Any browser with WebGL 2, desktop or phone'), ('Price', 'Free'),
          ('Size', size(ROOT / 'games/last-fare/play.html') + ' for everything, fonts and signs included'), ('Input', 'Keyboard or touch'), ('Language', 'English, with shop signs in Bengali and English')],
   features=['Boost, a garage, passenger dares, roadworks, and traffic that signals before it changes lane.', 'Six kinds of traffic: Ambassadors, hatchbacks, autos, buses, minibuses and trams.',
             'Real 3D written from scratch, with no engine and nothing more to download.', 'A test driver has to finish 60 different nights before a build passes.'],

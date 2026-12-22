@@ -24,7 +24,7 @@ The site is a game. The home page is a small Kolkata at night, seen from above, 
 - Stars: three a game, twelve in all. Two light Howrah Bridge, four the Memorial, eight put lights in every street, twelve set off fireworks. Limits are at the top of `hub.js`.
 - Coins are ₹5, back every day. A new star pays ₹100. Money buys taxi extras at the studio.
 - `All games` always reaches every game without driving. It is also what the page shows without JavaScript. Without WebGL 2 the city becomes a picture and the menu still works.
-- The picture steps down through five quality levels when frames run slow. Phones never go below 1.5 drawn pixels per screen pixel: reflections and rain go first. A screen capped at 30 frames a second (power saving) is not treated as slow. Last Fare follows the same rule here; keep it when its build is replaced.
+- The picture steps down through five quality levels when frames run slow. Phones never go below 1.5 drawn pixels per screen pixel: reflections and rain go first. If no level is fast enough it returns to the sharpest that was as fast as any, so a phone saving power stays sharp and a slow one is not left at its slowest level. Last Fare follows the same rule here; keep it when its build is replaced.
 
 ## Signs and plates
 - Yellow plate with black type and a double edge, after Kolkata's commercial number plates: the main action, one a screen where possible.
