@@ -1,42 +1,40 @@
 ---
 name: Kite Lab Games
 colors:
-  yellow: "#ffc21a"
-  cobalt: "#1440c4"
-  red: "#e0301e"
-  red-deep: "#8f170b"
-  green: "#0b6b44"
-  ink: "#10122b"
+  dark: "#07070c"
   white: "#ffffff"
+  soft: "#d9d9e3"
+  red: "#ff5d73"
+  yellow: "#ffc53d"
+  green: "#3ddc97"
+  blue: "#6ba6ff"
 typography:
-  display: { fontFamily: "Atma", fontWeight: 700 }
-  body: { fontFamily: "Hind Siliguri", fontWeight: 500, fontSize: 17px }
+  display: { fontFamily: "Radio Canada Big", fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 0.86 }
+  body: { fontFamily: "Radio Canada Big", fontWeight: 500, fontSize: 18px, lineHeight: 1.5 }
 ---
 
 # Design
 
 ## Overview
-The site is a hand-painted Kolkata private bus. On the home page it is one long vehicle and scrolling drives it past; on game pages the same bodywork is parked and stacks as panels.
+Colour in the dark. The page is near-black water. Four colours of light flow through it like ink and follow the visitor's hand. Very large white type sits on top. Chosen by the owner on 22 December 2026 from four sketches, after rejecting three bright illustrated versions.
 
 ## Colors
-Chrome yellow is the window band and carries ink text. Cobalt is the bodywork and carries white text. Vermilion is for belt lines, window frames and the block shade on lettering, never body text. Enamel green is only for boards of facts. Ticket papers (lemon, pink, mint, sky) are only for actions and downloads.
+Black and white carry everything that is read. Red, yellow, green and blue are the four colours of Hue Drift and appear as moving light, never as panels. A link to a game takes that game's colour as its underline: yellow for Arrow Bay, red for Hue Drift.
 
 ## Typography
-Atma was drawn for Bengali and Latin together, so both scripts match. Signwritten headings on cobalt are white with a vermilion block shade (`.sign`); on yellow they are flat ink. Sentence case. No small tracked labels above headings.
+One family, two weights. Headings are huge, tight and white. Text is 16px or larger. Sentence case. No small labels above headings.
 
 ## Layout
-Heights are shares of the bus body (`--bh`): window band 4 to 46%, painted belt 46 to 52.5%, bodywork to 93%. Below 760px wide, or on any portrait screen, bays are one screen wide. Under 540px tall the bus stops and scrolls sideways.
+Full-width sections on one side margin (`--pad`), with no cards, borders or rules. Each section leads with one very large thing: a name, a number, a word or a playable game.
 
-## Components
-- **Ticket** (`.ticket`): the only button. Torn left edge, tilts on hover.
-- **Window** (`.win`): shows the far side of the street, straps and riders from the games.
-- **Hole** (`.hole`): an opening in the bodywork where a game runs.
-- **Plate / enamel**: green fact board.
-- **Wall** (`.wall`): whitewashed wall-writing beside the street.
-
-## Motion
-One idea: the bus has weight. Straps, riders and wheels respond to scroll speed. While a game is being played, the rest of the bus fades back. Everything else stays still. Reduced motion keeps the ride and drops the sway.
+## Colour engine (`assets/ink.js`)
+- A small fluid simulation in WebGL 2, fixed behind the page. Scrolling carries the colour with it.
+- `data-hues="0123"` on a section picks which colours flow there (0 red, 1 yellow, 2 green, 3 blue).
+- `data-shade=".3"` on a text block keeps the colour dim behind it. Use about .3 for reading text and .5 for large type. White text must hold 4.5:1, or 3:1 at 24px and up, against the brightest colour behind it.
+- `data-hue` on a link draws a line of that colour behind it on hover or focus.
+- Games add colour with the `klg-ink` event, or `postMessage({ klgInk })` from a frame. A crate leaving the pier or a caught orb sends its own colour into the page.
+- Slow devices drop to a smaller simulation, then half the frames, then a held picture. Without WebGL 2 the page shows `assets/img/ink-still.jpg`. With reduced motion the colour is a still picture.
 
 ## Do and don't
-- Do draw new art as single brush strokes with a paler loaded edge (`petal()` in `tools/bus_art.py`).
-- Don't use cream grounds, soft-shadow cards, or generic "Indian" motifs. Details come from Kolkata: green louvred shutters, blue and white kerbs, paper tickets, four-patch kites.
+- Do let the games' own art be the only other colour.
+- Don't add illustrated scenes, light grounds, cards, gradients on text or glow on buttons.

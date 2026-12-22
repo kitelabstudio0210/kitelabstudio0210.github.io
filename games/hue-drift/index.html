@@ -11,54 +11,51 @@
 <meta property="og:url" content="https://kitelabgames.com/games/hue-drift/">
 <meta property="og:image" content="https://kitelabgames.com/games/hue-drift/press/thumb-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#10122b">
+<meta name="theme-color" content="#07070c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/atma-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/bus.css">
+<link rel="preload" href="/assets/fonts/radio-canada-big-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
-<body class="depot">
+<body data-hues="0123">
 <a class="skip" href="#main">Skip to content</a>
-<header class="board">
-  <a class="logo" href="/" aria-label="Kite Lab Games, home"><img src="/favicon.svg" alt="" width="28" height="34"><span>Kite Lab Games</span></a>
-  <nav aria-label="Main"><ol><li><a href="/games/arrow-bay/">Arrow Bay</a></li><li><a href="/games/hue-drift/" aria-current="page">Hue Drift</a></li><li><a href="/#studio">Studio</a></li><li><a href="/#contact">Write</a></li></ol></nav>
+<header class="top">
+  <a class="logo" href="/" aria-label="Kite Lab Games, home"><img src="/favicon.svg" alt="" width="22" height="27"><span>Kite Lab Games</span></a>
+  <nav aria-label="Main"><ul><li><a href="/games/arrow-bay/">Arrow Bay</a></li><li><a href="/games/hue-drift/" aria-current="page">Hue Drift</a></li><li><a href="/#studio">Studio</a></li><li class="wk"><a href="/work/">Work</a></li><li><a href="/#contact">Write</a></li></ul></nav>
 </header>
 
 <main id="main">
-  <section class="panel intro" aria-labelledby="title">
-    <div class="hole tall night phone"><video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay"></video><button class="ticket pink" type="button" data-play>Play it here</button></div>
-    <div class="lead"><p>Four colours, one ring, and orbs that refuse to slow down.</p></div>
-    <div class="paint">
-      <h1 class="sign" id="title">Hue Drift</h1>
-      <p><b>In development · Google Play first.</b></p>
+  <section class="intro" aria-labelledby="title">
+    <div class="tell" data-shade=".34">
+      <h1 class="big" id="title">Hue Drift</h1>
+      <p class="rule">Four colours, one ring, and orbs that refuse to slow down.</p>
       <p>Tap left or right to spin the ring so each orb lands on the segment of its own colour. Every catch makes the next one fall faster, and one miss ends the run.</p><p>It is made for the minute you spend waiting for a bus: no signal needed, one thumb, and a run is over before the bus is.</p>
-      <div class="ctas"><a class="ticket" href="#press">Press kit</a></div>
+      <p><b>In development · Google Play first.</b></p>
+      <div class="do"><a class="play r" href="#ring" data-hue="0">Play it</a><a class="play" href="#press">Press kit</a></div>
     </div>
+    <div class="phone hole" id="ring"><video data-loop src="/assets/media/hue-drift-play.mp4" poster="/assets/media/hue-drift-play.jpg" muted loop playsinline preload="metadata" aria-label="Hue Drift gameplay"></video><button class="play" type="button" data-play>Play it here</button></div>
   </section>
 
-  <section class="panel shots" aria-labelledby="shots-title">
-    <h2 id="shots-title">Screenshots</h2>
-    <ul><li><a href="press/screenshot-1-start-1080x1920.png"><img src="press/thumb-screenshot-1-start.jpg" width="540" height="960" loading="lazy" alt="The start screen"></a><span>The start screen</span></li><li><a href="press/screenshot-2-catch-1080x1920.png"><img src="press/thumb-screenshot-2-catch.jpg" width="540" height="960" loading="lazy" alt="Two orbs on the way down"></a><span>Two orbs on the way down</span></li><li><a href="press/screenshot-3-faster-1080x1920.png"><img src="press/thumb-screenshot-3-faster.jpg" width="540" height="960" loading="lazy" alt="Fourteen in, and faster"></a><span>Fourteen in, and faster</span></li></ul>
+  <section class="shots" aria-labelledby="shots-title">
+    <h2 id="shots-title" data-shade=".5">Screenshots</h2>
+    <ul><li><a href="press/screenshot-1-start-1080x1920.png"><img src="press/thumb-screenshot-1-start.jpg" width="540" height="960" loading="lazy" alt="The start screen"></a><span data-shade=".3">The start screen</span></li><li><a href="press/screenshot-2-catch-1080x1920.png"><img src="press/thumb-screenshot-2-catch.jpg" width="540" height="960" loading="lazy" alt="Two orbs on the way down"></a><span data-shade=".3">Two orbs on the way down</span></li><li><a href="press/screenshot-3-faster-1080x1920.png"><img src="press/thumb-screenshot-3-faster.jpg" width="540" height="960" loading="lazy" alt="Fourteen in, and faster"></a><span data-shade=".3">Fourteen in, and faster</span></li></ul>
   </section>
 
-  <section class="panel facts" aria-labelledby="facts-title">
-    <div class="enamel"><h2 id="facts-title">Fact sheet</h2><dl><div><dt>Developer</dt><dd>Kite Lab Games, Kolkata, India</dd></div><div><dt>Release</dt><dd>Google Play first. Playable on this page now.</dd></div><div><dt>Platforms</dt><dd>Android (coming), any modern browser</dd></div><div><dt>Price</dt><dd>Free. Ads only after a run ends, and a continue only if you ask for it.</dd></div><div><dt>Size</dt><dd>5 KB for the web version</dd></div><div><dt>Input</dt><dd>One thumb. Left and right arrow keys on a computer.</dd></div><div><dt>Offline</dt><dd>Yes, no signal needed</dd></div><div><dt>Language</dt><dd>English</dd></div></dl></div>
-    <div class="notes">
-      <h2 class="sign">Features</h2>
-      <ul><li>One-touch controls: you are playing within a second.</li><li>Speed rises with every catch, so no two runs feel the same.</li><li>Your best score is kept on your device, nowhere else.</li><li>Small enough to play on the oldest phone in the house.</li></ul>
-      <h2 class="sign">Controls</h2>
-      <table><tbody><tr><th>Tap the left half</th><td>Spin the ring left</td></tr><tr><th>Tap the right half</th><td>Spin the ring right</td></tr><tr><th>← →</th><td>Spin on a computer</td></tr><tr><th>Space</th><td>Start a new run</td></tr></tbody></table>
-    </div>
+  <section class="sheet" aria-labelledby="facts-title" data-shade=".26">
+    <div><h2 id="facts-title">Fact sheet</h2><dl><div><dt>Developer</dt><dd>Kite Lab Games, Kolkata, India</dd></div><div><dt>Release</dt><dd>Google Play first. Playable on this page now.</dd></div><div><dt>Platforms</dt><dd>Android (coming), any modern browser</dd></div><div><dt>Price</dt><dd>Free. Ads only after a run ends, and a continue only if you ask for it.</dd></div><div><dt>Size</dt><dd>5 KB for the web version</dd></div><div><dt>Input</dt><dd>One thumb. Left and right arrow keys on a computer.</dd></div><div><dt>Offline</dt><dd>Yes, no signal needed</dd></div><div><dt>Language</dt><dd>English</dd></div></dl></div>
+    <div><h2>Features</h2><ul><li>One-touch controls: you are playing within a second.</li><li>Speed rises with every catch, so no two runs feel the same.</li><li>Your best score is kept on your device, nowhere else.</li><li>Small enough to play on the oldest phone in the house.</li></ul>
+      <h2>Controls</h2><table><tbody><tr><th>Tap the left half</th><td>Spin the ring left</td></tr><tr><th>Tap the right half</th><td>Spin the ring right</td></tr><tr><th>← →</th><td>Spin on a computer</td></tr><tr><th>Space</th><td>Start a new run</td></tr></tbody></table></div>
   </section>
 
-  <section class="panel kit" id="press" aria-labelledby="press-title">
-    <h2 id="press-title">Press kit: take what you need</h2>
+  <section class="kit" id="press" aria-labelledby="press-title" data-shade=".26">
+    <h2 id="press-title">Press kit</h2>
     <p>Covers, screenshots and video for Hue Drift, free to use in coverage, listings and videos about the game. Need another size, a build to review or a quote? Write to <a href="mailto:hello@kitelabgames.com?subject=Hue Drift">hello@kitelabgames.com</a> and you'll have it the same day.</p>
-    <a class="ticket pink" href="press/hue-drift-press-kit.zip" download>Download everything <small>ZIP · 1.2 MB</small></a>
-    <ul><li><a class="ticket" href="press/cover-landscape-1920x1080.png" download><b>Cover, landscape</b><small>PNG · 87 KB</small></a></li><li><a class="ticket" href="press/feature-graphic-1024x500.png" download><b>Feature graphic, Google Play size</b><small>PNG · 34 KB</small></a></li><li><a class="ticket" href="press/icon-512x512.png" download><b>Icon</b><small>PNG · 24 KB</small></a></li><li><a class="ticket" href="press/screenshot-1-start-1080x1920.png" download><b>Screenshot 1, start screen</b><small>PNG · 323 KB</small></a></li><li><a class="ticket" href="press/screenshot-2-catch-1080x1920.png" download><b>Screenshot 2, a catch</b><small>PNG · 260 KB</small></a></li><li><a class="ticket" href="press/screenshot-3-faster-1080x1920.png" download><b>Screenshot 3, faster</b><small>PNG · 249 KB</small></a></li><li><a class="ticket" href="press/gameplay-portrait-540x960.mp4" download><b>Gameplay, portrait, 18 s, silent</b><small>MP4 · 202 KB</small></a></li></ul>
+    <a class="play y" href="press/hue-drift-press-kit.zip" download>Download everything <small>ZIP, 1.2 MB</small></a>
+    <ul><li><a href="press/cover-landscape-1920x1080.png" download><b>Cover, landscape</b><span>PNG, 87 KB</span></a></li><li><a href="press/feature-graphic-1024x500.png" download><b>Feature graphic, Google Play size</b><span>PNG, 34 KB</span></a></li><li><a href="press/icon-512x512.png" download><b>Icon</b><span>PNG, 24 KB</span></a></li><li><a href="press/screenshot-1-start-1080x1920.png" download><b>Screenshot 1, start screen</b><span>PNG, 323 KB</span></a></li><li><a href="press/screenshot-2-catch-1080x1920.png" download><b>Screenshot 2, a catch</b><span>PNG, 260 KB</span></a></li><li><a href="press/screenshot-3-faster-1080x1920.png" download><b>Screenshot 3, faster</b><span>PNG, 249 KB</span></a></li><li><a href="press/gameplay-portrait-540x960.mp4" download><b>Gameplay, portrait, 18 s, silent</b><span>MP4, 202 KB</span></a></li></ul>
   </section>
 </main>
 
-<footer class="kerbside"><span>© 2026 Kite Lab Games</span><nav aria-label="Footer"><a href="/work/">Client work</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></nav></footer>
+<footer class="end" data-shade=".26"><span>© 2026 Kite Lab Games</span><nav aria-label="Footer"><a href="/work/">Client work</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></nav></footer>
+<script src="/assets/ink.js" defer></script>
 <script src="/assets/clips.js" defer></script>
 </body>
 </html>

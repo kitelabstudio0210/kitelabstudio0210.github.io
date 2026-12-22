@@ -41,7 +41,7 @@ function update(dt){rot+=(target-rot)*Math.min(1,dt*18);flash=Math.max(0,flash-d
   speed=170+score*4.2;
   for(const o of orbs){o.y+=o.v*dt;
     if(o.y>=cy-R-10&&!o.done){o.done=true;
-      if(topIndex()===o.c){score++;burst(cx,cy-R,COLS[o.c]);if(navigator.vibrate)navigator.vibrate(8);}
+      if(topIndex()===o.c){score++;if(parent!==self)parent.postMessage({klgInk:o.c},'*');burst(cx,cy-R,COLS[o.c]);if(navigator.vibrate)navigator.vibrate(8);}
       else{burst(cx,cy-R,'#ffffff',30);over();}}}
   orbs=orbs.filter(o=>!o.done);}
 function txt(s,x,y,sz,col='#fff',w='700'){X.fillStyle=col;X.font=`${w} ${sz}px system-ui,sans-serif`;X.textAlign='center';X.fillText(s,x,y);}
