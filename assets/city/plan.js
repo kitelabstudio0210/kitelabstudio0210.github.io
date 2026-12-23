@@ -203,6 +203,8 @@
       if (s.board < 0) return; var u = s.s + s.w / 2, x = w.ox + w.tx * u, z = w.oz + w.tz * u, used = {}; seenBoards.forEach(function (q) { if (Math.hypot(q[0] - x, q[1] - z) < 44) used[q[2]] = 1; });
       for (var n = 0; n < 40 && used[s.board]; n++) { if (n > 5) s.kind = Math.floor(other() * BOARDS.length); var l = BOARDS[s.kind]; s.board = l[Math.floor(other() * l.length)]; } seenBoards.push([x, z, s.board]);
     }); }); });
+    // A few trades have a room of their own to look into: watches, umbrellas, shoes, harmoniums.
+    var ROOM = { 5: 18, 10: 17, 15: 16, 16: 19 }; P.buildings.forEach(function (o) { o.faces.forEach(function (w) { w.shops.forEach(function (s) { s.room = ROOM[s.board] || s.kind; }); }); });
 
     /* ---------- the kerb: lamps, trees, stalls, parked cars ---------- */
     var bx = function (x) { return Math.round(x * 100) / 100; };

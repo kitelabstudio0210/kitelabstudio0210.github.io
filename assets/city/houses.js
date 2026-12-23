@@ -21,9 +21,9 @@
       var a = s.s + .30, b = s.s + s.w - .30, mid = s.s + s.w / 2, top = 3.06;
       holed(q, s.s, s.s + s.w, 0, H, a, b, .16, top, s.open ? .16 : .12, 0, .72);
       if (s.open) {
-        pane(q, a, b, .30, top, -.14, 16 + s.kind, s.seed, 0, s.kind === 3 || s.kind === 8 || s.kind === 9 || s.kind === 4 ? 1 : 0);
+        pane(q, a, b, .30, top, -.14, 16 + s.room, s.seed, 0, s.kind === 3 || s.kind === 8 || s.kind === 9 || s.kind === 4 ? 1 : 0);
         F.col([.27, .26, .25], 1, 0).box(a - .1, b + .1, .16, .30, -.14, .42, 'kb'); F.col(mix(GREY, o.shut, .5)); F.box(a, a + .07, .3, top, -.14, -.04, 'kbt'); F.box(b - .07, b, .3, top, -.14, -.04, 'kbt');
-        if (s.kind !== 3 && s.kind !== 8 && s.kind !== 9) { // goods brought out on to the step
+        if (s.kind !== 3 && s.kind !== 8 && s.kind !== 9 && s.room < 16) { // goods brought out on to the step
           var side = s.seed < .5 ? a + .1 : b - 1.35, name = 'goods' + [3, 1, 0, 5, 6, 6, 1, 3, 5, 5][s.kind]; F.col([.24, .15, .08]).box(side, side + 1.25, .30, .82, .02, .62, 'kb');
           P.col(S.WHITE).ext(.12, 0, 0, 0).mat(0); P.quad([side, .82, .62], [side + 1.25, .82, .62], [side + 1.25, 1.5, .06], [side, 1.5, .06], S.unit([0, .5, .8]), S.sheet(name));
         }

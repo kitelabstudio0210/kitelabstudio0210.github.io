@@ -67,11 +67,11 @@ o=vec4(haze(a*l*vA+em,vP),1.);}`;
   var F_GLASS = HEAD + FRAME + LIGHT + IN + `
 uniform sampler2D uRooms;
 vec4 room(vec2 p,vec3 d,vec3 s){d.z=max(d.z,.02);float tz=s.z/d.z,tx=((d.x>0.?s.x:0.)-p.x)/(abs(d.x)<1e-4?1e-4:d.x),ty=((d.y>0.?s.y:0.)-p.y)/(abs(d.y)<1e-4?1e-4:d.y),t=min(tz,min(tx,ty));vec3 h=vec3(p,0.)+d*t;return t==tz?vec4(h.xy,h.z,0.):t==tx?vec4(h.z,h.y,h.z,1.):vec4(h.xz,h.z,d.y>0.?3.:2.);}
-vec3 tile(float k,vec2 q,float l){q=clamp(q,vec2(.008,.012),vec2(.992,.988));vec3 c=textureLod(uRooms,vec2(mod(k,4.)+q.x,floor(k/4.)+1.-q.y)*.25,l).rgb;return c*c;}
+vec3 tile(float k,vec2 q,float l){q=clamp(q,vec2(.008,.012),vec2(.992,.988));vec3 c=textureLod(uRooms,vec2(mod(k,4.)+q.x,floor(k/4.)+1.-q.y)*vec2(.25,.2),l).rgb;return c*c;}
 void main(){vec3 n=normalize(vN),v=vP-uCam.xyz;float dist=length(v);vec3 rd=v/dist,d=vec3(dot(rd.xz,vec2(-n.z,n.x)),rd.y,-dot(rd.xz,n.xz));float seed=vX.x,w=vX.y*12.,h=vX.z*12.,px=fwidth(vU.x);vec2 u=vU;float lod=log2(max(px/.0105,1.))+.2;
 vec3 r=reflect(rd,n);float fr=pow(1.-clamp(abs(dot(rd,n)),0.,1.),4.);vec3 env=sheen(r,1.5),c=vec3(0.);float glaze=1.;
 if(vM>=16.){ // a shop: shelves behind, a counter, somebody minding it
-float k=vM-16.,D=3.3+seed*.9;vec3 S=vec3(w,h+.12,D);vec4 b=room(u,d,S);float deep=exp(-abs(b.z-1.7)*.34),lit=.40+.60*deep;vec3 tone=k==4.?vec3(.82,.95,1.):k==8.?vec3(1.,.42,.40):k==5.||k==6.?vec3(.92,.97,1.):vec3(1.,.86,.66);
+float k=vM-16.,D=3.3+seed*.9;vec3 S=vec3(w,h+.12,D);vec4 b=room(u,d,S);float deep=exp(-abs(b.z-1.7)*.34),lit=.40+.60*deep;vec3 tone=k==4.?vec3(.82,.95,1.):k==8.?vec3(1.,.42,.40):k==5.||k==6.||k==16.?vec3(.92,.97,1.):vec3(1.,.86,.66);
 if(b.w<.5)c=tile(k,b.xy/S.xy,lod+.3);
 else if(b.w<1.5){c=tile(k,vec2(abs(fract(b.x/S.z*.42+.29)*2.-1.),b.y/S.y),lod+.8)*.62;}
 else if(b.w<2.5){vec2 t=b.xy*2.2;float j=max(smoothstep(.95,.99,fract(t.x)),smoothstep(.95,.99,fract(t.y)));c=mix(vec3(.17,.14,.12),vec3(.09,.08,.075),mod(floor(t.x)+floor(t.y),2.))*(1.-.5*j)+tile(k,vec2(b.x/S.x,.18),4.)*.20;}
@@ -80,7 +80,7 @@ c*=lit*tone;
 if(k!=3.&&k!=13.&&k!=8.){ // counter and keeper
 vec2 q=u+d.xy/max(d.z,.05)*1.35;float L=.35,R=w-1.35,front=step(q.y,.92)*step(L,q.x)*step(q.x,R);vec2 g=u+d.xy/max(d.z,.05)*1.95;float who=floor(seed*7.99),mx=L+.5+(R-L-1.)*fract(seed*13.7);vec2 m=vec2((g.x-mx)/.84+.5,g.y/1.72);
 if(b.z>1.95&&m.x>0.&&m.x<1.&&m.y<1.&&m.y>0.){vec3 p=tile(14.,vec2((who+m.x)/8.,m.y),max(lod-.3,0.));float a=smoothstep(.012,.05,max(p.r,max(p.g,p.b)));c=mix(c,p*tone*1.25,a);}
-if(b.z>1.35&&front>0.)c=tile(15.,vec2(fract((q.x-L)/2.4),(q.y/.92+floor(mod(k,4.)))*.25),lod+.2)*tone*(1.1);}
+if(b.z>1.35&&front>0.)c=tile(15.,vec2(fract((q.x-L)/2.4),(q.y/.92+(k>15.?2.:floor(mod(k,4.))))*.25),lod+.2)*tone*(1.1);}
 else{ // diners: heads and shoulders at the tables
 for(float i=0.;i<2.;i++){float z=.9+i*1.1;vec2 g=u+d.xy/max(d.z,.05)*z;float cell=floor(g.x/1.15);float f=(fract(g.x/1.15)-.5)*1.15;float r1=h1(vec2(cell+i*7.,seed*91.));if(b.z>z&&r1>.28&&g.x>0.&&g.x<w){vec2 m=vec2(f/.84+.5,(g.y+.42)/1.72);if(m.x>0.&&m.x<1.&&m.y<1.&&g.y>0.){vec3 p=tile(14.,vec2((floor(r1*7.99)+m.x)/8.,m.y),max(lod-.3,0.));float a=smoothstep(.012,.05,max(p.r,max(p.g,p.b)))*step(.70,g.y);c=mix(c,p*tone*.8,a);}if(g.y<.74&&abs(f)<.5&&g.y>.68)c=tone*.5;}}}
 c*=1.25;
