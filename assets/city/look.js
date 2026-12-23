@@ -201,24 +201,67 @@ float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c
   // Materials: 0 plain, 1 painted body (picture and mask), 2 chrome, 3 glowing, 4 glass drawn on its own.
   var F_CAR = HEAD + FRAME + LIGHT + `
 in vec3 vP,vN,vC,vL,vT;in vec2 vU;in float vA;flat in float vM,vF;flat in vec4 vG;out vec4 o;uniform sampler2D uPaint,uMask;uniform float uPass;
-void main(){if(vF>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<vF)discard;vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xyz-vP);if(dot(n,V)<0.&&vM!=1.)n=-n;
+void main(){if(uPass>2.5&&vL.z<.99)discard;if(vF>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<vF)discard;vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xyz-vP);if(dot(n,V)<0.&&vM!=1.)n=-n;
 vec3 l0=lamps(vP.xz+n.xz*1.4),g=vec3(lamps(vP.xz+vec2(1.5,0.)).g-lamps(vP.xz-vec2(1.5,0.)).g,0.,lamps(vP.xz+vec2(0.,1.5)).g-lamps(vP.xz-vec2(0.,1.5)).g);float side=.80+.55*clamp(dot(n,g)/(length(g)+.02),-1.,1.)*min(length(g)*4.,1.);
 vec3 l=(l0*.95+air(vP.xz)*.22)*(.38+.62*max(n.y*.7+.45,0.))*side+uAmb.rgb*(1.+.5*n.y)+beams(vP+n*.2,n)*.55+(.30+.70*step(.5,uPass))*vec3(.105,.096,.112)*(.62+.38*n.y);l/=1.+max(l.r,max(l.g,l.b))*.5;
 if(vM==1.){vec2 u=vU,q=u*2048.;if(vG.z>0.&&(q.y>664.&&q.y<704.)&&(q.x>236.&&q.x<404.||q.x>848.&&q.x<1080.))u.x=(q.x<404.?232.:844.)/2048.;else if(vG.z>0.&&q.y>752.&&q.y<806.&&q.x>440.&&q.x<496.)u.x=432./2048.;   // only your taxi has the studio's name on its sun strip and a kite in its back window
-vec3 t=texture(uPaint,u).rgb,m=texture(uMask,u).rgb;t*=t;bool glass=m.r>.5;if(uPass>1.5&&!glass)discard;if(uPass>.5&&uPass<1.5&&glass)discard;
+vec3 t=texture(uPaint,u).rgb,m=texture(uMask,u).rgb;t*=t;bool glass=m.r>.5;if(uPass>1.5&&uPass<2.5&&!glass)discard;if(uPass>.5&&uPass<1.5&&glass)discard;
 vec3 gn=cross(dFdx(vP),dFdy(vP));if(dot(gn,V)<0.)gn=-gn;if(uPass>.5&&uPass<1.5&&dot(gn,vN)<0.){o=vec4(haze(vec3(.13,.11,.085)*(l*.55+vec3(.006)),vP),1.);return;}
 float dirt=texture(uNoise,vL.zy*vec2(.35,.5)+vL.x*.2).r;float chr=smoothstep(.55,.85,m.b);vec3 a=t*mix(vT,vec3(1.),max(m.g,max(smoothstep(.1,.25,m.b),m.r)));float low=smoothstep(.75,.25,vL.y)*(.5+.6*dirt)*vG.w;a=mix(a,vec3(.055,.045,.036),low*.7);
 vec2 bq=vec2(abs(n.x)>.7?vL.z:vL.x,abs(n.y)>.75?vL.z:vL.y)*34.,bi=floor(bq);float bh=h1(bi);vec2 bo=fract(bq)-.5-(vec2(bh,fract(bh*7.3))-.5)*.5;float bl=length(bo),bz=.10+.22*fract(bh*13.),bead=step(bh,.40)*step(bl,bz)*smoothstep(12.,5.,d)*uAmb.w;vec3 nb=normalize(n+vec3(bo.x,bo.y,bo.x)*bead*2.);
 vec3 r=reflect(-V,nb);float fr=pow(1.-max(dot(nb,V),0.),4.5);vec3 env=sheen(r,glass?.6:chr>.5?1.:1.4+1.6*low);
-if(uPass>1.5){vec3 c=env*(.10+.85*fr)+vec3(.004);o=vec4(haze(c,vP),.42+.5*fr);return;}
+if(uPass>1.5&&uPass<2.5){vec3 c=env*(.10+.85*fr)+vec3(.004);o=vec4(haze(c,vP),.42+.5*fr);return;}
 vec3 c=a*l*vA*(glass?.35:1.);c+=env*mix(.045+.62*fr,.10+.80*fr,m.r)*(1.-low*.7)*vA;c+=env*chr*.75;
 float amber=step(.45,t.g/max(t.r,.01))*step(t.b,.12)*step(.4,t.r);c+=t*m.g*(t.r>t.g*2.2?vG.x:mix(vG.y,vG.y*.35,amb_(amber)))*3.4;o=vec4(haze(c,vP),1.);return;}
 if(vM==4.){if(uPass<1.5&&uPass>.5)discard;vec3 r=reflect(-V,n);float fr=pow(1.-max(dot(n,V),0.),4.5);o=vec4(sheen(r,.5)*(.10+.85*fr),.35+.5*fr);return;}
-if(uPass>1.5)discard;
+if(uPass>1.5&&uPass<2.5)discard;
 if(vM==2.){vec3 r=reflect(-V,n);float dirt=texture(uNoise,vL.xz*.7).g;o=vec4(haze(sheen(r,.8+1.2*dirt)*.80*vC*1.5*vA+vC*l*.22,vP),1.);return;}
 if(vM==3.){o=vec4(haze(vC*3.6*vG.y,vP),1.);return;}
 if(vM==5.){o=vec4(haze(vC*3.4*vG.x,vP),1.);return;}
 vec3 c=vC*l*vA+sheen(reflect(-V,n),3.)*.03;o=vec4(haze(c,vP),1.);}`.replace('mix(vG.y,vG.y*.35,amb_(amber))', 'mix(vG.y,vG.y*.35,amber)');
+
+  /* ---------- the cab, from the driver's seat ----------
+     Everything is worked out in the taxi's own axes. Lamps in the street reach a spot only if the way to them goes out through
+     a window, which is what makes patches of light slide over the dash and the arms as you drive. */
+  var V_CAB = HEAD + FRAME + `
+layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aN;layout(location=3)in vec4 aC;layout(location=5)in vec4 aX;
+// uCar: where the taxi stands and which way it points (cosine, sine). uFit: how much higher the roof is on tall screens, how far loose things move over, melted away.
+uniform mat4 uCab;uniform vec4 uCar,uFit;uniform vec3 uPiv[12],uRot[12];uniform float uDig[5];uniform sampler2D uLight;out vec3 vL,vN,vC,vE;out vec2 vU;out float vA;flat out float vM;
+vec3 spin(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s+k*dot(k,p)*(1.-c);}
+void main(){vec3 p=aP,n=aN.xyz;int part=int(aX.x*255.+.5);vU=aU;if(part==11)vU.x+=uDig[int(aX.y*255.+.5)]*80./1024.;else if(part>0){vec3 r=uRot[part];float a=length(r);if(a>1e-4){r/=a;a*=aX.y;p=uPiv[part]+spin(p-uPiv[part],r,a);n=spin(n,r,a);}}
+p.x+=aX.z*uFit.y;p.y+=uFit.x*smoothstep(1.2,1.5,p.y);vL=p;vN=n;vA=aN.w;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vec2 w=uCar.xy+vec2(p.x*uCar.z+p.z*uCar.w,p.z*uCar.z-p.x*uCar.w);w=(w-uMap.xy)*uMap.zw;vE=textureLod(uLight,w,1.).rgb*.5+textureLod(uLight,w,4.).rgb*.5;gl_Position=uCab*vec4(p,1.);}`;
+  var F_CAB = HEAD + FRAME + LIGHT + `
+in vec3 vL,vN,vC,vE;in vec2 vU;in float vA;flat in float vM;out vec4 o;uniform sampler2D uDash,uRear,uPaint;uniform vec3 uEye;uniform vec4 uCar,uFit,uLamp[3],uTint[3],uWarm;   // uWarm: dials, radio, meter, wipers
+vec3 abroad(vec3 d){return vec3(d.x*uCar.z+d.z*uCar.w,d.y,d.z*uCar.z-d.x*uCar.w);}
+float slot(float v,float a,float b,float w){return smoothstep(a-w,a+w,v)*smoothstep(b+w,b-w,v);}
+float through(vec3 p,vec3 l){if(abs(p.x)>.77)return 1.;float w=0.,H=.50+uFit.x,k=dot(vec2(.717,.696),l.yz);if(k>.03){float t=(1.428-dot(vec2(.717,.696),p.yz))/k;vec3 q=p+l*t;float v=(q.y-1.045)/H,e=.012+max(t,0.)*.05,s=mix(.665,.59,v);w=t>0.?slot(v,0.,1.,e*2.)*slot(q.x,-s,s,e):0.;}
+if(abs(l.x)>.03){float t=(sign(l.x)*.715-p.x)/l.x;vec3 q=p+l*t;float v=clamp((q.y-1.03)/H,0.,1.),e=.012+max(t,0.)*.05;if(t>0.)w=max(w,slot(q.y,1.03,1.03+H,e)*slot(q.z,-1.,mix(.73,.39,v),e)*(1.-slot(q.z,-.42,-.30,e))*(1.-slot(q.z,.38,.44,e)*.6));}return w;}
+void main(){if(uFit.z>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<uFit.z)discard;vec3 n=normalize(vN),V=normalize(uEye-vL),a=vC;
+if(vM==12.){vec3 d=-V,c=vec3(0.);float al=0.,t=6.28319/1.7;vec2 G=vec2(vL.x,vU.y*.718);   // the windscreen, in metres across the glass
+float age=1.,fan=0.,rim=0.;for(float s=-1.;s<2.;s+=2.){vec2 q=G-vec2(s*.30,.0);float r=length(q),f=atan(q.y,-q.x)/1.80;if(r<.515&&r>.10&&f>.04&&f<1.){fan=1.;float up=acos(1.-2.*f)/6.28319,now=fract(uCam.w/1.7);age=min(age,min(fract(now-up),fract(now-1.+up)));}rim+=smoothstep(.012,.0,abs(r-.52))*step(0.,f)*step(f,1.);}
+float film=texture(uNoise,G*vec2(.8,1.)).r*.55+texture(uNoise,G*vec2(7.,6.)).b*.45;film=film*(1.-.62*fan)+rim*.35;vec3 e=sheen(abroad(d),3.);c=e*film*.035;for(int i=0;i<3;i++){vec3 q=normalize(uLamp[i].xyz-uEye);c+=uTint[i].rgb*pow(max(dot(q,d),0.),18.)*film*.012;}
+if(vU.y>.925){vec2 q=vec2(964.-clamp(vL.x*760.,-188.,188.),699.-(vU.y-.925)/.075*34.);vec3 s=texture(uPaint,q/2048.).rgb;s*=s;c=c*.2+s*(e*.45+vE*.07+.01);al=.90;}
+else if(uRes.z>.02)for(int k=0;k<2;k++){float z=k==0?46.:21.;vec2 w=G*z;float col=floor(w.x),run=k==0?0.:uCam.w*(.10+.55*h1(vec2(col,3.)))*(1.-fan*.6);w.y+=run;vec2 id=floor(w),f=fract(w)-.5;float h=h1(id+float(k)*31.),grow=smoothstep(.02,.55,fan>0.?age:1.);if(h<uRes.z*(k==0?.85:.6)*(.35+.65*grow)){vec2 q=f-(vec2(h1(id+7.),h1(id+13.))-.5)*.5;float R=(.13+.25*fract(h*17.))*(.45+.55*grow);if(k==1)q.y*=q.y>0.?.55:1.;float m=smoothstep(R,R*.72,length(q));if(m>0.){vec2 u=q/R;vec3 r=normalize(vec3(d.x-u.x*.9,d.y-u.y*1.1,d.z));vec3 g=sheen(abroad(r),.4)*(.55+.9*max(u.y,0.));c=mix(c,g+vec3(.004),m);al=max(al,m*.9);}}}
+o=vec4(seal(c),al);return;}
+if(dot(n,V)<0.)n=-n;float wear=texture(uNoise,vL.xz*1.3+vL.y*.9).g,shine=vM==11.?60.:vM==2.?90.:vM==9.?46.:vM==1.?22.:16.;vec3 r=reflect(-V,n);
+vec3 l=vE*.15*(.34+.66*through(vL,normalize(n+vec3(0.,.25,.35))))+uAmb.rgb*.9,sp=vec3(0.);
+for(int i=0;i<3;i++){vec3 d=normalize(uLamp[i].xyz-vL);float k=dot(n,d)*.88+.12;if(k<=0.)continue;float w=through(vL+n*.006,d);l+=uTint[i].rgb*w*k;sp+=uTint[i].rgb*w*pow(max(dot(n,normalize(d+V)),0.),shine);}
+vec3 d=vec3(.34,1.005,.575)-vL;float q=dot(d,d);l+=vec3(1.,.60,.24)*uWarm.x*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0030/(q+.006);d=vec3(-.02+uFit.y,.925,.585)-vL;q=dot(d,d);l+=vec3(1.,.50,.14)*uWarm.y*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0022/(q+.004);d=vec3(.075+uFit.y*.35,1.10,.69)-vL;q=dot(d,d);l+=vec3(1.,.09,.03)*uWarm.z*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0013/(q+.003);
+float fr=pow(1.-max(dot(n,V),0.),4.);vec3 c;
+if(vM==1.){float pore=texture(uNoise,vU*1.7).b;c=a*(l*1.12+vec3(.02,.006,.003)*l.r)*vA*(.86+.28*pore)+sp*.05*(.5+pore)+sheen(abroad(r),4.)*through(vL,r)*.05*fr;}
+else if(vM==2.){c=a*(sheen(abroad(r),.7+1.2*wear)*(.10+.95*through(vL,r))+l*.30)+sp*1.6;}
+else if(vM==3.)c=a*(.25+2.6*uWarm.x);
+else if(vM==4.){vec3 t=texture(uDash,vU).rgb;t*=t;c=t*(l*1.25+vec3(.050,.040,.028)*uWarm.x);}
+else if(vM==5.){vec3 t=texture(uDash,vU).rgb;t*=t;c=t*(1.5*uWarm.x+l*.4)+sp*.10+sheen(abroad(r),1.5)*through(vL,r)*.05;}
+else if(vM==6.){vec3 t=texture(uDash,vU).rgb;c=t*t*2.6*uWarm.z;}
+else if(vM==7.){c=textureLod(uRear,vec2(1.-vU.x,vU.y),0.).rgb*vC+sp*.02;}
+else if(vM==8.){float w=texture(uNoise,vL.xy*vec2(9.,9.)+vL.z*7.).g;c=a*l*vA*(.70+.55*w)+a*fr*vE*.05;}
+else if(vM==13.){c=a*(l*1.1+vE*.13+.012)*vA*(.55+.75*texture(uNoise,vN.xy*1.7+vU*2.).b);}   // petals and kite paper let light through
+else if(vM==9.){float k=through(vL,r);c=a*(.72+.45*wear)*l*vA+sheen(abroad(r),2.2)*k*(.05+.5*fr)+sp*.35;}
+else if(vM==10.){vec3 t=texture(uDash,vU).rgb;c=t*t*(.10+2.3*uWarm.y)+sp*.2+sheen(abroad(r),1.)*through(vL,r)*.04;}
+else if(vM==11.){c=a*l*vA+sp*.40+sheen(abroad(r),1.6)*through(vL,r)*(.04+.5*fr);}
+else c=a*l*vA*(.8+.4*wear)+sp*.05+sheen(abroad(r),3.5)*through(vL,r)*(.012+.16*fr);
+o=vec4(seal(c),1.);}`;
 
   /* ---------- people ----------
      Instanced; each limb turns about its own joint. */
@@ -296,6 +339,6 @@ float n=fract(sin(dot(gl_FragCoord.xy+uTime*61.,vec2(12.9898,78.233)))*43758.545
   root.Look = {
     thingN: [V_CITY, near(F_THING)], sheetN: [d(V_CITY, ['CLOTH']), near(F_SHEET)], leafN: [d(V_CITY, ['SOFT', 'WIND']), d(near(F_LEAF), ['SOFT'])],
     wall: [V_CITY, F_WALL], glass: [V_CITY, F_GLASS], sheet: [d(V_CITY, ['CLOTH']), F_SHEET], thing: [V_CITY, F_THING], leaf: [d(V_CITY, ['SOFT', 'WIND']), d(F_LEAF, ['SOFT'])], ground: [V_CITY, F_GROUND], water: [V_FLAT, F_WATER], panel: [V_PANEL, F_PANEL],
-    car: [V_CAR, F_CAR], walk: [V_WALK, F_WALK], glow: [V_GLOW, F_GLOW], shade: [V_SHADE, F_SHADE], rain: [V_RAIN, F_RAIN], sky: [V_FULL, F_SKY], lamp: [V_LAMP, F_LAMP], foot: [V_FOOT, F_FOOT], beam: [V_BEAM, F_BEAM], down: [V_FULL, F_DOWN], up: [V_FULL, F_UP], smear: [V_FULL, F_SMEAR], print: [V_FULL, F_PRINT], develop: [V_FULL, F_DEVELOP]
+    cab: [V_CAB, F_CAB], car: [V_CAR, F_CAR], walk: [V_WALK, F_WALK], glow: [V_GLOW, F_GLOW], shade: [V_SHADE, F_SHADE], rain: [V_RAIN, F_RAIN], sky: [V_FULL, F_SKY], lamp: [V_LAMP, F_LAMP], foot: [V_FOOT, F_FOOT], beam: [V_BEAM, F_BEAM], down: [V_FULL, F_DOWN], up: [V_FULL, F_UP], smear: [V_FULL, F_SMEAR], print: [V_FULL, F_PRINT], develop: [V_FULL, F_DEVELOP]
   };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -78,7 +78,7 @@
     S.gates(Panels); while (!S.ready()) await wait(24); if (still) return;
     W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); V.eve = Plan.eve(WHEN); V.bang = () => play('rocket', { v: .12 }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
-    V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
+    V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (seat) { fit().then(ok => { if (ok && seat) V.sit(true); }); } else setTimeout(fit, 2500); if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
   }
   // Phones take the graphics chip away from pages in the background. Once it is given back the street starts afresh, but never twice in a minute.
   let back = false; function again() { if (!back || open || document.hidden) return; try { const t = Date.now(); if (t - (+sessionStorage.getItem('kl-again') || 0) < 6e4) return; sessionStorage.setItem('kl-again', t); } catch (e) { return; } location.reload(); }
@@ -114,7 +114,7 @@
   function run(on) { if (!on) { cancelAnimationFrame(raf); raf = 0; if (sound) sound.frame(.1, { drive: 0 }); return; } if (raf || !live) return; last = performance.now(); pace.rest(); raf = requestAnimationFrame(frame); }
   function frame(t) {
     raf = requestAnimationFrame(frame); const ms = Math.min(400, Math.max(1, t - last)), dt = Math.min(.066, ms / 1000); last = t; tick++;
-    const I = read(dt); if (lit >= 0) power(ms / 1000); W.step(dt, I); S.draw(V.frame(dt, vw / vh)); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
+    const I = read(dt); if (lit >= 0) power(ms / 1000); V.radio = loud && sound && sound.ready; W.step(dt, I); S.draw(V.frame(dt, vw / vh)); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
     if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', party: P.party, rain: P.party ? 0 : .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
     pace.frame(ms);
   }
@@ -136,7 +136,7 @@
     if (open || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return; const onpage = e.target === body || e.target === canvas;
     if (KEYS[e.code] && (KEYS[e.code] !== 'h' || onpage)) { if (still) return; e.preventDefault(); if (mode === 'title' && 'hn'.indexOf(KEYS[e.code]) < 0) begin(); if (mode === 'map') return; held[e.code] = 1; }
     else if (e.key === 'Enter' && onpage) { e.preventDefault(); if (mode === 'title') begin(true); else if (mode === 'drive') arrive(); }
-    else if (e.repeat) return; else if (e.code === 'KeyH') honk(); else if (e.code === 'KeyM' && (mode === 'drive' || mode === 'map')) map(mode !== 'map'); else if (e.code === 'KeyR' && mode === 'drive') reset(); else if (e.code === 'KeyT' && mode === 'drive') self(); else if (e.code === 'KeyP') postcard();
+    else if (e.repeat) return; else if (e.code === 'KeyH') honk(); else if (e.code === 'KeyM' && (mode === 'drive' || mode === 'map')) map(mode !== 'map'); else if (e.code === 'KeyR' && mode === 'drive') reset(); else if (e.code === 'KeyT' && mode === 'drive') self(); else if (e.code === 'KeyP') postcard(); else if (e.code === 'KeyC' && mode === 'drive') sit(!seat);
   });
   addEventListener('keyup', e => { delete held[e.code]; }); addEventListener('blur', drop);
   function thumb() { const t = $('thumb'); if (!finger || finger.mouse || !finger.go) { t.classList.remove('on'); return; } const x = Math.max(-60, Math.min(60, (finger.x - finger.x0) * .6)), y = Math.max(-14, Math.min(58, finger.y - finger.y0)); t.classList.add('on'); t.classList.toggle('brake', finger.y - finger.y0 > 58); t.style.transform = 'translate(' + finger.x0 + 'px,' + finger.y0 + 'px)'; t.firstElementChild.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
@@ -150,7 +150,7 @@
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no magnifier, no text picked out, no zoom while a finger steers
 
-  function setMode(m) { mode = body.dataset.mode = m; $('hud').hidden = m === 'title'; $('talk').textContent = ''; bubble = null; }
+  function setMode(m) { mode = body.dataset.mode = m; seatMark(); $('hud').hidden = m === 'title'; $('talk').textContent = ''; bubble = null; }
   // off: the taxi pulls away by itself towards the first passenger, until somebody steers.
   function begin(off) {
     if (still) { enter('last-fare'); return; } wake(); if (load('kl-sound') == null) save('kl-sound', '1');
@@ -159,6 +159,14 @@
   }
   $('drive').addEventListener('click', () => begin(true));
   function reset() { const T = W.taxi, l = W.route(T.x, T.z, T.x + Math.sin(T.h) * 30, T.z + Math.cos(T.h) * 30, T.h), a = l[0], b = l[Math.min(2, l.length - 1)]; W.put(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])); V.settle(); if (W.fare && W.fare.line) W.fare.line = W.route(T.x, T.z, W.fare.spot.x, W.fare.spot.z, T.h), W.fare.k = 0; }
+
+  /* ---------- the driver's seat ----------
+     The inside of the cab is fetched once the street is up, so nobody waits for it. */
+  let seat = load('kl-seat') === '1', cabin = null;
+  const fit = () => cabin = cabin || (async () => { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'city/cab.js' + STAMP; s.onload = ok; s.onerror = no; document.head.append(s); }); const i = await picture('dash'); S.picture('uDash', i, { mip: 4 }); await wait(0); S.cabin(Cab.build()); while (!S.seated()) await wait(40); return true; })().catch(() => { cabin = null; return false; });
+  function seatMark() { const b = $('seat'); b.setAttribute('aria-pressed', seat); b.setAttribute('aria-label', seat ? 'Go back behind the taxi' : 'Sit in the driver’s seat'); body.classList.toggle('inside', seat && mode === 'drive'); }
+  async function sit(on) { if (!live || mode !== 'drive') return; seat = on; save('kl-seat', on ? '1' : '0'); save('kl-sat', '1'); seatMark(); if (on && !await fit()) { seat = false; seatMark(); toast('The driver’s seat would not load'); return; } if (seat === on) V.sit(on); }
+  $('seat').addEventListener('click', () => { wake(); sit(!seat); });
 
   /* ---------- a postcard ---------- */
   // The street as you see it, drawn again at postcard size, with a street sign for the place and the site's name on a number plate.

@@ -6,7 +6,7 @@
   var LEVELS = [
     { px: 2, msaa: 4, mir: .5, near: 115, far: 420, rain: 1 }, { px: 1.5, msaa: 4, mir: .42, near: 95, far: 380, rain: .9 },
     { px: 1.15, msaa: 2, mir: .38, near: 80, far: 330, rain: .7 }, { px: .85, msaa: 2, mir: .34, near: 62, far: 280, rain: .5 }, { px: .6, msaa: 0, mir: .30, near: 45, far: 230, rain: .35 }];
-  var UNITS = { uNoise: 0, uLight: 1, uBeams: 2, uEnv: 3, uSheet: 4, uRooms: 5, uMirror: 6, uPaint: 7, uMask: 8, uPanels: 9, uT: 10, uB: 11, uSoft: 12, uLong: 13 }, STRIDE = 36, DYN = 128, SEAL = .28;
+  var UNITS = { uNoise: 0, uLight: 1, uBeams: 2, uEnv: 3, uSheet: 4, uRooms: 5, uMirror: 6, uPaint: 7, uMask: 8, uPanels: 9, uT: 10, uB: 11, uSoft: 12, uLong: 13, uDash: 14, uRear: 15 }, STRIDE = 36, DYN = 128, SEAL = .28;
 
   function create(canvas, opt) {
     var gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep }); if (!gl) return null;
@@ -16,7 +16,8 @@
     /* ---------- programs: all sent off at once, checked when they are done ---------- */
     var prog = {}, Look = root.Look;
     function shader(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
-    Object.keys(Look).forEach(function (k) { var p = gl.createProgram(), a = shader(gl.VERTEX_SHADER, Look[k][0]), b = shader(gl.FRAGMENT_SHADER, Look[k][1]); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); prog[k] = { p: p, a: a, b: b, u: {}, ok: false }; });
+    function begin(k) { var p = gl.createProgram(), a = shader(gl.VERTEX_SHADER, Look[k][0]), b = shader(gl.FRAGMENT_SHADER, Look[k][1]); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); prog[k] = { p: p, a: a, b: b, u: {}, ok: false }; }
+    Object.keys(Look).forEach(function (k) { if (k !== 'cab') begin(k); });   // the cab is sent off later, by itself
     function finish(q, name) {
       if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error(name + ': ' + (gl.getShaderInfoLog(q.a) || '') + (gl.getShaderInfoLog(q.b) || '') + (gl.getProgramInfoLog(q.p) || ''));
       var n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS), i; gl.useProgram(q.p); for (i = 0; i < n; i++) { var u = gl.getActiveUniform(q.p, i).name, l = gl.getUniformLocation(q.p, u); if (!l) continue; q.u[u] = l; if (UNITS[u] !== undefined) gl.uniform1i(l, UNITS[u]); }
@@ -52,7 +53,7 @@
       var S = 256, d = new Uint8Array(S * S * 4), r = root.Plan.rng(77); for (var c = 0; c < 4; c++) { var f = new Float32Array(S * S), i, x, y; for (var o = 0; o < 5; o++) { var n = 6 << o, g = new Float32Array(n * n), w = Math.pow(.56, o); for (i = 0; i < n * n; i++) g[i] = r(); for (y = 0; y < S; y++) { var fy = y / S * n, iy = fy | 0, ty = fy - iy; ty = ty * ty * (3 - 2 * ty); var a0 = iy * n, a1 = (iy + 1) % n * n; for (x = 0; x < S; x++) { var fx = x / S * n, ix = fx | 0, tx = fx - ix, jx = (ix + 1) % n; tx = tx * tx * (3 - 2 * tx); var a = g[a0 + ix], b = g[a0 + jx], e = g[a1 + ix], h = g[a1 + jx]; f[y * S + x] += w * (a + (b - a) * tx + (e - a) * ty + (a - b - e + h) * tx * ty); } } } var lo = 9, hi = -9; for (i = 0; i < S * S; i++) { if (f[i] < lo) lo = f[i]; if (f[i] > hi) hi = f[i]; } for (i = 0; i < S * S; i++) d[i * 4 + c] = (f[i] - lo) / (hi - lo) * 255; }
       return texture(S, S, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, d, { mip: 4, wrap: 1 });
     }
-    var tNoise = noise(), blank = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([40, 40, 44, 255])), pics = { uSheet: blank, uRooms: blank, uPaint: blank, uMask: blank, uPanels: blank };
+    var tNoise = noise(), blank = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([40, 40, 44, 255])), pics = { uSheet: blank, uRooms: blank, uPaint: blank, uMask: blank, uPanels: blank, uDash: blank };
     function picture(name, img, o) { pics[name] = texture(0, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img, o); }
 
     /* ---------- the block of numbers every program reads ---------- */
@@ -174,15 +175,17 @@
         var e = view([f.focus[2], 1.5, f.focus[3]], 0, 0, 0, 1, 1, .5, 260), k = face; face = (face + 1) % 6; e = cubeView([f.focus[2], 1.5, f.focus[3]], k); into(faces[k], ENV, ENV); use(e, f, ENV, ENV, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l0 = city(e, 85, 0, 2, f); sky(e, f); var s0 = sparks.n; sparks.n = 0; lightsOn(l0, e, 85, 0, .03); sparks.n = s0;
         if (k === 5 || f.cube) { gl.activeTexture(gl.TEXTURE0 + UNITS.uEnv); gl.bindTexture(gl.TEXTURE_CUBE_MAP, cube); gl.generateMipmap(gl.TEXTURE_CUBE_MAP); bind('uEnv', dummy, true); }
       }
-      bind('uEnv', cube, true);
+      bind('uEnv', cube, true); var inside = !above && f.cab && seated(); if (inside && (turnB ^= 1)) behind(f);
       // The street upside down, for the wet road.
-      if (!above) { var m = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1], true); gl.activeTexture(gl.TEXTURE0 + UNITS.uMirror); gl.bindTexture(gl.TEXTURE_2D, null); into(T.mir.f, T.mir.w, T.mir.h); use(m, f, T.mir.w, T.mir.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l1 = city(m, Q.far * .62, 0, 1, f); stand(true); moving(0); stand(false); sky(m, f); lightsOn(l1, m, Q.far * .62, 0, px / Q.mir * 1.3); bind('uMirror', T.mir.t); gl.disable(gl.DEPTH_TEST); [[T.mir, T.soft, 'uSoft'], [T.soft, T.long, 'uLong']].forEach(function (s) { bind(s[2], null); bind('uT', s[0].t); screen(prog.smear, s[1].f, s[1].w, s[1].h, function (u) { gl.uniform2f(u.uPx, 1 / s[0].w, 1 / s[0].h); }); bind(s[2], s[1].t); }); gl.enable(gl.DEPTH_TEST); }
+      if (!above) { var m = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1], true); gl.activeTexture(gl.TEXTURE0 + UNITS.uMirror); gl.bindTexture(gl.TEXTURE_2D, null); into(T.mir.f, T.mir.w, T.mir.h); use(m, f, T.mir.w, T.mir.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l1 = city(m, Q.far * .62, 0, 1, f); if (inside && !f.cab.melt) moving(0, false); else { stand(true); moving(0); stand(false); } sky(m, f); lightsOn(l1, m, Q.far * .62, 0, px / Q.mir * 1.3); bind('uMirror', T.mir.t); gl.disable(gl.DEPTH_TEST); [[T.mir, T.soft, 'uSoft'], [T.soft, T.long, 'uLong']].forEach(function (s) { bind(s[2], null); bind('uT', s[0].t); screen(prog.smear, s[1].f, s[1].w, s[1].h, function (u) { gl.uniform2f(u.uPx, 1 / s[0].w, 1 / s[0].h); }); bind(s[2], s[1].t); }); gl.enable(gl.DEPTH_TEST); }
       // The street the right way up.
-      v.seal = T.ms ? SEAL : 0; into(T.ms ? T.ms.f : T.main.f, W, H); use(v, f, W, H, above ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var list = city(v, above ? 900 : Q.far, above ? 0 : Q.near, 0, f); moving(0, false); moving(1, true);
+      v.seal = T.ms ? SEAL : 0; into(T.ms ? T.ms.f : T.main.f, W, H); use(v, f, W, H, above ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (inside) { var c = f.cab, cv = view(c.eye, c.yaw, c.pitch, c.roll, f.tan, asp, .03, 9, f.slide[0], f.slide[1]); gl.depthRange(0, .05); bind('uRear', rear.t); interior(cv.m, c.eye, f, 'cab'); gl.depthRange(.05, 1); }
+      var list = city(v, above ? 900 : Q.far, above ? 0 : Q.near, 0, f), solid = inside && !f.cab.melt; moving(0, false); moving(solid ? 3 : 1, true);
       if (ground) { gl.useProgram(prog.ground.p); elements(ground); } gl.useProgram(prog.water.p); gl.bindVertexArray(water); gl.drawArrays(gl.TRIANGLES, 0, 6); sky(v, f);
-      gl.enable(gl.BLEND); gl.depthMask(false); if (shades.n) { gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(prog.shade.p); gl.bindVertexArray(shades.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, shades.n); } gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); moving(2, true); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.enable(gl.BLEND); gl.depthMask(false); if (shades.n) { gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(prog.shade.p); gl.bindVertexArray(shades.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, shades.n); } gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (!solid) moving(2, true); gl.depthMask(true); gl.disable(gl.BLEND);
       lightsOn(list, v, Q.far, Q.near, px);
       if (f.rain > .01 && !above) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.useProgram(prog.rain.p); gl.uniform3f(prog.rain.u.uFall, f.wind[0], .42, f.wind[1]); gl.bindVertexArray(rainV); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(RAIN * f.rain * Q.rain)); gl.depthMask(true); gl.disable(gl.BLEND); }
+      if (inside) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.depthRange(0, .05); interior(cv.m, c.eye, f, 'pane'); gl.depthRange(0, 1); gl.depthMask(true); gl.disable(gl.BLEND); }
       if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.main.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); if (gl.invalidateFramebuffer) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
       // Glow: down in five steps, back up again, then the print.
       gl.disable(gl.DEPTH_TEST); var b = T.b, i; for (i = 0; i < 5; i++) { var s = i ? b[i - 1] : T.main; bind('uT', s.t); screen(prog.down, b[i].f, b[i].w, b[i].h, function (u) { gl.uniform2f(u.uPx, 1 / s.w, 1 / s.h); gl.uniform1f(u.uCut, i ? 0 : .55); gl.uniform1f(u.uSeal, i ? 0 : v.seal); }); }
@@ -196,11 +199,25 @@
       var f = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][k], r = [[0, 0, -1], [0, 0, 1], [1, 0, 0], [1, 0, 0], [1, 0, 0], [-1, 0, 0]][k], u = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]][k], n = .5, fa = 260, A = (fa + n) / (fa - n), C = -2 * fa * n / (fa - n), m = new Float32Array(16), fd = -dot(f, e), i; for (i = 0; i < 3; i++) { m[i * 4] = r[i]; m[i * 4 + 1] = u[i]; m[i * 4 + 2] = A * f[i]; m[i * 4 + 3] = f[i]; } m[12] = -dot(r, e); m[13] = -dot(u, e); m[14] = A * fd + C; m[15] = fd; return { m: m, e: e, f: f, r: r, u: u, tx: 1, ty: 1 };
     }
     var last = null, dbg = gl.getExtension('WEBGL_debug_renderer_info'), chip = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    /* ---------- the cab ----------
+       Drawn first, with its own near plane and the front slice of the depth range, so nothing behind the dash costs anything. */
+    var cab = null, rear = null, turnB = 0;
+    function cabin(b) { if (cab) return; begin('cab'); cab = { cab: mesh(b.cab.buf, b.cab.n), pane: mesh(b.pane.buf, b.pane.n), back: mesh(b.back.buf, b.back.n), piv: new Float32Array(36), lamp: new Float32Array(12), tint: new Float32Array(12) }; root.Cab.PIVOT.forEach(function (p, i) { cab.piv.set(p, i * 3); }); rear = target(320, 104, true); }
+    function seated() { if (!cab) return false; var q = prog.cab; if (!q.ok) { if (par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false; finish(q, 'cab'); } return pics.uDash !== blank; }
+    function interior(m, eye, f, what) {
+      var q = prog.cab, u = q.u, c = f.cab; gl.useProgram(q.p); gl.uniformMatrix4fv(u.uCab, false, m); gl.uniform4f(u.uCar, c.x, c.z, Math.cos(c.h), Math.sin(c.h)); gl.uniform4f(u.uFit, c.tall, c.shift, what === 'back' ? 0 : c.melt, 0); gl.uniform3fv(u['uPiv[0]'], cab.piv); gl.uniform3fv(u['uRot[0]'], c.rot); gl.uniform1fv(u['uDig[0]'], c.dig); gl.uniform3fv(u.uEye, eye); gl.uniform4f(u.uWarm, c.dials, c.radio, c.meter, 0);
+      for (var i = 0; i < 3; i++) { var l = c.lamps[i]; cab.lamp.set([l.p[0], l.p[1], l.p[2], 0], i * 4); cab.tint.set([l.c[0], l.c[1], l.c[2], 0], i * 4); } gl.uniform4fv(u['uLamp[0]'], cab.lamp); gl.uniform4fv(u['uTint[0]'], cab.tint); elements(cab[what]);
+    }
+    // The mirror over the dash: the street behind, the traffic in it, and whoever is on the back seat.
+    function behind(f) {
+      var c = f.cab, s = Math.sin(c.h), q = Math.cos(c.h), at = [.02, 1.44, .40], asp = rear.w / rear.h, ty = .150, e = view([c.x + at[0] * q + at[2] * s, c.y + at[1], c.z + at[2] * q - at[0] * s], c.h + Math.PI + .02, -.105, 0, ty, asp, .2, 400), l;
+      gl.activeTexture(gl.TEXTURE0 + UNITS.uRear); gl.bindTexture(gl.TEXTURE_2D, null); into(rear.f, rear.w, rear.h); use(e, f, rear.w, rear.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); interior(view(at, Math.PI + .02, -.105, 0, ty, asp, .2, 400).m, at, f, 'back'); l = city(e, 110, 0, 1, f); moving(0, false); if (ground) { gl.useProgram(prog.ground.p); elements(ground); } sky(e, f); lightsOn(l, e, 110, 0, .012);
+    }
     // Where a spot in the city lands on the page: 0 to 1 from the top left, and how far off it is.
     function project(x, y, z) { if (!last) return null; var m = last.m, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < .5) return null; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5, .5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5, w]; }
     // And back: the point on the ground under a spot on the page.
     function pick(u, v) { if (!last) return null; var a = u * 2 - 1, b = 1 - v * 2, l = last, d = [0, 1, 2].map(function (i) { return l.f[i] + l.r[i] * a * l.tx + l.u[i] * b * l.ty; }); if (d[1] > -.01) return null; var t = -l.e[1] / d[1]; return [l.e[0] + d[0] * t, l.e[2] + d[2] * t]; }
-    return { gl: gl, ready: ready, resize: resize, add: add, picture: picture, gates: gates, panel: panel, draw: draw, project: project, pick: pick, clear: clear, stats: stats, cells: cells, movers: movers, chip: chip, soft: /swiftshader|llvmpipe|software|basic render/i.test(chip) };
+    return { gl: gl, cabin: cabin, seated: seated, ready: ready, resize: resize, add: add, picture: picture, gates: gates, panel: panel, draw: draw, project: project, pick: pick, clear: clear, stats: stats, cells: cells, movers: movers, chip: chip, soft: /swiftshader|llvmpipe|software|basic render/i.test(chip) };
   }
   root.Stage = { create: create, LEVELS: LEVELS };
 })(typeof self !== 'undefined' ? self : globalThis);

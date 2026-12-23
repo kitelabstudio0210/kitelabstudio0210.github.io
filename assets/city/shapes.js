@@ -101,6 +101,32 @@
     for (var i = 0; i < N; i++) { var t = i / N * Math.PI, u = (i + 1) / N * Math.PI, p = [mid - Math.cos(t) * hw, sp + Math.sin(t) * hw * arch], r = [mid - Math.cos(u) * hw, sp + Math.sin(u) * hw * arch]; [[p[0], sp], [r[0], sp], r, p].forEach(function (k) { G.v(k[0], k[1], z, 0, 0, 1, k[0] - a, k[1] - c, 1); }); }
   }
 
-  root.Shapes = { Mesh: Mesh, Piece: Piece, KINDS: KINDS, STRIDE: STRIDE, RANGE: RANGE, holed: holed, pane: pane, cross: cross, unit: unit, add: add, sheet: sheet, WHITE: WHITE, IRON: IRON, DARK: DARK, STONE: STONE };
+  /* ---------- clay ----------
+     Hands, heads and clothes are described by distance: f(x, y, z) is how far a spot is from the skin, below zero inside it.
+     The skin is found on a grid and then pulled tight, which joins one round piece to the next the way flesh does.
+     Gives back corners, the way each one faces, how open it lies, and the four-cornered faces between them. */
+  function clay(f, lo, hi, step) {
+    var nx = Math.ceil((hi[0] - lo[0]) / step) + 1, ny = Math.ceil((hi[1] - lo[1]) / step) + 1, nz = Math.ceil((hi[2] - lo[2]) / step) + 1, sx = nx, sy = nx * ny, d = new Float32Array(sy * nz), id = new Int32Array(sy * nz).fill(-1), P = [], N = [], A = [], Q = [], i, j, k, o, c, e = step * .35;
+    for (k = 0, o = 0; k < nz; k++) for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) d[o++] = f(lo[0] + i * step, lo[1] + j * step, lo[2] + k * step);
+    var CO = [0, 1, sx, sx + 1, sy, sy + 1, sy + sx, sy + sx + 1], ED = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    for (k = 0; k < nz - 1; k++) for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) {
+      o = i + j * sx + k * sy; var m = 0; for (c = 0; c < 8; c++) if (d[o + CO[c]] < 0) m++; if (!m || m === 8) continue;
+      var x = 0, y = 0, z = 0, n = 0; for (c = 0; c < 12; c++) { var a = ED[c][0], b = ED[c][1], da = d[o + CO[a]], db = d[o + CO[b]]; if (da < 0 === db < 0) continue; var t = da / (da - db); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++; }
+      x = lo[0] + (i + x / n) * step; y = lo[1] + (j + y / n) * step; z = lo[2] + (k + z / n) * step; var g;
+      for (c = 0; c < 3; c++) { g = unit([f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e)]); if (c === 2) break; var v = Math.max(-step * .6, Math.min(step * .6, f(x, y, z))); x -= g[0] * v; y -= g[1] * v; z -= g[2] * v; }
+      id[o] = P.length; P.push([x, y, z]); N.push(g); var h = step * 3; A.push(Math.max(.28, Math.min(1, .30 + .75 * f(x + g[0] * h, y + g[1] * h, z + g[2] * h) / h)));
+    }
+    function face(a, b, c, d) { if (id[a] >= 0 && id[b] >= 0 && id[c] >= 0 && id[d] >= 0) Q.push([id[a], id[b], id[c], id[d]]); }
+    for (k = 0; k < nz - 1; k++) for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) {
+      o = i + j * sx + k * sy; var s = d[o] < 0; if (j && k && s !== d[o + 1] < 0) face(o - sx - sy, o - sy, o, o - sx); if (i && k && s !== d[o + sx] < 0) face(o - 1 - sy, o - sy, o, o - 1); if (i && j && s !== d[o + sy] < 0) face(o - 1 - sx, o - sx, o, o - 1);
+    }
+    return { p: P, n: N, a: A, q: Q };
+  }
+  // Two distances joined with a soft seam k wide, and how far a spot is from a limb that runs from a to b and changes thickness on the way.
+  function melt(a, b, k) { var h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; }
+  function limb(x, y, z, a, b, r, s) { var bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], px = x - a[0], py = y - a[1], pz = z - a[2], h = (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz); h = h < 0 ? 0 : h > 1 ? 1 : h; px -= bx * h; py -= by * h; pz -= bz * h; return Math.sqrt(px * px + py * py + pz * pz) - r - (s - r) * h; }
+  function egg(x, y, z, c, r) { x = (x - c[0]) / r[0]; y = (y - c[1]) / r[1]; z = (z - c[2]) / r[2]; var k = Math.sqrt(x * x + y * y + z * z), g = Math.sqrt(x * x / (r[0] * r[0]) + y * y / (r[1] * r[1]) + z * z / (r[2] * r[2])); return g < 1e-6 ? -Math.min(r[0], r[1], r[2]) : k * (k - 1) / g; }
+
+  root.Shapes = { Mesh: Mesh, clay: clay, melt: melt, limb: limb, egg: egg, Piece: Piece, KINDS: KINDS, STRIDE: STRIDE, RANGE: RANGE, holed: holed, pane: pane, cross: cross, unit: unit, add: add, sheet: sheet, WHITE: WHITE, IRON: IRON, DARK: DARK, STONE: STONE };
 })(typeof self !== 'undefined' ? self : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Shapes;
