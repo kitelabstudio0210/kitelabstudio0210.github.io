@@ -11,7 +11,7 @@ from PIL import Image
 here = Path(__file__).resolve().parent
 out = here.parent / "assets" / "city"
 fonts = Path(sys.argv[1]).resolve()
-SIZES = {"sheet": (2048, 2048), "rooms": (2048, 1280)}
+SIZES = {"sheet": (2048, 2048), "rooms": (2048, 1536)}
 PAGES = sys.argv[2:] or [*SIZES, "paint", "panels", "dash"]
 
 
@@ -49,7 +49,10 @@ if "sheet" in PAGES:
     im = bleed(im)
     im.save(out / "sheet.webp", quality=76, alpha_quality=70, method=6)
 if "rooms" in PAGES:
-    shoot("rooms", 2048, 1280).convert("RGB").save(out / "rooms.webp", quality=62, method=6)
+    im = shoot("rooms", 2048, 1536).convert("RGB")
+    subprocess.run(["node", str(here / "keepers.js"), "/tmp/keepers.png"], check=True)   # the bottom row: who minds the shops
+    im.paste(Image.open("/tmp/keepers.png").convert("RGB"), (0, 1280))
+    im.save(out / "rooms.webp", quality=66, method=6)
 def drawn(name, swaps=()):
     """A page that draws on canvases itself and hands the result back."""
     page = Path(f"/tmp/art-{name}.html")

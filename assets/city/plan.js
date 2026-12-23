@@ -248,7 +248,7 @@
 
     /* ---------- the Maidan ---------- */
     var M = P.blocks.filter(function (b) { return b.id === 'maidan'; })[0]; P.maidan = M; P.memorial = { x: -61, z: -124 }; P.wheel = { x: -44, z: -45, r: 13 }; P.pitch = { x: -76, z: 14, w: 44, d: 30 }; P.monument = { x: -22, z: 44 };
-    P.solid.push({ x0: -61 - 29, x1: -61 + 29, z0: -124 - 15, z1: -124 + 15, t: 1 }, { x0: -61 - 27, x1: -61 - 5, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -61 + 5, x1: -61 + 27, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -49.5, x1: -38.5, z0: -48.5, z1: -41.5, t: 1 }, { x: P.monument.x, z: P.monument.z, r: 3.4, t: 1 });
+    P.solid.push({ x0: -61 - 29, x1: -61 + 29, z0: -124 - 15, z1: -124 + 15, t: 1 }, { x0: -61 - 27, x1: -61 - 5, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -61 + 5, x1: -61 + 27, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -49.5, x1: -38.5, z0: -48.5, z1: -41.5, t: 1 }, { x0: -40.3, x1: -38.3, z0: -51.7, z1: -49.3, t: 2 }, { x: -36.6, z: -41.4, r: .28, t: 2 }, { x: -36.6, z: -48.6, r: .28, t: 2 }, { x: -51.4, z: -41.4, r: .28, t: 2 }, { x: -51.4, z: -48.6, r: .28, t: 2 }, { x: P.monument.x, z: P.monument.z, r: 3.4, t: 1 });
     [['w', -123, 'strand'], ['e', 1, 'chow']].forEach(function (q) { var s = q[0] === 'e' ? 1 : -1; for (var z = -150; z < 64; z += 24) if (Math.abs(z + 45) > 7) lamp(q[1] - s * .6, z, s, 0, q[2]); });
     for (var lx = -112; lx < -4; lx += 24) { lamp(lx, -157.4, 0, -1, 'south'); lamp(lx, 66.4, 0, 1, 'mg'); }
     // Lamps along the Maidan's paths: up from the Memorial's water, and over from the river to the wheel.
