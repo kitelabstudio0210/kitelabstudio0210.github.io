@@ -32,7 +32,7 @@
     function put(x, z, fn) { cells[cellOf(x, z)].push(fn); }
     P.buildings.forEach(function (o) { put((o.x0 + o.x1) / 2, (o.z0 + o.z1) / 2, function (q) { root.Houses.build(q, o, P); if (o.special) root.Marks.extra(q, o, P); }); });
     P.lamps.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.lamp(q, l); }); }); P.trees.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.tree(q, l); }); }); P.props.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.prop(q, l); }); });
-    P.lines.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.line(q, l); }); }); P.panels.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.gate(q, l); }); }); root.Street.plates(P).forEach(function (l) { put(l.x, l.z, function (q) { root.Street.plate(q, l); }); });
+    P.lines.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.line(q, l); }); }); P.panels.forEach(function (l) { put(l.x, l.z, function (q) { root.Street.gate(q, l); }); }); P.strands.forEach(function (l) { put((l.x0 + l.x1) / 2, l.z, function (q) { root.Street.strand(q, l); }); }); root.Street.plates(P).forEach(function (l) { put(l.x, l.z, function (q) { root.Street.plate(q, l); }); });
     root.Marks.list(P).forEach(function (m) { put(m.x, m.z, m.make); });
     out.push(function () { var g = root.Street.ground(P); return { ground: 1, buf: g.buf.slice(0, g.n * S.STRIDE), n: g.n }; });
     cells.map(function (c, i) { var x = X0 + (i % NX + .5) * CELL, z = Z0 + (Math.floor(i / NX) + .5) * CELL; return { c: c, i: i, d: Math.hypot(x - 80, (z + 75) * 1.25) }; }).sort(function (a, b) { return a.d - b.d; }).forEach(function (e) {
@@ -47,7 +47,7 @@
   function loose(r) { var l = []; if (r.buf) l.push(r.buf); if (r.kinds) { Object.keys(r.kinds).forEach(function (k) { l.push(r.kinds[k].buf); }); l.push(r.glow.buffer, r.glowF.buffer); } return l; }
 
   if (worker) {
-    onmessage = function () { try { var j = jobs(root.Plan.make()); j.forEach(function (f, i) { var r = f(); r.done = i + 1; r.of = j.length; postMessage(r, loose(r)); }); } catch (e) { postMessage({ error: String(e && e.stack || e) }); } };
+    onmessage = function (e) { try { var j = jobs(root.Plan.make(e.data)); j.forEach(function (f, i) { var r = f(); r.done = i + 1; r.of = j.length; postMessage(r, loose(r)); }); } catch (e) { postMessage({ error: String(e && e.stack || e) }); } };
   }
   root.Build = { jobs: jobs, Lamps: Lamps, cellOf: cellOf };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -2,9 +2,10 @@
    can't be taken where they ask, or traffic can't get round a stopped taxi. Takes about twenty-five seconds.
 
    node tools/drive.js            Run it after any change to assets/city/plan.js or sim.js.
-   node tools/drive.js places     Only one part: places, riders or traffic. */
+   node tools/drive.js places     Only one part: places, riders or traffic.
+   node tools/drive.js riders christmas     The same with Park Street dressed up (christmas or newyear). */
 globalThis.Plan = require('../assets/city/plan.js');
-const Sim = require('../assets/city/sim.js'), P = Plan.make(), EAST = Math.PI / 2;
+const Sim = require('../assets/city/sim.js'), P = Plan.make(process.argv[3]), EAST = Math.PI / 2;
 let wrong = 0;
 const only = process.argv[2], part = (name, title) => (!only || only === name) && (console.log(title), true);
 const say = (ok, what) => { if (!ok) wrong++; console.log((ok ? '  ok  ' : 'WRONG ') + what); };

@@ -88,9 +88,13 @@
   ];
   var START = { x: 36, z: -71.6, h: Math.PI / 2 }, TITLE = { x: 63, z: -75 };
 
-  function make() {
+  var PAPER = [[1, .12, .08], [1, .62, .14], [.26, .86, .40], [1, .84, .62], [.30, .52, 1]];   // paper lanterns, lit from inside
+  // Park Street dresses up for Christmas and again for the New Year, by the date in Kolkata: 'christmas', 'newyear' or ''.
+  function season(ms) { var d = new Date(ms + 198e5), n = d.getUTCMonth() * 100 + 100 + d.getUTCDate(); return n >= 1214 && n <= 1226 ? 'christmas' : n > 1226 || n <= 105 ? 'newyear' : ''; }
+
+  function make(party) {
     var rand = rng(1911), r = function (a, b) { return a + (b - a) * rand(); }, pick = function (l) { return l[Math.floor(rand() * l.length)]; };
-    var P = { roads: ROADS, road: ROAD, places: PLACES, start: START, title: TITLE, pave: PAVE, blocks: [], buildings: [], lamps: [], trees: [], props: [], cars: [], lines: [], panels: [], lights: [], solid: [], walks: [], rings: [], nodes: [], bounds: { x0: -350, x1: 190, z0: -190, z1: 176 } };
+    var P = { roads: ROADS, road: ROAD, places: PLACES, start: START, title: TITLE, pave: PAVE, blocks: [], buildings: [], lamps: [], trees: [], props: [], cars: [], lines: [], panels: [], lights: [], solid: [], walks: [], crowds: [], strands: [], party: party || '', rings: [], nodes: [], bounds: { x0: -350, x1: 190, z0: -190, z1: 176 } };
 
     /* ---------- junctions and the graph between them ---------- */
     var V = ROADS.filter(function (q) { return q.v; }), H = ROADS.filter(function (q) { return !q.v; });
@@ -285,7 +289,12 @@
     // Gates of lights, after Chandannagar's panels. art: which picture (see _art/panels.html).
     P.panels.push({ x: TITLE.x, z: TITLE.z, v: 0, half: ROAD.park.hw + PAVE, art: 'title', y: 6.1 });
     P.panels.push({ x: 118, z: -75, v: 0, half: ROAD.park.hw + PAVE, art: 'fare', y: 6.1 }, { x: 34, z: 5, v: 0, half: ROAD.lindsay.hw + PAVE, art: 'fish', y: 6.1 }, { x: 10, z: 112, v: 1, half: ROAD.chow.hw + PAVE, art: 'peacock', y: 6.6 }, { x: 85, z: -118, v: 1, half: ROAD.free.hw + PAVE, art: 'lotus', y: 6.1 }, { x: 134, z: 75, v: 0, half: ROAD.mg.hw + PAVE, art: 'train', y: 6.6 }, { x: 52, z: 150, v: 0, half: ROAD.college.hw + PAVE, art: 'kites', y: 6.1 });
-    var PLIGHT = { title: Y, fare: Y, fish: C, peacock: G, lotus: R, train: B, kites: R };
+    if (P.party) {   // a gate of its own at the Chowringhee end, and paper stars on a wire over both kerbs, from lamp to lamp
+      P.lines = P.lines.filter(function (l) { return l.z !== -75 || Math.abs(l.x - 26.6) > 9; }); P.panels.push({ x: 26.6, z: -75, v: 0, half: ROAD.park.hw + PAVE, art: P.party, y: 6.1 });
+      [-67.65, -82.35].forEach(function (z, s) { [[25, 48.75], [48.75, 72.5], [97.5, 125], [125, 152.5]].forEach(function (e, i) { var l = { x0: e[0], x1: e[1], z: z, y: 5.15, sag: .95, hue: i * 2 + s, stars: [] }; for (var j = i === 1 ? 1 : 0; j < 5; j++) { var t = (j + .5) / 5, x = e[0] + (e[1] - e[0]) * t; l.stars.push([x, l.y - l.sag * (1 - Math.pow(2 * t - 1, 2)), (l.hue + j) % 5]); P.lights.push({ x: x, y: 3.7, z: z, c: PAPER[(l.hue + j) % 5], k: 2.2, r: 9 }); } P.strands.push(l); }); });
+    }
+    [[57.6, -67.0, 0, -1], [106, -83.0, 0, 1], [61, 13.2, 0, -1], [-2.4, -36.6, 1, 0], [-61, -153.4, 0, -1]].forEach(function (s) { prop('balloons', s[0], s[1], s[2], s[3], .8, .8, { caps: !!P.party }); P.lights.push({ x: s[0] + s[2] * 1.2, y: 3.2, z: s[1] + s[3] * 1.2, c: WARM, k: 1.6, r: 8 }); });
+    var PLIGHT = { title: Y, fare: Y, fish: C, peacock: G, lotus: R, train: B, kites: R, christmas: R, newyear: Y };
     P.panels.forEach(function (p) { var c = PLIGHT[p.art]; [-6, 0, 6].forEach(function (u) { [-1, 1].forEach(function (s) { P.lights.push({ x: p.x + (p.v ? u : s * 1.2), y: 8.6, z: p.z + (p.v ? s * 1.2 : u), c: c, k: p.art === 'title' ? 13 : 9, r: 26 }); }); }); [-1, 1].forEach(function (s) { var d = s * (p.half - 1.5); P.solid.push({ x: p.x + (p.v ? d : 0), z: p.z + (p.v ? 0 : d), r: .5, t: 2 }); }); });
 
     /* ---------- light from shops, signs and garlands ---------- */
@@ -318,6 +327,8 @@
       var out = []; for (var i = 0; i < p.length; i++) { var a = p[(i + p.length - 1) % p.length], b = p[i], d = p[(i + 1) % p.length], la = Math.hypot(a[0] - b[0], a[1] - b[1]), ld = Math.hypot(d[0] - b[0], d[1] - b[1]), k = Math.min(c, la / 2, ld / 2), s = [b[0] + (a[0] - b[0]) / la * k, b[1] + (a[1] - b[1]) / la * k], e = [b[0] + (d[0] - b[0]) / ld * k, b[1] + (d[1] - b[1]) / ld * k]; for (var j = 0; j <= 6; j++) { var t = j / 6, u = 1 - t; out.push([u * u * s[0] + 2 * u * t * b[0] + t * t * e[0], u * u * s[1] + 2 * u * t * b[1] + t * t * e[1]]); } }
       return out;
     }
+    // An evening crowd on Park Street, on both sides of each block of it. n: how many parties, of one to four people each.
+    [-65.6, -84.4].forEach(function (z) { [[23.5, 76.5, 9], [93.5, 158, 8]].forEach(function (e) { P.crowds.push({ path: [[e[0], z - .15], [e[1], z - .15], [e[1], z + .15], [e[0], z + .15]], n: e[2] }); }); });
     // Ground plans read anticlockwise from above: along the south side eastwards, then north. The block stays on the left.
     P.blocks.forEach(function (b) {
       if (b.kind === 'city') { P.rings.push({ id: b.id, path: ring(b.x0, b.x1, b.z0, b.z1, b.id === 'bw' || b.id === 'be' ? 2.4 : 3.6, 6), n: b.id[0] === 'b' ? 4 : 5 }); P.walks.push({ id: b.id, path: ring(b.x0, b.x1, b.z0, b.z1, -2.75, 1.5), n: Math.round((STREET[b.sides.s].walkers + STREET[b.sides.n].walkers + STREET[b.sides.e].walkers + STREET[b.sides.w].walkers) * .72) }); }
@@ -332,6 +343,6 @@
     return P;
   }
 
-  root.Plan = { make: make, rng: rng, SHEET: SHEET, STREET: STREET, ROADS: ROADS, ROAD: ROAD, PLACES: PLACES, UPLIGHT: UPLIGHT, BOARDLIGHT: BOARDLIGHT, SHOPLIGHT: SHOPLIGHT, HUE: [R, Y, G, B], PAVE: PAVE, DEEP: DEEP };
+  root.Plan = { make: make, season: season, PAPER: PAPER, rng: rng, SHEET: SHEET, STREET: STREET, ROADS: ROADS, ROAD: ROAD, PLACES: PLACES, UPLIGHT: UPLIGHT, BOARDLIGHT: BOARDLIGHT, SHOPLIGHT: SHOPLIGHT, HUE: [R, Y, G, B], PAVE: PAVE, DEEP: DEEP };
 })(typeof self !== 'undefined' ? self : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Plan;

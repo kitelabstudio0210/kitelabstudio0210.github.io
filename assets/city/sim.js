@@ -26,6 +26,11 @@
     { who: 'Two students', kind: 'kurta', ask: 'We have forty rupees and an exam.', bye: 'We will pass, thanks to you.' }, { who: 'The drummer', kind: 'bag', ask: 'Mind the bumps, the drum is older than me.', bye: 'Listen for me at midnight.' },
     { who: 'Aunt Leela', kind: 'sari', ask: 'You drive like my brother. That is not praise.', bye: 'Hm. Better than my brother.' }, { who: 'Night editor', kind: 'man', ask: 'The front page is not written yet. Go.', bye: 'You are the headline now.' }
   ];
+  // Only about while Park Street has its Christmas and New Year lights up.
+  var FEAST = {
+    christmas: [{ who: 'Father Christmas', kind: 'man', a: [.50, .012, .025], kit: 1, ask: 'Eleven streets to go and the reindeer are stuck at Howrah.', bye: 'You are on the good list.' }, { who: 'Mrs D’Cruz', kind: 'sari', ask: 'Twelve plum cakes on my lap, so no sudden brakes.', bye: 'Take a slice for the road.' }, { who: 'The tenor', kind: 'kurta', ask: 'Midnight Mass, and I am the only tenor.', bye: 'If it sounds thin, blame the traffic.' }],
+    newyear: [{ who: 'Mr Roy', kind: 'man', kit: 1, ask: 'I am giving up taxis for the New Year. This is my last one.', bye: 'Same time tomorrow?' }, { who: 'Mrs D’Cruz', kind: 'sari', ask: 'One plum cake left. Drive as if it were a baby.', bye: 'Happy New Year. Have a slice.' }]
+  };
 
   function create(P, opt) {
     opt = opt || {}; var rand = Plan.rng(opt.seed || 11), emit = opt.on || function () {}, calm = !!opt.calm, PLACES = Plan.PLACES;
@@ -135,8 +140,18 @@
     var folk = [], DOGC = [[.30, .16, .07], [.06, .045, .035], [.42, .36, .28], [.20, .12, .07]];
     // One in three has an umbrella up: black mostly, and then every colour.
     var CLOTHS = [[.018, .018, .022], [.018, .018, .022], [.02, .04, .13], [.018, .018, .022], [.34, .02, .03], [.46, .26, .02], [.02, .17, .14], [.36, .06, .20]];
-    function shelter(q, k) { if (q.kind !== 'dog' && q.kind !== 'bag' && q.kind !== 'porter' && q.seed < k) { q.brolly = true; q.d = CLOTHS[Math.floor(q.seed * 977) % CLOTHS.length]; } return q; }
+    function shelter(q, k) { if (!P.party && q.kind !== 'dog' && q.kind !== 'bag' && q.kind !== 'porter' && q.seed < k) { q.brolly = true; q.d = CLOTHS[Math.floor(q.seed * 977) % CLOTHS.length]; } return q; }
     P.walks.forEach(function (w) { var t = new Track(w.path), n = calm ? Math.ceil(w.n / 2) : w.n; for (var i = 0; i < n; i++) { var dog = rand() < .045, q = person(dog ? 'dog' : pick(w.id === 'station' ? ['man', 'porter', 'bag', 'kurta', 'sari', 'porter', 'bag'] : ['man', 'man', 'kurta', 'sari', 'bag']), 0, 0, 0); q.track = t; q.s = t.len * (i + rand()) / n; q.dir = rand() < .5 ? -1 : 1; q.pace = dog ? r(1.3, 2.3) : r(.85, 1.55); q.off = r(-1.15, 1.15) * (/bridge|station/.test(w.id) ? .6 : 1); if (dog) { q.a = pick(DOGC); } if (q.kind === 'porter') { q.a = [.50, .025, .03]; q.b = [.44, .40, .32]; q.off = -.4; } folk.push(shelter(q, .36)); } });
+    // Out for the evening on Park Street: friends, couples and families, walking in step. kit: 1 a red cap, 2 a balloon.
+    var KID = [[.60, .05, .06], [.05, .22, .50], [.62, .42, .04], [.06, .36, .22], [.52, .12, .36], [.62, .60, .55]], AIR = [[.62, .03, .05], [.03, .18, .60], [.66, .44, .03], [.04, .42, .16], [.62, .12, .38], [.66, .24, .03]], OUT = [['man', 'sari'], ['man', 'sari', 'kid'], ['kurta', 'man', 'man'], ['man'], ['sari', 'kid'], ['kurta', 'man'], ['sari', 'sari'], ['man', 'kid', 'sari', 'kid'], ['kurta', 'sari']];
+    (function () {
+      var keep = rand; rand = Plan.rng(2612); P.crowds.forEach(function (w, k) {
+        var t = new Track(w.path), n = calm ? Math.ceil(w.n / 2) : w.n;
+        for (var i = 0; i < n; i++) { var s = t.len * (i + .15 + rand() * .7) / n, dir = rand() < .5 ? -1 : 1, pace = r(.62, 1.02), set = OUT[(i * 4 + k * 2 + 1) % OUT.length], mid = r(-.75, .75); set.forEach(function (m, j) { var kid = m === 'kid', q = person(kid ? pick(['man', 'kurta']) : m, 0, 0, 0); q.track = t; q.s = s + r(-.16, .16); q.dir = dir; q.pace = pace; q.off = mid + (j - (set.length - 1) / 2) * .56; if (kid) { q.size = r(.56, .70); q.a = pick(KID); q.kid = true; if (rand() < .6) { q.kit = 2; q.d = pick(AIR); } } folk.push(shelter(q, .3)); }); }
+      });
+      if (P.party) folk.forEach(function (q) { if (/dog|porter/.test(q.kind)) return; var near = Math.abs(q.track ? q.track.p[0][1] + 75 : 99) < 14; if (rand() < (q.kid ? .75 : near ? .38 : .09) * (P.party === 'christmas' ? 1 : .5)) q.kit = (q.kit || 0) + 1; });
+      P.props.forEach(function (p) { if (p.kind !== 'balloons') return; var x = p.x + p.nz * .62 + p.nx * .1, z = p.z - p.nx * .62 + p.nz * .1, q = person(pick(['man', 'kurta']), x, z, Math.atan2(p.nx, p.nz)); q.home = [x, z]; q.off = 0; if (p.caps) q.kit = 1; folk.push(q); }); rand = keep;
+    })();
     P.props.forEach(function (p) { if ((p.kind === 'stall' || p.kind === 'fair') && rand() < (p.kind === 'fair' ? .95 : .52)) { var n = p.kind === 'fair' ? 2 : rand() < .3 ? 2 : 1; for (var i = 0; i < n; i++) { var u = (i - (n - 1) / 2) * .8 + r(-.2, .2), px = p.nx || 0, pz = p.nz || 0, x = p.x + px * 1.55 + pz * u, z = p.z + pz * 1.55 - px * u, q = person(pick(['man', 'kurta', 'sari', 'sari', 'man']), x, z, Math.atan2(-px, -pz)); if (!free(x, z, .25)) continue; q.home = [x, z]; q.off = 0; folk.push(shelter(q, .12)); } } });
     function walk(q, dt, fast) {
       var px, pz, h = q.h; if (q.track) { q.s += q.dir * q.pace * dt * (1 + q.up); q.track.at(q.s, A); q.track.at(q.s + q.dir * .8, B); var dx = B[0] - A[0], dz = B[1] - A[1], l = Math.hypot(dx, dz) || 1; px = A[0] + dz / l * q.off * q.dir; pz = A[1] - dx / l * q.off * q.dir; h = Math.atan2(dx, dz); q.go = 1; q.phase += dt * q.pace * (q.kind === 'dog' ? 7.2 : 4.6) * (1 + q.up); } else { px = q.home[0]; pz = q.home[1]; q.go = 0; }
@@ -208,10 +223,10 @@
     var story = opt.story || 0, KERB = []; // spots on the pavement where somebody can stand and wave
     P.roads.forEach(function (q) { if (q.id === 'lane' || q.id === 'strand') return; for (var u = q.from + 22; u < q.to - 18; u += 9) [-1, 1].forEach(function (s) { var x = q.v ? q.at + s * (q.hw + .75) : u, z = q.v ? u : q.at + s * (q.hw + .75); if (x > -118 && P.nodes.every(function (n) { return Math.hypot(n.x - x, n.z - z) > 17; }) && free(x, z, .5) && height(x, z) > 0 && P.cars.every(function (c) { return Math.hypot(c.x - x, c.z - z) > 4.2; })) KERB.push({ x: x, z: z, h: Math.atan2(q.v ? -s : 0, q.v ? 0 : -s) }); }); });
     W.fare = null; W.waiting = []; W.leaving = [];
-    function wait(R, k) { var q = person(R.kind, k.x, k.z, k.h); q.y = .16; q.size = 1; q.who = R.who; q.ask = R.ask; q.bye = R.bye; q.to = R.to; q.kerb = k; q.wave = 1; q.a = R.a || q.a; q.story = !!R.key; W.waiting.push(q); return q; }
+    function wait(R, k) { var q = person(R.kind, k.x, k.z, k.h); q.y = .16; q.size = 1; q.who = R.who; q.ask = R.ask; q.bye = R.bye; q.to = R.to; q.kerb = k; q.wave = 1; q.a = R.a || q.a; q.kit = R.kit; q.story = !!R.key; W.waiting.push(q); return q; }
     function places(x, z, lo, hi) { return KERB.filter(function (k) { var d = Math.hypot(k.x - x, k.z - z); return d > lo && d < hi && W.waiting.every(function (w) { return Math.hypot(w.x - k.x, w.z - k.z) > 20; }); }); }
     function call(first) {
-      while (W.waiting.length < 4) { var led = W.waiting.some(function (w) { return w.story; }) || W.fare && W.fare.story, R, k; if (!led && story < RIDERS.length) { R = Object.assign({ key: 1 }, RIDERS[story]); var ahead = places(T.x, T.z, 30, 110); if (first) ahead = KERB.filter(function (q) { return q.z > -75 && q.z < -60 && q.x > 62 && q.x < 74; }); k = ahead.length ? first ? ahead[0] : pick(ahead) : pick(KERB); } else { R = Object.assign({}, pick(MORE)); if (W.waiting.some(function (w) { return w.who === R.who; })) continue; var ks = places(T.x, T.z, 45, 400); if (!ks.length) return; k = pick(ks); var far = Object.keys(SPOTS).filter(function (s) { return Math.hypot(SPOTS[s].x - k.x, SPOTS[s].z - k.z) > 90; }); R.to = pick(far); } wait(R, k); }
+      while (W.waiting.length < 4) { var led = W.waiting.some(function (w) { return w.story; }) || W.fare && W.fare.story, R, k; if (!led && story < RIDERS.length) { R = Object.assign({ key: 1 }, RIDERS[story]); var ahead = places(T.x, T.z, 30, 110); if (first) ahead = KERB.filter(function (q) { return q.z > -75 && q.z < -60 && q.x > 62 && q.x < 74; }); k = ahead.length ? first ? ahead[0] : pick(ahead) : pick(KERB); } else { R = Object.assign({}, P.party && rand() < .5 ? pick(FEAST[P.party]) : pick(MORE)); if (W.waiting.some(function (w) { return w.who === R.who; })) continue; var ks = places(T.x, T.z, 45, 400); if (!ks.length) return; k = pick(ks); var far = Object.keys(SPOTS).filter(function (s) { return Math.hypot(SPOTS[s].x - k.x, SPOTS[s].z - k.z) > 90; }); R.to = pick(far); } wait(R, k); }
     }
     function fares(dt) {
       var f = W.fare, door = [T.x - Math.cos(T.h) * 1.25 - Math.sin(T.h) * .7, T.z + Math.sin(T.h) * 1.25 - Math.cos(T.h) * .7];

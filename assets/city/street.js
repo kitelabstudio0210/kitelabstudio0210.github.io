@@ -106,6 +106,11 @@
       T.col([.52, .32, .02], 1, 0).box(-1.2, 1.2, 0, 1.0, -1.1, 1.1, 'b'); T.col([.05, .13, .30], 1, 0).box(-1.2, 1.2, 2.15, 2.5, -1.1, 1.1, ''); T.col([.52, .32, .02], 1, 0); [[-1.1, 1.0], [1.1, 1.0], [-1.1, -1.0], [1.1, -1.0]].forEach(function (e) { T.box(e[0] - .1, e[0] + .1, 1.0, 2.15, e[1] - .1, e[1] + .1, 'tb'); }); T.col([.10, .09, .08], 1, 0).box(-1.5, 1.5, 2.5, 2.62, -1.45, 1.5, ''); S.pane(q, -1.0, 1.0, 1.0, 2.15, 1.06, 26, .3, 0, 0); T.col([.16, .10, .05], 1, 0).box(-1.2, 1.2, .98, 1.04, 1.1, 1.36, '');
       q.sheet.col([1, 1, 1], .7).mat(0).ext(.22, 0, 1); q.sheet.pic('stn0', -1.45, 1.45, 2.66, 3.39, 1.42); q.sheet.quad([1.45, 2.66, -1.40], [-1.45, 2.66, -1.40], [-1.45, 3.39, -1.40], [1.45, 3.39, -1.40], [0, 0, -1], S.sheet('stn0')); q.sheet.ext(0); T.col([.05, .05, .06], 1, 0).box(-1.5, 1.5, 2.62, 3.43, -1.38, 1.40, 'b'); q.bulb(0, 2.35, 1.3, .9, [1, .74, .42], .7);
     }
+    else if (p.kind === 'balloons') { // a balloon seller's pole, and in December red caps lower down
+      var A = [[.60, .025, .04], [.025, .14, .50], [.62, .38, .02], [.03, .34, .13], [.56, .09, .32], [.60, .18, .02], [.28, .07, .44]], Q = Plan.rng(p.seed * 1e6 | 0); F.col(BAMBOO, 1, 0).rod([0, 0, 0], [0, 2.7, 0], .03);
+      for (i = 0; i < 17; i++) { var g = i * 2.4, e = i > 14 ? .12 : .20 + .50 * ((i * 5 % 8) / 7), b = .19 + Q() * .055, y = 2.12 + i * .078 + Q() * .1, x = Math.cos(g) * e, z = Math.sin(g) * e; F.col([.30, .30, .30], 1, 0).rod([0, 1.55, 0], [x, y - b * 1.1, z], .004, .6); T.col(A[i % 7], 1, 2).lathe(x, z, [[.012, y - b * 1.25], [b * .36, y - b * .98], [b * .74, y - b * .60], [b * .96, y - b * .16], [b, y + b * .16], [b * .88, y + b * .54], [b * .58, y + b * .86], [.001, y + b * 1.02]], 12); }
+      if (p.caps) for (i = 0; i < 9; i++) { g = i * 2.1; e = .13; y = 1.02 + i * .075; x = Math.cos(g) * e; z = Math.sin(g) * e; T.col([.46, .015, .025], 1, 0).lathe(x, z, [[.10, y], [.06, y + .15], [.001, y + .27]], 7); T.col([.72, .70, .66], 1, 0).lathe(x, z, [[.112, y - .035], [.112, y + .03]], 7); }
+    }
     else if (p.kind === 'fair') { // a striped booth with prizes and bulbs round the front
       var c = CLOTH[p.tint % 6], d = CLOTH[(p.tint + 3) % 6]; T.col(c, 1, 1).ext(p.seed); T.box(-1.6, 1.6, 0, .95, -.1, .9, 'b'); T.box(-1.6, 1.6, .95, 2.6, -1.1, -1.0, ''); T.mat(0).ext(0); q.sheet.col([1, 1, 1]).mat(0).ext(.22).pic('goods' + p.ware, -1.55, 0, 1.0, 2.5, -.96); q.sheet.pic('goods' + (p.ware + 3) % 8, 0, 1.55, 1.0, 2.5, -.96); T.col(d, 1, 1).ext(p.seed); [[0, 1], [1, -1]].forEach(function (s) { T.quad([-1.8 * s[1], 2.55, 1.3 * s[1]], [1.8 * s[1], 2.55, 1.3 * s[1]], [0, 3.7, 0], [0, 3.7, 0], S.unit([0, .8, s[1]]), [0, 0, 3.6, 1.8], .85, 1); T.quad([1.8 * s[1], 2.55, 1.3 * s[1]], [1.8 * s[1], 2.55, -1.3 * s[1]], [0, 3.7, 0], [0, 3.7, 0], S.unit([s[1], .8, 0]), [0, 0, 2.6, 1.8], .85, 1); }); T.mat(0).ext(0);
       for (var i = 0; i <= 12; i++) q.bulb(-1.8 + i * .3, 2.5, 1.32, .15, Plan.HUE[i % 4], 1.9, .1 + i / 15); [-1.55, 1.55].forEach(function (x) { F.col(BAMBOO, 1, 0).rod([x, 0, .85], [x, 2.6, 1.2], .04); }); q.bulb(0, 2.35, .4, 1.3, [1, .74, .42], 1.0);
@@ -127,6 +132,12 @@
       else if (l.hue % 2) for (i = 1; i < n; i++) for (var j = 0; j < 7; j++) q.bulb(-w + i * d, l.y - .28 - j * .27, 0, .14, j % 2 ? a : c, 1.8, .15 + j / 9);
     }
   }
+  // Paper stars on a sagging wire along the kerb. Each hangs a little askew, so some face you whichever way you go.
+  function strand(q, l) {
+    var F = q.thingF, len = l.x1 - l.x0, n = Math.round(len / .6), px, py; q.at(l.x0, 0, l.z, 1, 0);
+    for (var i = 0; i <= n; i++) { var t = i / n, x = len * t, y = l.y - l.sag * (1 - Math.pow(2 * t - 1, 2)); if (i % 3 === 0 || i === n) { if (i) F.col([.02, .02, .02], 1, 0).rod([px, py + .04, 0], [x, y + .04, 0], .010); px = x; py = y; } q.bulb(x, y, 0, .13, [1, .74, .42], 1.5, .1 + .8 * ((i * 7) % 11) / 11); }
+    l.stars.forEach(function (s, i) { var a = (i % 2 ? .5 : -.35) + l.hue * .05, r = i % 2 ? .40 : .52; q.at(s[0], 0, l.z, Math.sin(a), Math.cos(a)); F.col([.02, .02, .02], 1, 0).rod([0, s[1], 0], [0, s[1] - .3, 0], .008); star(q, 0, s[1] - .3 - r, 0, r, Plan.PAPER[s[2]], .40); });
+  }
   // The bamboo towers that hold a gate of lights. The lit panel itself is drawn by the stage.
   function gate(q, p) {
     if (p.v) q.at(p.x, .16, p.z, 1, 0); else q.at(p.x, .16, p.z, 0, 1); var F = q.thing, w = p.half, top = p.art === 'title' ? 14.6 : 12.4; [-1, 1].forEach(function (s) { var x0 = s * (w - 2.6), x1 = s * (w - .5); F.col(BAMBOO, .55, 0); [x0, x1].forEach(function (x) { [-.55, .55].forEach(function (z) { F.rod([x, 0, z], [x, top, z], .05, .8); }); }); for (var y = 1.4; y < top; y += 1.7) { [-.55, .55].forEach(function (z) { q.thingF.col(BAMBOO, .5, 0).rod([x0, y, z], [x1, y, z], .035); q.thingF.rod([x0, y, z], [x1, y + 1.7, z], .028); }); q.thingF.rod([x0, y, -.55], [x0, y, .55], .03); q.thingF.rod([x1, y, -.55], [x1, y, .55], .03); } });
@@ -136,6 +147,6 @@
   function plates(P) { var N = { chow: 0, park: 1, mg: 2, college: 3, strand: 4 }, out = []; P.blocks.forEach(function (b) { if (b.kind !== 'city') return; [['s', b.x0 + 1.2, b.z0 + .5, 0, -1], ['n', b.x1 - 1.2, b.z1 - .5, 0, 1], ['w', b.x0 + .5, b.z1 - 1.6, -1, 0], ['e', b.x1 - .5, b.z0 + 1.6, 1, 0]].forEach(function (f) { var n = N[b.sides[f[0]]]; if (n !== undefined) out.push({ x: f[1], z: f[2], nx: f[3], nz: f[4], k: n }); }); }); return out; }
   function plate(q, p) { q.at(p.x, .16, p.z, -p.nz, p.nx); q.thingF.col([.10, .12, .16], 1, 0).rod([0, 0, -.04], [0, 2.9, -.04], .035); q.thingF.box(-.72, .72, 2.36, 2.84, -.03, .0, ''); q.sheetF.col([1, 1, 1]).mat(0).ext(.12).pic('name' + p.k, -.70, .70, 2.38, 2.82, .008); }
 
-  root.Street = { ground: ground, lamp: lamp, tree: tree, prop: prop, line: line, gate: gate, plates: plates, plate: plate, star: star, umbrella: umbrella, wheel: wheel, canopy: canopy, BAMBOO: BAMBOO, WOOD: WOOD, TIN: TIN };
+  root.Street = { ground: ground, lamp: lamp, tree: tree, prop: prop, line: line, strand: strand, gate: gate, plates: plates, plate: plate, star: star, umbrella: umbrella, wheel: wheel, canopy: canopy, BAMBOO: BAMBOO, WOOD: WOOD, TIN: TIN };
 })(typeof self !== 'undefined' ? self : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Street;

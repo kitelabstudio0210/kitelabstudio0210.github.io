@@ -4,13 +4,22 @@
   'use strict';
   function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
   var HORNS = { me: [392, 494, .5, 'sawtooth'], amby: [370, 466, .36, 'sawtooth'], hatch: [440, 554, .26, 'square'], auto: [660, 0, .13, 'square'], bus: [311, 392, .6, 'sawtooth'], mini: [349, 523, .34, 'sawtooth'] };
-  // The radio plays one tune, made for this street: Khamaj, six beats to the bar, on a dotara.
+  // The radio's own tune, made for this street: Khamaj, six beats to the bar, on a dotara.
   // Steps above middle Sa in semitones; a dash holds, a dot rests. Two notes to the beat.
   var TUNE = ('7 - 9 10 9 7  5 - 4 5 7 -  4 - 5 4 2 0  2 - - . 0 2  4 - 5 7 9 -  10 9 7 5 4 5  7 - 5 4 2 4  0 - - - . . ' +
     '7 - 9 11 12 -  14 - 12 11 12 -  10 - 9 7 9 10  9 7 - - 5 7  4 - 5 7 10 9  7 5 4 - 2 0  2 4 5 4 2 -  0 - - - . . ').trim().split(/\s+/);
+  // Old songs for the end of the year, all long out of copyright, on the same strings. Auld Lang Syne is the one
+  // everybody in Kolkata knows as Tagore's "Purano shei diner katha", so it comes round all year.
+  // Each: steps to the bar, seconds a step, semitones up, the notes.
+  var SONGS = {
+    own: [6, .341, 0, TUNE], pause: [6, .341, 0, '. '.repeat(48).trim().split(' ')],
+    silent: [6, .345, 0, '7 - - 9 7 -  4 - - - - -  7 - - 9 7 -  4 - - - - -  14 - - - 14 -  11 - - - - -  12 - - - 12 -  7 - - - - -  9 - - - 9 -  12 - - 11 9 -  7 - - 9 7 -  4 - - - - -  9 - - - 9 -  12 - - 11 9 -  7 - - 9 7 -  4 - - - - -  14 - - - 14 -  17 - - 14 11 -  12 - - - - -  16 - - - - -  12 - 7 - 4 -  7 - - 5 2 -  0 - - - - -  0 - - . . .'.split(/\s+/)],
+    jingle: [8, .172, 12, '4 - 4 - 4 - - -  4 - 4 - 4 - - -  4 - 7 - 0 - - 2  4 - - - - - - -  5 - 5 - 5 - - 5  5 - 4 - 4 - 4 4  4 - 2 - 2 - 4 -  2 - - - 7 - - -  4 - 4 - 4 - - -  4 - 4 - 4 - - -  4 - 7 - 0 - - 2  4 - - - - - - -  5 - 5 - 5 - - 5  5 - 4 - 4 - 4 4  7 - 7 - 5 - 2 -  0 - - - - - . .'.split(/\s+/)],
+    purano: [8, .285, 12, '. . . . . . -5 -  0 - - 0 0 - 4 -  2 - - 0 2 - 4 -  0 - - 0 4 - 7 -  9 - - - - - 9 -  7 - - 4 4 - 0 -  2 - - 0 2 - 4 -  0 - - -3 -3 - -5 -  0 - - - - - 9 -  7 - - 4 4 - 0 -  2 - - 0 2 - 9 -  7 - - 4 4 - 7 -  9 - - - - - 12 -  7 - - 4 4 - 0 -  2 - - 0 2 - 4 -  0 - - -3 -3 - -5 -  0 - - - - - . .'.split(/\s+/)]
+  }, LISTS = { '': ['own', 'own', 'pause', 'purano', 'pause'], christmas: ['jingle', 'jingle', 'pause', 'silent', 'own', 'pause'], newyear: ['purano', 'pause', 'own', 'jingle', 'pause'] };
 
   function create(opt) {
-    var ac = opt && opt.context || null, out, bus, eng, hiss, wet, rain, slide, fair, radio, on = true, shut = false, noise, t0 = 0, S = { gear: 0, rpm: 900, beat: 0, next: 0, note: 0, far: 0, tune: 0 };
+    var ac = opt && opt.context || null, out, bus, eng, hiss, wet, rain, slide, fair, radio, on = true, shut = false, noise, t0 = 0, S = { list: LISTS[''], song: 0, gear: 0, rpm: 900, beat: 0, next: 0, note: 0, far: 0, tune: 0 };
     function node(kind, set, to) { var n = ac['create' + kind](); for (var k in set) if (n[k] && n[k].setValueAtTime) n[k].value = set[k]; else n[k] = set[k]; if (to) n.connect(to); return n; }
     function gain(v, to) { return node('Gain', { gain: v }, to); }
     function sample(secs, fn) { var b = ac.createBuffer(1, Math.ceil(ac.sampleRate * secs), ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = fn(i / ac.sampleRate, i); return b; }
@@ -60,9 +69,10 @@
     function string(n, at, v) { var g = gain(v, radio.f), s = node('BufferSource', { buffer: pluck(n) }, g), f = 196 * Math.pow(2, n / 12); s.playbackRate.value = f * (Math.floor(ac.sampleRate / f) - .48) / ac.sampleRate; s.start(at); }
     function song() {
       while (S.tune < ac.currentTime + .3) {
-        var t = S.tune, i = S.note, L = TUNE.length, n = TUNE[i % L], pass = Math.floor(i / L) % 3, rest = pass === 2; if (!rest && n !== '-' && n !== '.') string(+n, t + Math.random() * .012, .5 * (i % 6 === 0 ? 1.1 : .85));
-        if (i % 6 === 0) { string(-12, t, .34); tone({ f: 98, to: 82, d: .3, v: .17, at: t, out: radio.f }); } if (i % 6 === 3) string(-5, t, .24); if (i % 6 === 4 || i % 12 === 2) puff({ f: 760, q: 5, d: .07, v: .20, at: t, out: radio.f }); if (i % 12 === 0) [0, 7].forEach(function (d) { tone({ f: 196 * Math.pow(2, d / 12 - 1), d: 2.6, a: .7, v: .035, type: 'triangle', at: t, out: radio.f }); });
-        S.note++; S.tune += 60 / 88 / 2;
+        var q = SONGS[S.list[S.song % S.list.length]], t = S.tune, i = S.note, n = q[3][i], six = q[0] === 6, b = i % q[0]; if (n !== '-' && n !== '.') string(+n + q[2], t + Math.random() * .012, .5 * (b === 0 ? 1.1 : .85) * (q[2] ? .8 : 1));
+        if (b === 0) { string(-12, t, .34); tone({ f: 98, to: 82, d: .3, v: .17, at: t, out: radio.f }); } if (b === (six ? 3 : 4)) string(-5, t, .24); if (six ? b === 4 || i % 12 === 2 : b % 4 === 2) puff({ f: 760, q: 5, d: .07, v: .20, at: t, out: radio.f }); if (q === SONGS.jingle && !(b % 2)) bell(2637, .16, .035, t, radio.f);
+        if (i % (six ? 12 : 16) === 0) [0, 7].forEach(function (d) { tone({ f: 196 * Math.pow(2, d / 12 - 1), d: 2.6, a: .7, v: .035, type: 'triangle', at: t, out: radio.f }); });
+        S.tune += q[1]; if (++S.note >= q[3].length) { S.note = 0; S.song++; }
       }
     }
 
@@ -74,7 +84,7 @@
       set(eng.s.playbackRate, S.rpm / 60 * 2 / 31, .04); set(eng.f.frequency, 300 + S.rpm * .22 + (s.gas || 0) * 380); set(eng.g.gain, live * (.13 + (s.gas || 0) * (.17 - v * .0035) + v * .001) * (S.lull > 0 ? .45 : 1), .06);
       set(hiss.g.gain, live * cl(v / 26, 0, 1) * (s.rough ? .20 : .09)); set(hiss.f.frequency, (s.rough ? 240 : 380) + v * 26); set(wet.gain, live * cl(v / 24, 0, 1) * .032); set(slide.g.gain, live * cl(((s.slip || 0) - 1.6) / 6, 0, 1) * .24, .05); set(rain.gain, (s.rain || 0) * .022, .4);
       var near = cl(1 - (s.fair === undefined ? 999 : s.fair) / 130, 0, 1); set(fair.g.gain, near * near * .5, .3); set(fair.f.frequency, 380 + near * near * 5200, .3); if (near > 0) dhak(); else S.next = ac.currentTime + .1;
-      set(radio.g.gain, live && s.radio ? .36 * (1 - near * .8) : 0, .6); if (live && s.radio) song(); else S.tune = ac.currentTime + .1;
+      if (s.party) S.list = LISTS[s.party]; set(radio.g.gain, live && s.radio ? .36 * (1 - near * .8) : 0, .6); if (live && s.radio) song(); else S.tune = ac.currentTime + .1;
       // Somebody is always hooting somewhere.
       S.far -= dt; if (S.far < 0 && s.city) { S.far = 2.5 + Math.random() * 6; toot(['amby', 'hatch', 'auto', 'bus'][Math.floor(Math.random() * 4)], Math.random() * 2 - 1, .016 + Math.random() * .02); }
     }

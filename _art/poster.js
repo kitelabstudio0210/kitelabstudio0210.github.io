@@ -19,7 +19,8 @@ const server = http.createServer((q, r) => {
       window.requestAnimationFrame = f => { queue.push([++id, f]); if (!window.__hub) setTimeout(() => { const l = queue; queue = []; l.forEach(e => e[1](real())); }, 0); return id; }; window.cancelAnimationFrame = i => { queue = queue.filter(e => e[0] !== i); };
       performance.now = () => window.__hub ? now : real(); window.pump = n => { while (n--) { now += 1000 / 30; const l = queue; queue = []; l.forEach(e => e[1](now)); } };
     });
-    await page.goto('http://localhost:' + server.address().port + '/'); await page.waitForFunction('window.__hub', null, { timeout: 60000 });
+    // An ordinary evening, without the Christmas lights.
+    await page.goto('http://localhost:' + server.address().port + '/?day=2027-03-01'); await page.waitForFunction('window.__hub', null, { timeout: 60000 });
     await page.addStyleTag({ content: 'body>*:not(#city){display:none!important}' });
     await page.evaluate(n => { const S = __hub.S, draw = S.draw; let last; S.draw = f => { last = f; }; pump(n); S.draw = draw; last.cube = 6; draw(last); draw(last); last.cube = 1; pump(1); S.gl.finish(); }, Math.round(secs * 30));
     await page.screenshot({ path: path.join(OUT, name + '.png') }); console.log(name, 'done'); await ctx.close();

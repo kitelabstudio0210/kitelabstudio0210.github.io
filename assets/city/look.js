@@ -217,13 +217,15 @@ vec3 c=vC*l*vA+sheen(reflect(-V,n),3.)*.03;o=vec4(haze(c,vP),1.);}`.replace('mix
   var V_WALK = HEAD + FRAME + `
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aN;layout(location=3)in vec4 aC;layout(location=5)in vec4 aX;
 layout(location=6)in vec4 iA;layout(location=7)in vec4 iB;layout(location=8)in vec4 iC;layout(location=9)in vec4 iD;layout(location=10)in vec4 iE;
-// iA: place, heading. iB: height, step phase, step size, arms up. iC: shirt. iD: legs. iE: skin
+// iA: place, heading. iB: height, step phase (plus 1000 with a red cap on, 2000 with a balloon), step size, arms up. iC: shirt. iD: legs. iE: skin
 uniform sampler2D uLight;out vec3 vP,vN,vC,vE;out float vA,vY;
-void main(){vec3 p=aP,n=aN.xyz;float part=floor(aX.x*255.+.5),st=sin(iB.y),amp=iB.z;vec2 j=vec2(aX.y*2.,aX.z*2.);float a=0.;
-if(part==7.){p.z+=n.z*abs(st)*amp*max(.88-p.y,0.)*j.x;part=0.;}if(part==1.)a=st*.43*amp;if(part==2.)a=-st*.43*amp;if(part==5.)a=st*.43*amp+max(0.,-cos(iB.y))*.70*amp;if(part==6.)a=-st*.43*amp+max(0.,cos(iB.y))*.70*amp;if(part==3.)a=-st*.38*amp;if(part==4.)a=mix(st*.38*amp,-2.7+.35*sin(iB.y*1.0),iB.w);
+void main(){vec3 p=aP,n=aN.xyz;float part=floor(aX.x*255.+.5),kit=floor(iB.y/1000.),ph=iB.y-kit*1000.,st=sin(ph),amp=iB.z;vec2 j=vec2(aX.y*2.,aX.z*2.);float a=0.;
+if(part==8.){if(mod(kit,2.)<1.)p=vec3(0.,1.6,0.);part=-1.;}if(part==9.){if(kit<2.)p=vec3(0.,1.6,0.);else p.xz+=vec2(sin(uCam.w*1.1+iA.x),cos(uCam.w*.8+iA.z))*.07*(p.y-.9);part=0.;}
+if(iB.x<.8&&(part==-1.||part==0.&&p.y>1.46&&p.y<1.8)){p.xz*=1.32;p.y=1.46+(p.y-1.46)*1.22;}if(part<0.)part=0.;
+if(part==7.){p.z+=n.z*abs(st)*amp*max(.88-p.y,0.)*j.x;part=0.;}if(part==1.)a=st*.43*amp;if(part==2.)a=-st*.43*amp;if(part==5.)a=st*.43*amp+max(0.,-cos(ph))*.70*amp;if(part==6.)a=-st*.43*amp+max(0.,cos(ph))*.70*amp;if(part==3.)a=-st*.38*amp;if(part==4.)a=mix(st*.38*amp,-2.7+.35*sin(ph),iB.w);
 if(part==5.||part==6.){float k=(part==5.?st:-st)*.43*amp;float b=a-k;vec2 kn=vec2(.46,0.);float c=cos(b),s=sin(b);p.yz-=kn;p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c)+kn;n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);a=k;j=vec2(.86,0.);}
 if(part>0.){float c=cos(a),s=sin(a);p.yz-=j;p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c)+j;n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}
-p*=iB.x;p.y+=abs(cos(iB.y))*.035*amp;float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);p+=iA.xyz;vP=p;vN=n;vA=aN.w;
+p*=iB.x;p.y+=abs(cos(ph))*.035*amp;float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);p+=iA.xyz;vP=p;vN=n;vA=aN.w;
 float m=floor(aC.a*255.+.5);vY=m==1.||m==2.?aP.y:9.;vC=m==1.?iC.rgb:m==2.?iD.rgb:m==3.?iE.rgb:m==4.?vec3(iC.w,iD.w,iE.w):aC.rgb*aC.rgb;vec2 q=(iA.xz-uMap.xy)*uMap.zw;vE=textureLod(uLight,q,0.).rgb;gl_Position=uVP*vec4(p,1.);}`;
   var F_WALK = HEAD + FRAME + LIGHT.replace('uLight,', '').replace('uniform sampler2D uNoise', 'uniform sampler2D uLight;uniform sampler2D uNoise') + `in vec3 vP,vN,vC,vE;in float vA,vY;out vec4 o;
 void main(){vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float fold=vY<8.?1.-.24*smoothstep(1.35,.2,vY)*smoothstep(.1,.9,.5+.5*sin(atan(n.x,n.z)*11.+vY*5.)):1.;vec3 g=vec3(lamps(vP.xz+vec2(2.,0.)).g-lamps(vP.xz-vec2(2.,0.)).g,0.,lamps(vP.xz+vec2(0.,2.)).g-lamps(vP.xz-vec2(0.,2.)).g);float gl=length(g);float side=.72+.75*clamp(dot(n,g)/(gl+.03),-1.,1.)*min(gl*3.,1.);

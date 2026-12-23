@@ -32,6 +32,9 @@ The site is a game. The home page puts you behind a yellow Ambassador taxi on Pa
 - Run `python3 tools/stamp.py` before committing a change to `assets/hub.*` or `assets/city/`. It puts one code on every file so nobody gets half of an old page.
 - Places: Hue Drift at the big wheel on the Maidan, Arrow Bay at the pier, Bhokatta! at the kite shop on College Street, Last Fare at the taxi rank, the studio on Park Street. The first five passengers lead to these, in that order; after them passengers go anywhere.
 - Stars: three a game, twelve in all. Three send up paper lanterns, six put lit kites over the streets, twelve set off fireworks. Limits are at the top of `hub.js`. A new star pays ₹100, fares pay by distance with a tip for a quick ride, and money buys things for the taxi at the studio.
+- `Start the taxi` drives off by itself: it stops for the first passenger and heads for the big wheel until somebody steers. An arrow key hands over the wheel at once.
+- Park Street dresses up by the date in Kolkata: a Merry Christmas gate from 14 to 26 December, a Happy New Year one to 5 January, with paper stars over the kerbs, red caps, no rain and a few passengers of its own. `Plan.season` holds the dates. Add `?day=2026-12-25` (any date) to the address to see another day.
+- The taxi radio plays old tunes long out of copyright on a plucked string. They are in `SONGS` in `sound.js`.
 - `Games` always reaches every game without driving. It is also what the page shows without JavaScript. Without fast WebGL 2 the street is a still picture and every game still opens.
 - Five quality levels. The first is guessed from the graphics chip, then the page watches how long frames take and settles where they are quick enough. Phones never go below 1.5 drawn pixels per screen pixel: reflections, rain and distance go first. Last Fare follows the same rule here; keep it when its build is replaced.
 
@@ -39,7 +42,8 @@ The site is a game. The home page puts you behind a yellow Ambassador taxi on Pa
 - Everything is lit by something you can see: lamps, shop fronts, festival bulbs, headlights, the moon on grass. The road is wet, so every light is there twice.
 - Kolkata by its own things: Ambassadors, trams, hand-pulled rickshaws, louvred shutters and balconies, phuchka and tea stalls, paan shops, Howrah Bridge, the Victoria Memorial, street kites. If something could be any city, it is wrong.
 - Signs are hand-painted in Bengali and English. Invented shops only, no real brands.
-- People have faces, clothes that move and somewhere to go. Check them close up, not just from the taxi.
+- People have faces, clothes that move and somewhere to go. Check them close up, not just from the taxi. Park Street has the evening crowd: couples, friends and families walking in step, and a balloon seller where the first picture can see him.
+- Only the player's taxi has the studio's name on its sun strip and the plate WB 04 1962. The others share eight more numbers.
 
 ## Signs and plates
 - Yellow plate with black type and a double edge, after Kolkata's commercial number plates: the main action, one a screen where possible.

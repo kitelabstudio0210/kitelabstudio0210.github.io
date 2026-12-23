@@ -148,7 +148,7 @@
   }
 
   /* ---------- people ----------
-     Part numbers match the walk program: 0 body, 1 2 thighs, 5 6 shins, 3 4 arms, 7 cloth pushed out by a stride (its first number says how far). Materials: 1 shirt, 2 legs, 3 skin, 4 a second cloth. */
+     Part numbers match the walk program: 0 body, 1 2 thighs, 5 6 shins, 3 4 arms, 7 cloth pushed out by a stride (its first number says how far), 8 a red cap, 9 a balloon. Materials: 1 shirt, 2 legs, 3 skin, 4 a second cloth. */
   function person(kind, near, brolly) {
     var m = mesh(), g = near ? 9 : 6, sari = kind === 'sari', kurta = kind === 'kurta', hem = sari ? .06 : kurta ? .52 : .80;
     function part(n, y, z) { m.ext((n + .2) / 255, (y || 0) / 2, (z || 0) / 2, 0); }
@@ -169,6 +169,11 @@
       for (var k = 0; k < n; k++) { var a0 = k / n * TAU, a1 = (k + 1) / n * TAU, am = (a0 + a1) / 2, up = [Math.cos(am) * .42, .9, Math.sin(am) * .42]; m.col(k % 2 ? W1 : [.93, .93, .93], 1, 4); m.quad(at(a0, .001, top[1]), at(a1, .001, top[1]), at(a1, .33, top[1] - .062), at(a0, .33, top[1] - .062), up); m.quad(at(a0, .33, top[1] - .062), at(a1, .33, top[1] - .062), at(a1, .57, top[1] - .205), at(a0, .57, top[1] - .205), [Math.cos(am) * .75, .66, Math.sin(am) * .75]); }
     }
     (brolly && near ? [1] : [-1, 1]).forEach(function (s) { var i = s > 0 ? 1 : 0; part(3 + i, 1.385, 0); var e = [s * .245, 1.10, -.01], h = [s * .255, .86, .055], up = [s * .185, 1.385, 0]; limb(up, near ? [s * .222, 1.21, -.005] : e, .053, .046, 1); if (near) limb([s * .222, 1.21, -.005], e, .036, .034, 3); limb(e, h, .034, .026, 3); if (near) { m.box(h[0] - .022, h[0] + .022, h[1] - .085, h[1] + .01, h[2] - .028, h[2] + .032); } }); if (kind === 'bag') { part(3, 1.385, 0); m.col(W1, 1, 4); m.box(-.33, -.19, .48, .80, -.08, .18); }
+    if (kind !== 'porter' && !brolly) {   // a red cap for December and a balloon on a string: folded away inside the head unless this person has one
+      part(8); m.col([.50, .012, .025], 1, 0); m.lathe(0, -.01, near ? [[.104, 1.69], [.097, 1.76], [.074, 1.83], [.046, 1.88], [.001, 1.90]] : [[.108, 1.69], [.06, 1.84], [.001, 1.92]], g, undefined, 1.08); limb([.005, 1.865, -.02], [.085, 1.845, -.135], .046, .016, 0, [.50, .012, .025]);
+      m.col([.74, .72, .68], 1, 0); m.lathe(0, -.012, [[.106, 1.655], [.122, 1.665], [.122, 1.715], [.102, 1.725]], g, undefined, 1.08); m.lathe(.09, -.145, [[.001, 1.80], [.036, 1.82], [.036, 1.855], [.001, 1.875]], 6);
+      part(9); m.col([.40, .40, .40], 1, 0); m.rod([.255, .90, .06], [.30, 2.02, -.02], .006); m.col(W1, 1, 4); m.lathe(.30, -.02, near ? [[.02, 2.0], [.17, 2.12], [.27, 2.27], [.29, 2.42], [.235, 2.57], [.12, 2.66], [.001, 2.69]] : [[.02, 2.0], [.27, 2.27], [.235, 2.57], [.001, 2.69]], g); part(0);
+    }
     if (kind === 'porter') {   // a red cloth wound round the head, and somebody's whole holiday on top of it
       part(0); m.col([.46, .02, .03], 1, 0); m.lathe(0, 0, [[.10, 1.70], [.125, 1.74], [.115, 1.79], [.001, 1.80]], g, undefined, 1.1); m.col(W1, 1, 4); m.box(-.34, .34, 1.80, 2.02, -.23, .23); m.col([.16, .09, .05], 1, 0); m.box(-.29, .27, 2.02, 2.20, -.20, .20); if (near) { m.col([.55, .42, .16], 1, 0); [-.18, .18].forEach(function (x) { m.box(x - .012, x + .012, 1.795, 2.205, -.236, .236); }); }
     } return m;

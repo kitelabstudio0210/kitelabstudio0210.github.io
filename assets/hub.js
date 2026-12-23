@@ -20,6 +20,7 @@
   const best = id => Math.max(0, +load(GAMES[id].key, 0) || 0), starsOf = id => GAMES[id].at.filter(n => best(id) >= n).length, total = () => Object.keys(GAMES).reduce((n, id) => n + starsOf(id), 0);
   const row = n => [0, 1, 2].map(i => '<i class="st' + (i < n ? '' : ' no') + '" aria-hidden="true"></i>').join('');
   const now = new Date(), today = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+  const PARTY = Plan.season(Date.parse(new URLSearchParams(location.search).get('day') || '') || Date.now());   // Christmas and New Year on Park Street. Add ?day=2027-03-01 to see any other day
   let cash = Math.max(0, +load('kl-cash', 0) || 0), day = json('kl-coins8', {}), own = json('kl-garage', { own: {}, on: {} }), mode = 'title', open = null;
   let P, S, W, V, live = false, still = false, wanted = false;
   if (day.d !== today) day = { d: today, got: [] }; if (!own.own) own = { own: {}, on: {} };
@@ -66,11 +67,11 @@
     return new Promise((ok, no) => {
       let w, got = 0; try { w = new Worker(BASE + 'city/build.js' + STAMP); } catch (e) { here().then(ok, no); return; }
       const fail = e => { if (e && e.preventDefault) e.preventDefault(); w.terminate(); if (got) no(new Error('The builder stopped')); else here().then(ok, no); };
-      w.onerror = fail; w.onmessage = e => { const r = e.data; if (r.error) { console.warn(r.error); fail(); return; } got++; need = Math.max(need, r.of + 36); S.add(r); step(); if (r.done === r.of) { w.terminate(); ok(); } }; w.postMessage(0);
+      w.onerror = fail; w.onmessage = e => { const r = e.data; if (r.error) { console.warn(r.error); fail(); return; } got++; need = Math.max(need, r.of + 36); S.add(r); step(); if (r.done === r.of) { w.terminate(); ok(); } }; w.postMessage(PARTY);
     });
   }
   async function boot() {
-    P = Plan.make(); S = Stage.create(canvas, { plan: P, touch }); if (!S || S.soft && load('kl-soft') !== '1') throw new Error('No fast WebGL 2 here');
+    P = Plan.make(PARTY); S = Stage.create(canvas, { plan: P, touch }); if (!S || S.soft && load('kl-soft') !== '1') throw new Error('No fast WebGL 2 here');
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); save('kl-level', Math.min(3, level + 1)); flat(); }); canvas.addEventListener('webglcontextrestored', () => { back = true; again(); });
     if (load('kl-level') === undefined) level = guess(S.chip);
     await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(Object.keys(Movers.LIST).map(k => () => Movers.make(k)), r => S.add(r))]);
@@ -112,7 +113,7 @@
   function frame(t) {
     raf = requestAnimationFrame(frame); const ms = Math.min(400, Math.max(1, t - last)), dt = Math.min(.066, ms / 1000); last = t; tick++;
     const I = read(dt); if (lit >= 0) power(ms / 1000); W.step(dt, I); S.draw(V.frame(dt, vw / vh)); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
-    if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', rain: .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
+    if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', party: P.party, rain: P.party ? 0 : .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
     pace.frame(ms);
   }
   // Load-shedding: the street's power trips once, then the name comes back letter by letter.
