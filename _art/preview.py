@@ -20,6 +20,9 @@ for top in KEEP:
         s = re.sub(r'(href|src|srcset|poster)="/([^"/][^"]*)"', lambda m: f'{m[1]}="{up}{m[2]}"', s); s = re.sub(r'url\((["\']?)/', lambda m: f'url({m[1]}{up}', s)
         s = re.sub(r'\?v=\w+"', '"', s)
         s = s.replace("location.replace('/work/", f"location.replace('{LIVE}/work/")
+        if rel == 'index.html':   # a private preview can't hand over files, so there the postcard says how to keep it
+            do = '<div class="do"><button class="plate big" type="button" id="send">'; assert s.count(do) == 1
+            s = s.replace(do, '<p style="grid-area:2/2;margin:18px auto 0;max-width:34ch;text-align:center;text-wrap:balance">Send and Save buttons sit here on the real site. In this preview, press and hold the picture (or right-click it) to keep it.</p>' + do.replace('class="do"', 'class="do" hidden'))
         if rel == 'index.html': s = s.replace('</title>', f'</title>\n<meta name="claude:search" content="{SEARCH}">', 1)
         open(to, 'w', encoding='utf8').write(s)
 left = [(os.path.relpath(os.path.join(d, f), OUT), m) for d, _, fs in os.walk(OUT) for f in fs if f.endswith(('.html', '.css')) for m in re.findall(r'(?:href|src|srcset|poster)="/[^"]*"|url\(["\']?/[^)]*\)', open(os.path.join(d, f), encoding='utf8').read())]
