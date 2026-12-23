@@ -12,15 +12,19 @@
     var T = W.taxi, V = { rank: W.story > 0 ? 1 : 0, surge: 0, mode: 'title', wear: {}, stars: 0, title: 0, calm: !!opt.calm, hold: null, slide: [0, 0] }, rows = {}, sparks = [], shades = [], beams = [], L = P.title, mist = [], bits = [], marks = [], skid = { x: 0, z: 0 }, tr = 0;
     var cam = { x: 0, y: 2, z: 0, yaw: Math.PI / 2, pitch: 0, roll: 0, tan: .5 }, from = null, move = 1, moveT = 1, chase = { yaw: T.h, far: 6.6, bob: 0, lag: 0 }, shape = 1.6, time = 0, seed = root.Plan.rng(5);
 
+    // Parked at a place with something to read further off (its `look`), the camera comes round until that is in the middle of the picture.
+    // From the driver's seat the head turns that way too and ducks to see it under the top of the windscreen. glance: how far round, peer: how much of a duck, 0 to 1.
+    var glance = 0, peer = 0;
+    function eyes(dt) { var p = W.near, a = p && p.look && Math.abs(T.v) < 1.5 ? turn(Math.atan2(p.look[0] - T.x, p.look[1] - T.z) - T.h) : 9, on = Math.abs(a) < .5 ? 1 : 0, k = 1 - Math.exp(-dt * 1.6); glance += (on * a - glance) * k; peer += (on - peer) * k; return glance; }
     /* ---------- the driver's seat ----------
        The head has weight: it leans out of a bend, nods when you brake and looks where the wheel is turned. */
     var head = { x: 0, y: 0, z: 0, yaw: 0, nod: 0, v: 0, a: 0, vy: 0, swing: [0, 0, 0, 0], bob: 0, vb: 0, wipe: 0, on: 0, meter: '' }, cabin = { eye: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, x: 0, y: 0, z: 0, h: 0, tall: 0, shift: 0, rot: new Float32Array(36), dig: new Float32Array([10, 11, 11, 11, 11]), dials: 0, radio: 0, meter: 1, lamps: [0, 1, 2].map(function () { return { p: [0, 0, 0], c: [0, 0, 0] }; }) }, near4 = [0, 0, 0, 0], pick4 = [null, null, null, null];
     function seatCam(o, dt) {
       var tall = shape < .82, wide = shape > 1.9, k = V.calm ? .25 : 1, s = Math.sin(T.h), c = Math.cos(T.h), e = function (r) { return 1 - Math.exp(-dt * r); };
       if (dt > 0) { head.a += (cl((T.v - head.v) / dt, -16, 16) - head.a) * e(6); head.v = T.v; } var side = cl(T.w * T.v, -13, 13), jolt = W.shake > 0 && !V.calm ? W.shake * W.shake : 0;
-      head.x += (cl(-side * .0052, -.06, .06) * k - head.x) * e(5); head.z += (cl(-head.a * .0055, -.05, .07) * k - head.z) * e(6); head.nod += (cl(head.a * .0045, -.06, .04) * k - head.nod) * e(6); head.yaw += (cl(T.steer * .50 + T.w * .16, -.42, .42) * (T.v < -1 ? -.4 : 1) * (V.calm ? .5 : 1) - head.yaw) * e(3.6); head.y += (cl(-T.vy * .012, -.02, .02) * k - head.y) * e(12);
-      var ex = (tall ? .190 : .34) + head.x + Math.sin(time * 43) * jolt * .05, ey = (tall ? 1.375 : 1.365) + head.y + Math.sin(time * 57 + 2) * jolt * .04, ez = (tall ? -.16 : wide ? .02 : 0) + head.z; o.x = T.x + ex * c + ez * s; o.z = T.z + ez * c - ex * s; o.y = T.y + ey;
-      o.yaw = T.h + head.yaw + (tall ? 0 : -.012); o.pitch = (tall ? -.085 : wide ? -.10 : -.122) + head.nod - T.pitch * .45; o.roll = T.roll * .45 * k + head.x * .22; o.tan = (tall ? .80 : shape < 1.25 ? .66 : wide ? .56 : .615) + (V.calm ? 0 : Math.max(0, Math.abs(T.v) - 9) * .0036);
+      head.x += (cl(-side * .0052, -.06, .06) * k - head.x) * e(5); head.z += (cl(-head.a * .0055, -.05, .07) * k - head.z) * e(6); head.nod += (cl(head.a * .0045, -.06, .04) * k - head.nod) * e(6); head.yaw += (cl(T.steer * .50 + T.w * .16, -.42, .42) * (T.v < -1 ? -.4 : 1) * (V.calm ? .5 : 1) - head.yaw) * e(3.6); head.y += (cl(-T.vy * .012, -.02, .02) * k - head.y) * e(12); eyes(dt);
+      var ex = (tall ? .190 : .34) + head.x + Math.sin(time * 43) * jolt * .05, ey = (tall ? 1.375 : 1.365) - peer * .055 + head.y + Math.sin(time * 57 + 2) * jolt * .04, ez = (tall ? -.16 : wide ? .02 : 0) + peer * .07 + head.z; o.x = T.x + ex * c + ez * s; o.z = T.z + ez * c - ex * s; o.y = T.y + ey;
+      o.yaw = T.h + head.yaw + glance + (tall ? 0 : -.012); o.pitch = (tall ? -.085 : wide ? -.10 : -.122) + peer * .05 + head.nod - T.pitch * .45; o.roll = T.roll * .45 * k + head.x * .22; o.tan = (tall ? .80 : shape < 1.25 ? .66 : wide ? .56 : .615) + (V.calm ? 0 : Math.max(0, Math.abs(T.v) - 9) * .0036);
     }
     // Everything in the cab that moves: wheel, hands, needles, wipers, the garland on the mirror, the numbers on the meter, and the three lamps that shine in.
     function cab(dt) {
@@ -50,8 +54,6 @@
     }
     function setup(asp) { var l = lay(asp); W.put(L.x - l.d + l.ahead, l.z, Math.PI / 2); W.quiet(L.x - l.d - 14); V.still = l; }   // park the taxi where the picture wants it
     function titleCam(o) { var l = V.still, t = time; o.x = L.x - l.d + (V.calm ? 0 : Math.sin(t * .11) * .35); o.y = l.y + (V.calm ? 0 : Math.sin(t * .17) * .06); o.z = L.z + .35 + (V.calm ? 0 : Math.sin(t * .13) * .30); o.yaw = Math.PI / 2 + (V.calm ? 0 : Math.sin(t * .09) * .006); o.pitch = l.pitch; o.roll = 0; o.tan = l.tan; }
-    // Parked at a place with something to read further off (its `look`), the camera comes round until that stands behind the taxi, in the middle of the picture.
-    var glance = 0; function eyes(dt) { var p = W.near, a = p && p.look && Math.abs(T.v) < 1.5 ? turn(Math.atan2(p.look[0] - T.x, p.look[1] - T.z) - T.h) : 0; glance += ((Math.abs(a) < .5 ? a : 0) - glance) * (1 - Math.exp(-dt * 1.6)); return glance; }
     function chaseCam(o, dt) {
       var tall = shape < .82, v = Math.abs(T.v), dist = (tall ? 8.0 : 6.5) + v * .055, high = (tall ? 2.75 : 2.30) + v * .012; chase.yaw += turn(T.h + eyes(dt) + T.steer * .16 * Math.sign(T.v || 1) - chase.yaw) * (1 - Math.exp(-dt * (3.1 + v * .07))); var s = Math.sin(chase.yaw), c = Math.cos(chase.yaw), room = dist;
       for (var k = 1; k <= 7; k++) { var q = dist * k / 7, x = T.x - s * q, z = T.z - c * q; if (W.solids(x, z).some(function (b) { return b.t === 1 && W.hit(b, x, z, .45); })) { room = Math.max(2.6, q - dist / 7); break; } } chase.far += (room - chase.far) * (1 - Math.exp(-dt * (room < chase.far ? 14 : 2.2)));
