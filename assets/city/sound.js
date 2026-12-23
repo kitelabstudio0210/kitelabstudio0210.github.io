@@ -81,6 +81,11 @@
       }
     }
 
+    // Put a car into reverse in this town and it plays you a tune on a very small loudspeaker. Nearly always this one.
+    // Steps from the A above middle C in semitones, a sixteenth note each; a dot rests.
+    var BACK = '7 6 7 6 7 2 5 3 0 . . -9 -5 0 2 . . -5 -1 2 3 . . -5'.split(' ');
+    function backing() { while (S.back < ac.currentTime + .25) { var n = BACK[S.step++ % BACK.length]; if (n !== '.') tone({ f: 880 * Math.pow(2, n / 12), d: .19, v: .065, type: 'square', at: S.back, out: street.f }); S.back += .148; } }
+
     /* ---------- every frame ---------- */
     // s: v, gas, slip, air, rough, rain, drive (true while the engine should run), fair (metres to the drums), radio
     function frame(dt, s) {
@@ -93,6 +98,7 @@
       // With the windows up the street goes dull, the radio opens out, rain drums on the roof and the wipers knock at each end.
       var shutIn = s.cab ? 1 : 0; if (S.cab !== shutIn) { S.cab = shutIn; set(street.f.frequency, shutIn ? 950 : 19000, .10); set(street.g.gain, shutIn ? .82 : 1, .10); set(radio.t.frequency, shutIn ? 5600 : 3300, .10); set(radio.f.frequency, shutIn ? 150 : 260, .10); } set(patter.gain, shutIn * (s.rain || 0) * .085, .25);
       if (shutIn && s.wipe && s.wipe !== S.wipe) { puff({ type: 'lowpass', f: 520, to: 190, d: .30, a: .05, v: .045 }); tone({ f: 104, to: 66, d: .07, v: .075 }); } S.wipe = s.wipe;
+      if (live && s.v < -1) backing(); else { S.step = 0; S.back = ac.currentTime + .12; }
       // Somebody is always hooting somewhere.
       S.far -= dt; if (S.far < 0 && s.city) { S.far = 2.5 + Math.random() * 6; toot(['amby', 'hatch', 'auto', 'bus'][Math.floor(Math.random() * 4)], Math.random() * 2 - 1, .016 + Math.random() * .02); }
     }

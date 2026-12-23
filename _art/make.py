@@ -2,6 +2,7 @@
 
     sh _art/fonts.sh /tmp/fonts
     python3 _art/make.py /tmp/fonts [sheet|rooms|paint|panels|dash]
+    node _art/poster.js && python3 _art/make.py /tmp/fonts stills
 
 Needs Node with Playwright, and Pillow. The site itself never runs any of this."""
 import base64, io, json, subprocess, sys
@@ -72,6 +73,13 @@ if "paint" in PAGES:
     mask.save(out / "mask.webp", quality=90, method=6)
 if "panels" in PAGES:   # one pixel is one bulb, and see-through values carry the chase, so take the numbers as they are
     Image.frombytes("RGBA", (512, 512), base64.b64decode(drawn("panels"))).save(out / "panels.webp", lossless=True, exact=True, method=6)
+if "stills" in PAGES:   # the first screen's posters, and the picture for shared links
+    for png in sorted(Path("/tmp/posters").glob("*.png")):
+        im = Image.open(png).convert("RGB")
+        if png.stem == "og":
+            im.save(here.parent / "assets/img/og-kite-lab.jpg", quality=86, optimize=True, progressive=True)
+        else:
+            im.save(here.parent / f"assets/img/{png.stem}.webp", quality=63, method=6)
 if "dash" in PAGES:
     Image.open(io.BytesIO(base64.b64decode(json.loads(drawn("dash")).split(",")[1]))).convert("RGB").save(out / "dash.webp", quality=86, method=6)
 for n in ("sheet", "rooms", "paint", "mask", "panels", "dash"):

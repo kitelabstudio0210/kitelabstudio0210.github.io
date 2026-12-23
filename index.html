@@ -9,7 +9,7 @@
 document.documentElement.className='js';
 /* Park Street is dressed up from 14 December to 5 January, going by the date in Kolkata, and so is its picture. */
 var DRESS=(function(){var q=/[?&]day=\d{4}-(\d\d-\d\d)/.exec(location.search),d=q?q[1]:new Date(Date.now()+198e5).toISOString().slice(5,10);return d>='12-14'&&d<='12-26'?'christmas-':d>='12-27'||d<='01-05'?'newyear-':'';})();
-document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/img/street-'+DRESS+'wide.webp" as="image" type="image/webp" media="(min-aspect-ratio: 82/100)" fetchpriority="high"><link rel="preload" href="/assets/img/street-'+DRESS+'tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 8199/10000)" fetchpriority="high">');
+document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/img/street-'+DRESS+'pano.webp" as="image" type="image/webp" media="(min-aspect-ratio: 181/100)" fetchpriority="high"><link rel="preload" href="/assets/img/street-'+DRESS+'wide.webp" as="image" type="image/webp" media="(min-aspect-ratio: 82/100) and (max-aspect-ratio: 18099/10000)" fetchpriority="high"><link rel="preload" href="/assets/img/street-'+DRESS+'tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 8199/10000)" fetchpriority="high">');
 </script>
 <title>Kite Lab Games · Drive a taxi through Kolkata at night</title>
 <meta name="description" content="Drive a yellow Ambassador taxi through Kolkata on a wet festival night. Your passengers know where the four free games are: Last Fare, Arrow Bay, Hue Drift and Bhokatta! Made by Kite Lab Games, a small studio in Kolkata.">
@@ -22,13 +22,13 @@ document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/
 <meta name="theme-color" content="#0b0714">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/anek-bangla-hud.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/hub.css?v=743ff706">
+<link rel="stylesheet" href="/assets/hub.css?v=e003d6f7">
 </head>
 <body data-mode="title">
 <main>
 <canvas id="city" tabindex="-1" role="img" aria-label="Park Street, Kolkata, on a wet festival night, seen from behind a yellow taxi. Drive with the arrow keys. Every game is also in the Games menu."></canvas>
-<script>document.currentScript.insertAdjacentHTML('afterend','<picture class="poster" id="poster"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-'+DRESS+'wide.webp" type="image/webp"><img src="/assets/img/street-'+DRESS+'tall.webp" alt="" fetchpriority="high"></picture>')</script>
-<noscript><picture class="poster"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-wide.webp" type="image/webp"><img src="/assets/img/street-tall.webp" alt=""></picture></noscript>
+<script>document.currentScript.insertAdjacentHTML('afterend','<picture class="poster" id="poster"><source media="(min-aspect-ratio: 181/100)" srcset="/assets/img/street-'+DRESS+'pano.webp" type="image/webp"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-'+DRESS+'wide.webp" type="image/webp"><img src="/assets/img/street-'+DRESS+'tall.webp" alt="" fetchpriority="high"></picture>')</script>
+<noscript><picture class="poster"><source media="(min-aspect-ratio: 181/100)" srcset="/assets/img/street-pano.webp" type="image/webp"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-wide.webp" type="image/webp"><img src="/assets/img/street-tall.webp" alt=""></picture></noscript>
 <div class="signs" id="signs"></div>
 <div class="talk" id="talk" aria-hidden="true"></div>
 
@@ -111,16 +111,16 @@ document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/
   <p class="wait" id="wait"></p>
   <button class="square" type="button" id="leave" aria-label="Back to the city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 </div>
-<script src="/assets/city/plan.js?v=743ff706" defer></script>
-<script src="/assets/city/shapes.js?v=743ff706" defer></script>
-<script src="/assets/city/folk.js?v=743ff706" defer></script>
-<script src="/assets/city/movers.js?v=743ff706" defer></script>
-<script src="/assets/city/panels.js?v=743ff706" defer></script>
-<script src="/assets/city/look.js?v=743ff706" defer></script>
-<script src="/assets/city/stage.js?v=743ff706" defer></script>
-<script src="/assets/city/sim.js?v=743ff706" defer></script>
-<script src="/assets/city/view.js?v=743ff706" defer></script>
-<script src="/assets/city/sound.js?v=743ff706" defer></script>
-<script src="/assets/hub.js?v=743ff706" defer></script>
+<script src="/assets/city/plan.js?v=e003d6f7" defer></script>
+<script src="/assets/city/shapes.js?v=e003d6f7" defer></script>
+<script src="/assets/city/folk.js?v=e003d6f7" defer></script>
+<script src="/assets/city/movers.js?v=e003d6f7" defer></script>
+<script src="/assets/city/panels.js?v=e003d6f7" defer></script>
+<script src="/assets/city/look.js?v=e003d6f7" defer></script>
+<script src="/assets/city/stage.js?v=e003d6f7" defer></script>
+<script src="/assets/city/sim.js?v=e003d6f7" defer></script>
+<script src="/assets/city/view.js?v=e003d6f7" defer></script>
+<script src="/assets/city/sound.js?v=e003d6f7" defer></script>
+<script src="/assets/hub.js?v=e003d6f7" defer></script>
 </body>
 </html>
