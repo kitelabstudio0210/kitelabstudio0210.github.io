@@ -11,7 +11,8 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 :focus-visible{outline:3px solid var(--white);outline-offset:3px}
 #city{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;background:var(--night)}
-.flat #city,.flat .hud,.flat .corner,.flat .frame,.flat #drive,.flat [data-open],.flat [data-shut],.flat #share,.flat .garage,.flat .thumb,.flat .keys{display:none}
+/* Without JavaScript the page is a picture of the street and a plain list of the games. */
+.flat #city,.flat .hud,.flat .corner,.flat .frame,.flat .do,.flat #drive,.flat [data-open],.flat [data-shut],.flat #share,.flat .garage,.flat .thumb,.flat .keys,.flat .title>.lead,.flat .next{display:none}
 
 /* Commercial number plate: every main action. */
 .plate{background:var(--plate);color:var(--ink);border:2px solid var(--ink);box-shadow:0 0 0 3px var(--plate);border-radius:5px;font-weight:800;font-size:20px;line-height:1;padding:12px 14px 9px;min-height:44px;white-space:nowrap}
@@ -32,16 +33,18 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .title h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .title .lead{font-weight:700;font-size:clamp(24px,2.5vw,36px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .title .do{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px;padding-left:3px}
-.title .by{font-size:17px;line-height:1.4;color:var(--soft);margin-top:20px;text-wrap:pretty}
-.title .by a{color:var(--white);font-weight:700;white-space:nowrap;display:inline-block;padding:4px 0;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
+.title .by{font-size:17px;line-height:1.32;color:var(--soft);margin-top:20px;text-wrap:balance}
+.title .by a{display:block;width:max-content;max-width:100%;padding:5px 0 7px;font-size:19px;color:var(--white);font-weight:700;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
 #drive{min-width:9.2em}
 #drive[aria-busy=true]{background:linear-gradient(90deg,var(--plate) var(--done,8%),#b98500 0)}
+/* No fast WebGL here: the street is a picture, and what only the drive can do is left out. */
+.still :is(.keys,.garage,.next p){display:none}
 body:not([data-mode=title]) .title{opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .3s,transform .3s,visibility 0s .3s}
 @media (max-aspect-ratio:8199/10000){
   .title{left:24px;right:24px;width:auto;text-align:center}
   .title::before{width:100vw;height:58vh;background:linear-gradient(to top,rgb(11 7 20/.95),rgb(11 7 20/.78) 46%,transparent)}
   .title .do{justify-content:center;flex-direction:column;gap:8px;margin-top:16px}
-  .title .by{margin-top:12px;font-size:16px}
+  .title .by{margin-top:10px;font-size:16px}.title .by a{margin:0 auto;font-size:18px}
   .title .lead{font-size:clamp(22px,6.4vw,36px)}
 }
 
@@ -77,7 +80,7 @@ body[data-mode=title] .corner{opacity:0;visibility:hidden}
 .go{position:fixed;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;animation:in .3s cubic-bezier(.2,.8,.2,1)}
 .go:active,.back:active{transform:translate(-50%,2px)}
 .go small{font-weight:700;font-size:16px;line-height:1.1;text-align:left;border-left:2px solid var(--ink);padding-left:14px}
-.toast{position:fixed;left:50%;top:27%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:800;font-size:clamp(26px,4vw,48px);line-height:1.02;color:var(--plate);text-shadow:0 2px 0 var(--ink),0 0 22px var(--night),0 0 8px var(--night);transition:opacity .25s,transform .25s;z-index:5;text-wrap:balance}
+.toast{position:fixed;left:50%;top:27%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:800;font-size:clamp(26px,4vw,48px);line-height:1.02;color:var(--plate);text-shadow:0 0 3px var(--night),0 0 10px var(--night),0 0 26px var(--night);transition:opacity .25s,transform .25s;z-index:5;text-wrap:balance}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .talk{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 .talk b{position:absolute;left:0;top:0;font-weight:700;font-size:17px;line-height:1;padding:7px 9px 4px;background:var(--white);color:var(--ink);border-radius:4px;white-space:nowrap;will-change:transform}
@@ -106,8 +109,10 @@ body:not([data-mode=map]) .signs{visibility:hidden}
 /* Menus */
 dialog{border:0;color:inherit;background:var(--panel);padding:clamp(18px,3vw,36px);width:min(1080px,100vw);max-width:none;max-height:100dvh;margin:auto;overflow:auto;overscroll-behavior:contain;border-radius:6px}
 dialog::backdrop{background:rgb(6 3 12/.72)}
-.flat dialog{display:block;position:static;margin:0 auto}
-.flat .title{position:relative;left:auto;right:auto;bottom:auto;width:auto;max-width:36rem;margin:62vh auto 0;padding:24px;text-align:left}
+.flat dialog{display:block;position:relative;margin:0 auto;height:auto;max-height:none;min-height:0;width:min(1080px,100vw)}
+.flat .poster img{position:absolute;height:74vh}
+.flat .title{position:relative;left:auto;right:auto;bottom:auto;width:auto;margin:48vh 0 0;padding:22vh max(24px,calc(50vw - 504px)) 34px;text-align:left;background:linear-gradient(rgb(11 7 20/0),rgb(11 7 20/.9) 44%,var(--night) 66%)}
+.flat .title::before{display:none}.flat .title .by a{margin:0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
 h2{font-weight:800;font-size:clamp(38px,6vw,64px);line-height:.95;letter-spacing:-.02em}
 h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
@@ -167,8 +172,8 @@ h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
 }
 @media (max-width:1000px) and (min-width:761px){.mini{width:136px;height:136px}.hint{max-width:calc(100vw - 330px)}}
 @media (max-height:500px) and (orientation:landscape){
-  .title .lead{font-size:22px}.title .do{margin-top:12px}.title .by{margin-top:10px;font-size:16px}.title{bottom:16px;width:min(27rem,46vw)}.plate.big{font-size:24px}
+  .title{bottom:max(12px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));width:21.5rem}.title::before{width:62vw;height:78vh}.title .lead{font-size:20px}.title .do{margin-top:10px;gap:8px 14px}.title .by{margin-top:8px;font-size:15px}.title .by a{font-size:16px;padding:3px 0 5px}.plate.big{font-size:21px}#drive{min-width:8.2em}.title .plain{font-size:18px}
   .mini{width:104px;height:104px;bottom:14px}.rider{bottom:14px;width:min(20rem,38vw);padding:9px 12px 6px}.rider .says{font-size:17px}.rider .who{font-size:18px}.rider .meter{font-size:26px}
-  .toast{top:16%}.hint,.go{bottom:14px}.rider:not([hidden])~:is(.hint,.go){left:40%}
+  .toast{top:22%}.go{bottom:14px}.rider:not([hidden])~.go{left:41%}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;font-size:17px;padding:8px 14px 6px;max-width:calc(100vw - 330px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -174,7 +174,7 @@ c+=lamps(clamp(q,vec2(-300.,-190.),vec2(-150.,170.)))*.02;float moon=pow(max(dot
   var V_PANEL = HEAD + FRAME + 'layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aX;layout(location=3)in vec2 aF;out vec3 vP;out vec2 vU;flat out vec4 vX;void main(){vP=aP;vU=aU;vX=aX;gl_Position=dot(uCam.xz-aP.xz,aF)>0.?uVP*vec4(aP,1.):vec4(2.,2.,2.,1.);}';
   // aU: bulbs across and up. aX: picture (x, y, w, h) on the panel sheet, in bulbs.
   var F_PANEL = HEAD + FRAME + LIGHT + `in vec3 vP;in vec2 vU;flat in vec4 vX;out vec4 o;uniform sampler2D uPanels;uniform vec4 uShow;
-void main(){vec2 g=floor(vU),f=fract(vU)-.5;ivec2 at=ivec2(vX.xy+vec2(g.x,vX.w-1.-g.y));vec4 t=texelFetch(uPanels,at,0);if(t.a<.02&&t.r+t.g+t.b<.01)discard;float px=fwidth(vU.x),T=uCam.w;
+void main(){vec2 g=floor(vU),f=fract(vU)-.5;ivec2 at=ivec2(vX.xy+vec2(g.x,vX.w-1.-g.y));vec4 t=texelFetch(uPanels,at,0);if(t.a<.02&&t.r+t.g+t.b<.01){if(uShow.z<=0.)discard;o=vec4(haze(vec3(.004),vP),uShow.z);return;}float px=fwidth(vU.x),T=uCam.w;
 float bulb=smoothstep(.40,.16,length(f))*1.5+.22*smoothstep(.62,.1,length(f));bulb=mix(bulb,.62,smoothstep(.22,.55,px));
 float ph=t.a,run=1.;if(ph>.98)run=1.;else run=.28+.95*pow(.5+.5*sin(ph*50.-T*4.2),2.);run*=.90+.10*sin(T*8.+dot(g,vec2(1.7,2.9)));
 float on=uShow.x<1.?smoothstep(0.,.05,uShow.x*1.15-(g.x/vX.z*.8+.12*h1(g))):1.;vec3 c=t.rgb*t.rgb;float back=1.-smoothstep(.40,.46,max(abs(f.x),abs(f.y)))*.4;

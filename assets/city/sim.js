@@ -87,16 +87,22 @@
     var tt = new Track(P.tram.path), trams = []; for (var i = 0; i < P.tram.n; i++) { var lead = { kind: 'tram', track: tt, s: tt.len * i / P.tram.n, seed: i }, trail = { kind: 'tram', track: tt, s: tt.len * i / P.tram.n - 12.4, seed: i, lead: lead }; ready(lead); ready(trail); trams.push(lead, trail); } trams.forEach(function (t, i) { t.next = i % 2 ? t.lead : trams[(i + 3) % trams.length]; });
     function ready(c) { var k = KINDS[c.kind]; c.l = k[0]; c.wd = k[1]; c.top = k[2] * (.9 + .2 * (c.seed || 0)); c.heavy = k[3]; c.v = c.top; c.x = c.z = c.h = 0; c.ox = c.oz = c.oh = c.bx = c.bz = 0; c.wheel = 0; c.brake = 0; c.held = 0; c.hush = 0; follow(c, 0); if (c.kind !== 'tram') cars.push(c); }
     P.cars.forEach(function (q) { var k = KINDS[q.kind]; parked.push({ kind: q.kind, x: q.x, z: q.z, h: q.h, l: k[0], wd: k[1], heavy: k[3], vx: 0, vz: 0, w: 0, seed: q.seed, paint: pick(PAINT), still: true, wheel: 0, alarm: 0 }); });
-    function follow(c, dt) { var g = c.kind === 'tram' ? 3.9 : c.l * .30; c.track.at(c.s + g, A); c.track.at(c.s - g, B); c.x = (A[0] + B[0]) / 2 + c.ox; c.z = (A[1] + B[1]) / 2 + c.oz; c.h = Math.atan2(A[0] - B[0], A[1] - B[1]) + c.oh; c.wheel += c.v * dt / (c.l > 6 ? .46 : c.kind === 'auto' ? .225 : .30); }
+    function follow(c, dt) { var g = c.kind === 'tram' ? 3.9 : c.l * .30; c.track.at(c.s + g, A); c.track.at(c.s - g, B); var h = Math.atan2(A[0] - B[0], A[1] - B[1]), o = c.out || 0; c.x = (A[0] + B[0]) / 2 + c.ox + Math.cos(h) * o; c.z = (A[1] + B[1]) / 2 + c.oz - Math.sin(h) * o; c.h = h + c.oh + (c.lean || 0); c.wheel += c.v * dt / (c.l > 6 ? .46 : c.kind === 'auto' ? .225 : .30); }
     // How much room there is in front of a car before something in the way.
     function room(c, o, len) { var dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 900) return 99; var s = Math.sin(c.h), k = Math.cos(c.h), f = dx * s + dz * k, side = Math.abs(dx * k - dz * s), a = Math.abs(Math.sin((o.h || 0) - c.h)); return f > 0 && side < c.wd / 2 + (o.wd || 1.74) / 2 + a * len * .35 + .18 ? f - c.l / 2 - (a > .7 ? 1.1 : len / 2) : 99; }
+    // If you have stopped in the road, they pull out and go round you. Metres to the right of the lane.
+    var stood = 0;
+    function round(c, dt) {
+      var h = c.h - (c.lean || 0), dx = T.x - c.x, dz = T.z - c.z, s = Math.sin(h), k = Math.cos(h), f = dx * s + dz * k, a = Math.abs(Math.sin(T.h - h)), aim = 0; if (stood > .5 && a < .6 && f > -c.l / 2 - 3.4 && f < 24) { var l = dx * k - dz * s + (c.out || 0), need = c.wd / 2 + 1.17 + a * 1.5, go = Math.abs(l) >= need ? 0 : l - need > -1.1 && Math.abs(l - need) < Math.abs(l + need) ? l - need : l + need; if (Math.abs(go) < 3.1) aim = go; }
+      if (!aim && !c.out) { c.lean = 0; return; } var pace = Math.max(aim && c.v < 1 ? .7 : 0, Math.min(1.9, c.v * .34)), was = c.out || 0; c.out = was + cl(aim - was, -pace * dt, pace * dt); if (Math.abs(c.out) < .01 && !aim) c.out = 0; var lean = dt > 0 ? cl((c.out - was) / dt / Math.max(2.2, c.v), -.32, .32) : 0; c.lean = (c.lean || 0) + (lean - (c.lean || 0)) * Math.min(1, dt * 5);
+    }
     function drive(c, dt) {
       var want = c.top, gap = ((c.next.s - c.s) % c.track.len + c.track.len) % c.track.len - (c.l + c.next.l) / 2; if (c.kind === 'tram' && c.lead) { c.s = c.lead.s - 12.4; c.v = c.lead.v; follow(c, dt); return; } if (c.next !== c) want = Math.min(want, Math.max(0, (gap - 1.8) * .9));
       c.track.at(c.s + 7, A); c.track.at(c.s + 1, B); var ahead = Math.abs(turn(Math.atan2(A[0] - B[0], A[1] - B[1]) - c.h)); if (ahead > .25) want = Math.min(want, c.l > 6 ? 4.2 : 5.2);
       // Two of them waiting for each other: after a while one goes.
       c.jam = c.v < .2 ? (c.jam || 0) + dt : 0; if (c.jam > 5 + (c.seed || 0) * 4) { c.jam = 0; c.pass = 3; } c.pass = Math.max(0, (c.pass || 0) - dt);
       var t = Math.min(room(c, T, 4.3), c.pass > 0 ? 99 : c.see || 99); if (t < 14) want = Math.min(want, Math.max(0, (t - 1.5) * .95)); c.held = t < 3.4 && Math.abs(c.v) < .8 ? c.held + dt : 0; c.hush -= dt; if (c.held > 1.1 && c.hush < 0) { c.hush = 2.6 + rand() * 4; emit('horn', { x: c.x, z: c.z, kind: c.kind }); }
-      if (c.stun > 0) { c.stun -= dt; want = 0; }
+      if (c.stun > 0) { c.stun -= dt; want = 0; } if (c.kind !== 'tram') { round(c, dt); if (c.out) want = Math.min(want, 5.4); }
       var dv = want - c.v; c.brake = dv < -.6 || want < .3 ? 1 : 0; c.v = Math.max(0, c.v + cl(dv, -13 * dt, 3.2 * dt)); c.s += c.v * dt;
       if (c.ox || c.oz || c.oh) { c.ox += c.bx * dt; c.oz += c.bz * dt; c.bx *= Math.exp(-4 * dt); c.bz *= Math.exp(-4 * dt); if (Math.hypot(T.x - c.x, T.z - c.z) > 5) { var b = Math.exp(-1.1 * dt); c.ox *= b; c.oz *= b; c.oh *= b; if (Math.abs(c.ox) + Math.abs(c.oz) < .01) c.ox = c.oz = c.oh = 0; } }
       follow(c, dt);
@@ -212,7 +218,7 @@
 
     /* ---------- one tick ---------- */
     var spare = 0, idle = { gas: 0, brake: 0, turn: 0 };
-    W.step = function (dt, I) {
+    W.step = function (dt, I) { stood = Math.abs(T.v) < 1 ? stood + dt : 0;
       dt = Math.min(dt, .1); I = I || idle; if (W.auto) { if (I.gas || I.brake || Math.abs(I.turn) > .3 || I.hand) { if (I.gas || I.brake || I.hand || (W.auto.grab = (W.auto.grab || 0) + dt) > .12) { W.auto = null; emit('mine'); } } else { W.auto.grab = 0; I = pilot(dt); } }
       spare += dt; var n = 0; while (spare >= 1 / 120 && n++ < 14) {
         spare -= 1 / 120; W.t += 1 / 120; step(I, 1 / 120); for (var j = 0; j < 3; j++) { var ox = Math.sin(T.h) * HULL[j], oz = Math.cos(T.h) * HULL[j], l = solids(T.x + ox, T.z + oz); for (var i = 0; i < l.length; i++) { if (W.ghost > 0 && l[i].t !== 1 && l[i].t !== 4) continue; var h = hit(l[i], T.x + ox, T.z + oz, WIDE); if (h) crash(shove(ox, oz, h, 1), l[i].t === 1 ? 'wall' : l[i].t === 2 ? 'post' : l[i].t === 3 ? 'stall' : 'edge', T.x + ox, T.z + oz); } }

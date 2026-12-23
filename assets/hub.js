@@ -79,7 +79,7 @@
     V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (wanted) { $('drive').removeAttribute('aria-busy'); begin(); }
   }
   // No WebGL: the street stays a picture and every game is still a tap away.
-  function flat(e) { if (e && e.message) console.info(e.message); still = true; live = false; run(false); mode = body.dataset.mode = 'title'; $('poster').classList.remove('gone'); const b = $('drive'); b.removeAttribute('aria-busy'); b.textContent = 'Play Last Fare'; if (wanted) { wanted = false; show('menu'); } }
+  function flat(e) { if (e && e.message) console.info(e.message); still = true; live = false; run(false); mode = body.dataset.mode = 'title'; $('poster').classList.remove('gone'); const b = $('drive'); b.removeAttribute('aria-busy'); b.textContent = 'Play Last Fare'; document.documentElement.classList.add('still'); document.querySelector('.lead').textContent = 'Four free games from a small studio in Kolkata.'; if (wanted) { wanted = false; show('menu'); } }
 
   /* ---------- picture quality ---------- */
   // px: drawn pixels per screen pixel, never under 1.5 on a phone. most: millions of pixels at most.
