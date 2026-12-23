@@ -200,8 +200,10 @@ else{float c=cos(iB.x),s=sin(iB.x);p.y-=.45;p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);n
 float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);p+=iA.xyz;vP=p;vN=n;vL=aP;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vU=aU;vec2 pl=aU*2048.-vec2(1536.,164.);if(iD.y>0.&&pl.x>=0.&&pl.x<=508.&&pl.y>=0.&&pl.y<=72.)vU=(vec2(1860.,1542.+56.*iD.y)+vec2(mod(pl.x,256.)/252.,pl.y/72.)*vec2(186.,53.))/2048.;vA=aN.w;vF=iE.y;vT=iC.rgb;vG=vec4(iC.w,iD.x,iD.y,iD.w);gl_Position=uVP*vec4(p,1.);}`;
   // Materials: 0 plain, 1 painted body (picture and mask), 2 chrome, 3 glowing, 4 glass drawn on its own.
   var F_CAR = HEAD + FRAME + LIGHT + `
-in vec3 vP,vN,vC,vL,vT;in vec2 vU;in float vA;flat in float vM,vF;flat in vec4 vG;out vec4 o;uniform sampler2D uPaint,uMask;uniform float uPass;
-void main(){if(uPass>2.5&&vL.z<.99)discard;if(vF>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<vF)discard;vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xyz-vP);if(dot(n,V)<0.&&vM!=1.)n=-n;
+in vec3 vP,vN,vC,vL,vT;in vec2 vU;in float vA;flat in float vM,vF;flat in vec4 vG;out vec4 o;uniform sampler2D uPaint,uMask;uniform float uPass,uDoor;
+// Where the back door on the left is cut out of the side, for when it stands open.
+bool doorway(vec3 p){if(p.x>(p.y>1.15?-.42:-.68)||p.z>-.14||p.y<.365||p.y>1.49)return false;float k=p.y>1.02?-.905+.195*pow((p.y-1.02)/.47,3.):p.y>.80?-.94:-.94+.16*pow(min((.80-p.y)/.32,1.),1.6);return p.z>k-(p.x<-.815&&p.y>.84&&p.y<.89?.08:0.);}
+void main(){if(uPass>2.5&&vL.z<.99||uDoor>.5&&doorway(vL))discard;if(vF>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<vF)discard;vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xyz-vP);if(dot(n,V)<0.&&vM!=1.)n=-n;
 vec3 l0=lamps(vP.xz+n.xz*1.4),g=vec3(lamps(vP.xz+vec2(1.5,0.)).g-lamps(vP.xz-vec2(1.5,0.)).g,0.,lamps(vP.xz+vec2(0.,1.5)).g-lamps(vP.xz-vec2(0.,1.5)).g);float side=.80+.55*clamp(dot(n,g)/(length(g)+.02),-1.,1.)*min(length(g)*4.,1.);
 vec3 l=(l0*.95+air(vP.xz)*.22)*(.38+.62*max(n.y*.7+.45,0.))*side+uAmb.rgb*(1.+.5*n.y)+beams(vP+n*.2,n)*.55+(.30+.70*step(.5,uPass))*vec3(.105,.096,.112)*(.62+.38*n.y);l/=1.+max(l.r,max(l.g,l.b))*.5;
 if(vM==1.){vec2 u=vU,q=u*2048.;if(vG.z>0.&&(q.y>664.&&q.y<704.)&&(q.x>236.&&q.x<404.||q.x>848.&&q.x<1080.))u.x=(q.x<404.?232.:844.)/2048.;else if(vG.z>0.&&q.y>752.&&q.y<806.&&q.x>440.&&q.x<496.)u.x=432./2048.;   // only your taxi has the studio's name on its sun strip and a kite in its back window

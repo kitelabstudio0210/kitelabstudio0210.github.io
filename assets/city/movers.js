@@ -56,9 +56,9 @@
     m.ext(0, 0, 0, 0);
   }
   // Words on both flanks, following the curve of the body. st: its stations, or a number for a flat side.
-  function words(m, cell, st, z, y, w, h) {
+  function words(m, cell, st, z, y, w, h, only) {
     function out(Z, Y) { if (st.length === undefined) return st; for (var i = 0; i + 2 < st.length && st[i + 1][0] < Z; i++); var a = st[i], b = st[i + 1], t = cl((Z - a[0]) / (b[0] - a[0])), g = function (q) { return a[q] + (b[q] - a[q]) * t; }, v = Math.abs((Y - (g(2) + g(3)) / 2) / ((g(3) - g(2)) / 2)); return g(1) * Math.pow(Math.max(0, 1 - Math.pow(v, g(4))), 1 / g(4)); }
-    m.col(W1, 1, 1); [-1, 1].forEach(function (s) { for (var i = 0; i < 6; i++) for (var j = 0; j < 2; j++) [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].forEach(function (q) { var u = q[0] / 6, v = q[1] / 2, Z = z + (u - .5) * w * s, Y = y + (v - .5) * h, e = out(Z, Y), n = unit([s, (e - out(Z, Y + .02)) / .02, 0]); put(m, [s * (e + .005), Y, Z], n, spot(cell, u, v), 1); }); });
+    m.col(W1, 1, 1); (only ? [only] : [-1, 1]).forEach(function (s) { for (var i = 0; i < 6; i++) for (var j = 0; j < 2; j++) [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].forEach(function (q) { var u = q[0] / 6, v = q[1] / 2, Z = z + (u - .5) * w * s, Y = y + (v - .5) * h, e = out(Z, Y), n = unit([s, (e - out(Z, Y + .02)) / .02, 0]); put(m, [s * (e + .005), Y, Z], n, spot(cell, u, v), 1); }); });
   }
   function painted(m, cell, a, b, c, d, n) { m.col(W1, 1, 1); [[a, 0, 0], [b, 1, 0], [c, 1, 1], [d, 0, 1]].forEach(function (q) { put(m, q[0], n, spot(cell, q[1], q[2]), 1); }); }
 
@@ -66,7 +66,7 @@
   function amby(fine, far) {
     var K = CELLS.amby, m = mesh(), k = fine ? 4 : far ? 1 : 2, sg = fine ? 44 : far ? 14 : 24;
     var body = smooth([[-2.13, .46, .47, .72, 2.8], [-2.10, .62, .40, .80, 3.2], [-2.0, .72, .34, .90, 3.6], [-1.75, .77, .30, .97, 4], [-1.42, .795, .28, 1.015, 4.6], [-.95, .81, .27, 1.03, 5.2], [0, .82, .27, 1.03, 5.4], [.75, .81, .27, 1.045, 5], [1.05, .745, .27, 1.055, 4.2], [1.55, .63, .29, 1.03, 3.2], [1.9, .53, .33, .965, 2.9], [2.05, .42, .40, .88, 2.7], [2.10, .30, .47, .80, 2.5]], k); loft(m, K, body, sg);
-    if (!far) { words(m, CELLS.w1, body, .26, .772, .60, .134); words(m, CELLS.w2, body, -.27, .772, .45, .101); words(m, CELLS.w3, body, .82, .80, .15, .15); }
+    if (!far) { words(m, CELLS.w1, body, .26, .772, .60, .134); words(m, CELLS.w2, body, -.42, .772, .45, .101); words(m, CELLS.w3, body, .82, .80, .15, .15); }
     [-1, 1].forEach(function (s) {   // the wings
       loft(m, K, smooth([[.42, .05, .55, .78, 2.2, s * .765], [.62, .11, .46, .86, 2.4, s * .735], [.95, .20, .36, .955, 2.6, s * .68], [1.4, .235, .30, .985, 2.7, s * .645], [1.82, .225, .34, .965, 2.6, s * .635], [2.05, .19, .43, .90, 2.4, s * .63], [2.14, .13, .53, .81, 2.2, s * .63], [2.17, .06, .60, .74, 2.1, s * .63]], k), fine ? 26 : far ? 8 : 14);
       loft(m, K, smooth([[-2.17, .055, .54, .78, 2.1, s * .665], [-2.12, .115, .46, .86, 2.3, s * .665], [-2.0, .16, .38, .92, 2.5, s * .67], [-1.7, .19, .32, .955, 2.6, s * .675], [-1.3, .195, .32, .95, 2.6, s * .678], [-.85, .14, .38, .88, 2.5, s * .72], [-.55, .07, .48, .76, 2.2, s * .775]], k), fine ? 26 : far ? 8 : 14);
@@ -158,9 +158,27 @@
   function football() { var m = mesh(), N = 12, r = .46; for (var i = 0; i < N; i++) for (var j = 0; j < N * 2; j++) { var u = i / N, v = j / N / 2, patch = Math.sin(i / N * 9.4 + .6) * Math.cos(j / N * 9.42 + (i > 5 ? .5 : 0)) > .52; m.col(patch ? [.03, .03, .035] : [.80, .80, .76], 1, 0); [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(function (q) { var a = q[0] / N * Math.PI, b = q[1] / N / 2 * TAU, e = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]; put(m, [e[0] * r, .45 + e[1] * r, e[2] * r], e, [0, 0], 1); }); } return m; }
   function hand(l, w) { var m = mesh(); m.col([.02, .02, .025], 1, 0); [[0, 0]].forEach(function () { m.quad([-w, .45 - l * .16, 0], [w, .45 - l * .16, 0], [w * .5, .45 + l, 0], [-w * .5, .45 + l, 0], [0, 0, -1]); }); return m; }
 
+  // The back door on the left, cut from the same curves as the body, standing on its hinge at HINGE.
+  var HINGE = [-.80, -.14], SHELL = [[-1.42, .795, .28, 1.015, 4.6], [-.95, .81, .27, 1.03, 5.2], [0, .82, .27, 1.03, 5.4]], ROOF = [[-1.25, .70, .95, 1.34, 3.1], [-.95, .72, .96, 1.50, 3.2], [-.60, .735, .97, 1.585, 3.3], [-.22, .74, .97, 1.612, 3.3], [.15, .735, .97, 1.59, 3.3]], WING = [[-1.3, .195, .32, .95, 2.6, .678], [-.85, .14, .38, .88, 2.5, .72], [-.55, .07, .48, .76, 2.2, .775]];
+  function door() {
+    var K = CELLS.amby, m = mesh(), U = 14, V = 22, i, j;
+    function at(st, z) { for (var i = 0; i + 2 < st.length && st[i + 1][0] < z; i++); var a = st[i], b = st[i + 1], t = cl((z - a[0]) / (b[0] - a[0])); return [0, 1, 2, 3, 4, 5].map(function (q) { return (a[q] || 0) + ((b[q] || 0) - (a[q] || 0)) * t; }); }
+    function side(st, z, y, half) { var h = at(st, z), v = half ? (y - h[2]) / (h[3] - h[2]) : Math.abs((y - (h[2] + h[3]) / 2) / ((h[3] - h[2]) / 2)); return v < 0 || v > 1 ? 0 : h[5] + h[1] * Math.pow(1 - Math.pow(v, h[4]), 1 / h[4]); }
+    function edge(y) { return y > 1.02 ? -.905 + .195 * Math.pow((y - 1.02) / .47, 3) : y > .80 ? -.94 : -.94 + .16 * Math.pow(Math.min((.80 - y) / .32, 1), 1.6); }
+    function spotAt(u, v) { var y = .365 + v * 1.125, z = -.14 + (edge(y) + .14) * u; return [-Math.max(side(SHELL, z, y), side(ROOF, z, y, true), z < -.55 ? side(WING, z, y) : 0) - .002, y, z]; }
+    function nor(u, v) { var e = .02, a = spotAt(Math.min(1, u + e), v), b = spotAt(Math.max(0, u - e), v), c = spotAt(u, Math.min(1, v + e)), d = spotAt(u, Math.max(0, v - e)), n = unit(cross([a[0] - b[0], a[1] - b[1], a[2] - b[2]], [c[0] - d[0], c[1] - d[1], c[2] - d[2]])); return n[0] > 0 ? [-n[0], -n[1], -n[2]] : n; }
+    m.col(W1, 1, 1); for (j = 0; j < V; j++) for (i = 0; i < U; i++) [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].forEach(function (k) { var p = spotAt(k[0] / U, k[1] / V); put(m, p, nor(k[0] / U, k[1] / V), spot(K.side, cl(p[2] / K.l + .5), cl(p[1] / K.h)), .55 + .45 * cl((p[1] - .2) / .45)); });
+    words(m, CELLS.w2, SHELL, -.42, .772, .45, .101, -1);
+    // Its thickness, the lining and the armrest.
+    m.col([.70, .36, .012], 1, 0); [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]].forEach(function (e) { for (i = 0; i < 16; i++) { var a = spotAt(e[0] + (e[2] - e[0]) * i / 16, e[1] + (e[3] - e[1]) * i / 16), b = spotAt(e[0] + (e[2] - e[0]) * (i + 1) / 16, e[1] + (e[3] - e[1]) * (i + 1) / 16); m.quad(a, b, [b[0] + .045, b[1], b[2]], [a[0] + .045, a[1], a[2]], [0, e[0] === e[2] ? 0 : e[1] ? 1 : -1, e[0] === e[2] ? e[0] ? -1 : 1 : 0]); } });
+    m.col([.15, .035, .03], 1, 0); for (j = 0; j < 10; j++) for (i = 0; i < 8; i++) { var q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(function (k) { var p = spotAt(k[0] / 8, k[1] / 10 * .575); return [p[0] + .045, p[1], p[2]]; }); m.quad(q[0], q[1], q[2], q[3], [1, .1, 0]); } m.box(-.77, -.70, .80, .84, -.74, -.30);
+    m.col(CHROME, 1, 2); tube(m, [-.834, .865, -.99], [-.834, .865, -.85], .010, .014, 8);
+    for (i = 0; i < m.n; i++) { m.f[i * 9] -= HINGE[0]; m.f[i * 9 + 2] -= HINGE[1]; } return m;
+  }
+
   // name: [how many at once, walks or not, maker]
   var LIST = {
-    hero: [1, 0, function () { return amby(true); }], lights: [1, 0, function () { return extras('lights'); }], tied: [1, 0, function () { return extras('tied'); }], kite: [40, 0, function () { return extras('kite'); }],
+    hero: [1, 0, function () { return amby(true); }], door: [1, 0, door], lights: [1, 0, function () { return extras('lights'); }], tied: [1, 0, function () { return extras('tied'); }], kite: [40, 0, function () { return extras('kite'); }],
     amby: [40, 0, function () { return amby(); }], amby2: [90, 0, function () { return amby(false, true); }], hatch: [36, 0, function () { return hatch(); }], hatch2: [80, 0, function () { return hatch(true); }], auto: [24, 0, function () { return auto(); }], auto2: [50, 0, function () { return auto(true); }], bus: [8, 0, function () { return coach('bus'); }], mini: [10, 0, function () { return coach('mini'); }], tram: [6, 0, function () { return coach('tram'); }],
     fairwheel: [1, 0, fairWheel], cabin: [12, 0, cabin], coin: [60, 0, coin], ball: [1, 0, football], hour: [6, 0, function () { return hand(1.02, .11); }], minute: [6, 0, function () { return hand(1.55, .075); }],
 dog: [16, 1, dog]
@@ -171,6 +189,6 @@ dog: [16, 1, dog]
   // The close ones are made once the street is up and running.
   var LATER = Object.keys(LIST).filter(function (k) { return /^(man|kurta|sari|miss|bag|porter)U?1$/.test(k); });
   function make(name) { var l = LIST[name], m = l[2](); return { mover: name, buf: m.buf.slice(0, m.n * S.STRIDE), n: m.n, max: l[0], walk: !!l[1] }; }
-  root.Movers = { CELLS: CELLS, SIZE: SIZE, LIST: LIST, LATER: LATER, make: make, mesh: mesh, put: put, tube: tube, spot: spot };
+  root.Movers = { CELLS: CELLS, SIZE: SIZE, LIST: LIST, LATER: LATER, HINGE: HINGE, make: make, mesh: mesh, put: put, tube: tube, spot: spot };
 })(typeof self !== 'undefined' ? self : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Movers;

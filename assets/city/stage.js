@@ -143,8 +143,8 @@
       if (panels.length) { gl.useProgram(prog.panel.p); var net = pass === 0 && T.ms ? .55 : 0; if (net) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); panels.forEach(function (q) { var lit = q.name === 'title' ? f.title : q.name === 'studio' ? f.studio : 1; if (q.name === 'studio' && lit <= 0 || !seen(p, q.box)) return; gl.uniform4f(prog.panel.u.uShow, lit, q.name === 'title' ? f.titleGlow : 1, net, 0); gl.bindVertexArray(q.v); gl.drawArrays(gl.TRIANGLES, 0, q.n); calls++; }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
       return list;
     }
-    function moving(pass, hero) {   // pass 0: everything solid; 1: bodies seen through; 2: their glass
-      Object.keys(movers).forEach(function (k) { var q = movers[k]; if (!q.n || (hero !== undefined && (k === 'hero') !== hero)) return; if (q.walk) { if (pass === 2) return; gl.useProgram(prog.walk.p); } else { gl.useProgram(prog.car.p); gl.uniform1f(prog.car.u.uPass, k === 'hero' ? pass : 0); if (pass === 2 && k !== 'hero') return; } elements(q.m, q.n); });
+    var open = 0; function moving(pass, hero) {   // pass 0: everything solid; 1: bodies seen through; 2: their glass
+      Object.keys(movers).forEach(function (k) { var q = movers[k], own = k === 'hero' || k === 'door'; if (!q.n || (hero !== undefined && own !== hero)) return; if (q.walk) { if (pass === 2) return; gl.useProgram(prog.walk.p); } else { gl.useProgram(prog.car.p); gl.uniform1f(prog.car.u.uPass, own ? pass : 0); gl.uniform1f(prog.car.u.uDoor, k === 'hero' ? open : 0); if (pass === 2 && !own) return; } elements(q.m, q.n); });
     }
     // In the wet road a lighter car will do for the one you drive.
     var own = null; function stand(on) { var h = movers.hero, a = movers.amby; if (!h || !a) return; if (on) { own = h.m; h.m = h.lite || (h.lite = shape(a.m.b, a.m.n, h.b)); } else h.m = own; }
@@ -165,7 +165,7 @@
     function draw(f) {
       calls = verts = 0; gl.disable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1);
       var asp = W / H, v = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1]), px = 2 * f.tan / H * 1.05, above = f.above > .5;
-      if (!above) look(f.eye); put(f.movers); fill(sparks, f.sparks); fill(shades, f.shades); fill(lights, f.beams);
+      if (!above) look(f.eye); put(f.movers); open = f.door ? 1 : 0; fill(sparks, f.sparks); fill(shades, f.shades); fill(lights, f.beams);
       bind('uNoise', tNoise); Object.keys(pics).forEach(function (k) { bind(k, pics[k]); }); bind('uEnv', dummy, true); bind('uLight', tLight); bind('uBeams', tBeam); use(v, f, W, H, above ? 1 : 0);
       if (!mapped) { gl.activeTexture(gl.TEXTURE0 + UNITS.uLight); gl.bindTexture(gl.TEXTURE_2D, null); lightMap(); bind('uLight', tLight); mapped = true; }
       // Light that moves.
