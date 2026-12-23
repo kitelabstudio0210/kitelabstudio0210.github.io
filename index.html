@@ -7,6 +7,9 @@
 /* Old portfolio links (/#fernhill and so on) now live on /work/. */
 (function(){var h=location.hash.slice(1);if(/^(fernhill|kestrel|brightleaf|overdue|pinegrove|ember|sheets|sites|process)$/.test(h))location.replace('/work/#'+h);})();
 document.documentElement.className='js';
+/* Park Street is dressed up from 14 December to 5 January, going by the date in Kolkata, and so is its picture. */
+var DRESS=(function(){var q=/[?&]day=\d{4}-(\d\d-\d\d)/.exec(location.search),d=q?q[1]:new Date(Date.now()+198e5).toISOString().slice(5,10);return d>='12-14'&&d<='12-26'?'christmas-':d>='12-27'||d<='01-05'?'newyear-':'';})();
+document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="/assets/img/street-'+DRESS+'wide.webp" as="image" type="image/webp" media="(min-aspect-ratio: 82/100)" fetchpriority="high"><link rel="preload" href="/assets/img/street-'+DRESS+'tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 8199/10000)" fetchpriority="high">');
 </script>
 <title>Kite Lab Games · Drive a taxi through Kolkata at night</title>
 <meta name="description" content="Drive a yellow Ambassador taxi through Kolkata on a wet festival night. Your passengers know where the four free games are: Last Fare, Arrow Bay, Hue Drift and Bhokatta! Made by Kite Lab Games, a small studio in Kolkata.">
@@ -18,14 +21,13 @@ document.documentElement.className='js';
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0714">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/img/street-wide.webp" as="image" type="image/webp" media="(min-aspect-ratio: 82/100)" fetchpriority="high">
-<link rel="preload" href="/assets/img/street-tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 8199/10000)" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/anek-bangla-hud.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/hub.css?v=d3ac13db">
 </head>
 <body data-mode="title">
 <canvas id="city" tabindex="-1" aria-label="Park Street, Kolkata, on a wet festival night, seen from behind a yellow taxi. Drive with the arrow keys. Every game is also in the Games menu."></canvas>
-<picture class="poster" id="poster"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-wide.webp" type="image/webp"><img src="/assets/img/street-tall.webp" alt="" fetchpriority="high"></picture>
+<script>document.currentScript.insertAdjacentHTML('afterend','<picture class="poster" id="poster"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-'+DRESS+'wide.webp" type="image/webp"><img src="/assets/img/street-'+DRESS+'tall.webp" alt="" fetchpriority="high"></picture>')</script>
+<noscript><picture class="poster"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-wide.webp" type="image/webp"><img src="/assets/img/street-tall.webp" alt=""></picture></noscript>
 <div class="signs" id="signs"></div>
 <div class="talk" id="talk" aria-hidden="true"></div>
 
@@ -89,8 +91,9 @@ document.documentElement.className='js';
   </section>
   <section class="about">
     <h3>Who makes these</h3>
-    <p>Rohan, at one desk in Kolkata, one small game at a time. Every game and every street here is written from scratch in plain JavaScript. No ads in the middle of a level, ever.</p>
-    <p id="contact">Found a bug, want to feature a game, or need a website for your business? Write to <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a>.</p>
+    <p>Rohan, at one desk in Kolkata, one small game at a time. Every game and every street here is written from scratch in plain JavaScript. You will never see an advert in the middle of a level.</p>
+    <h3>Need a website?</h3>
+    <p id="contact">Rohan builds them for small businesses, by hand, the way this street was built. Write to <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a>. The same address works for bugs, and for anyone who wants to feature a game.</p>
   </section>
   <nav class="also" aria-label="Studio links"><a href="/games/last-fare/#press">Last Fare press kit</a><a href="/games/arrow-bay/#press">Arrow Bay press kit</a><a href="/games/hue-drift/#press">Hue Drift press kit</a><a href="/work/">Client work</a><a href="https://rohanstar46.gumroad.com/l/freelancer-tracker" rel="noopener">Freelancer tracker</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </dialog>

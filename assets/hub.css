@@ -155,7 +155,7 @@ body:not([data-mode=drive]) #snap{display:none}
 .ic.lights{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 44'%3E%3Cpath d='M2 6q53 46 106 0' fill='none' stroke='%23d5cde4' stroke-width='2'/%3E%3Cg%3E%3Ccircle cx='17' cy='21' r='6' fill='%23ff4d67'/%3E%3Ccircle cx='42' cy='31' r='6' fill='%23ffc21a'/%3E%3Ccircle cx='68' cy='31' r='6' fill='%2322c583'/%3E%3Ccircle cx='93' cy='21' r='6' fill='%234f8dff'/%3E%3C/g%3E%3C/svg%3E")}
 .ic.kite{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 44'%3E%3Cpath d='M22 23Q60 50 106 34' fill='none' stroke='%23d5cde4' stroke-width='2'/%3E%3Cpath d='M22 1 43 19 22 23Z' fill='%23ffc21a'/%3E%3Cpath d='M22 1 1 19 22 23Z' fill='%23ff4d67'/%3E%3Cpath d='M1 19 22 23V42Z' fill='%23ffc21a'/%3E%3Cpath d='M43 19 22 23V42Z' fill='%23ff4d67'/%3E%3C/svg%3E")}
 .ic.gold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 44'%3E%3Cpath d='M3 34v-9q0-4 8-5l14-3L36 6q2-3 6-3h26q4 0 7 3l10 11 16 3q6 2 6 7v7z' fill='%23e2920c'/%3E%3Cpath d='M32 17 40 8h13v9zM57 8h11l9 9H57z' fill='%23150e24'/%3E%3Ccircle cx='26' cy='34' r='9' fill='%230b0714' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='85' cy='34' r='9' fill='%230b0714' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E")}
-.about{margin-top:28px;max-width:62ch}.about p+p{margin-top:10px}
+.about{margin-top:28px;max-width:62ch}.about p+p{margin-top:10px}.about p+h3{margin-top:22px}
 .about a{font-weight:700;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
 
 /* A game, full screen */

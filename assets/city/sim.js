@@ -16,11 +16,11 @@
   // a, b, c, d: shirt, legs, skin, second cloth. look: see dress() below.
   var FAIR = [.42, .235, .135], WHEAT = [.36, .19, .10], BROWN = [.27, .135, .068], DARK = [.19, .092, .046], CREAM = [.64, .60, .50], BLACK = [.022, .022, .028], GOLD = [.60, .42, .06];
   var RIDERS = [
-    { who: 'Harun-da', kind: 'man', size: .99, a: [.33, .235, .115], b: [.09, .07, .05], c: BROWN, d: [.17, .02, .03], look: 4 + 128, to: 'last-fare', ask: 'My taxi died. Straight on to the rank, I owe the city one more fare.', bye: 'Take mine out if you want. Mind the clutch.' },
+    { who: 'Harun-da', kind: 'man', size: .99, a: [.33, .235, .115], b: [.09, .07, .05], c: BROWN, d: [.17, .02, .03], look: 4 + 128, to: 'last-fare', ask: 'My taxi died. Take me to the rank, I owe the city one more fare.', bye: 'Take mine out if you want. Mind the clutch.' },
     { who: 'Mishti', kind: 'miss', size: .88, a: [.60, .04, .17], b: BLACK, c: WHEAT, d: [.62, .42, .05], to: 'hue-drift', ask: 'The big wheel, please. Quick, before my mother calls.', bye: 'Three rounds, then I am going home. Maybe four.' },
     { who: 'Captain Bose', kind: 'man', size: 1.02, a: CREAM, b: [.03, .04, .09], c: BROWN, d: [.02, .035, .11], look: 16 + 4 + 128, to: 'arrow-bay', ask: 'The pier. My barge is stuck behind eleven others.', bye: 'Come aboard if you like moving crates.' },
     { who: 'Tuku', kind: 'bag', size: .76, a: [.05, .22, .52], b: [.10, .08, .055], c: BROWN, d: [.60, .20, .02], to: 'kites', ask: 'College Street! The kite shop shuts at one.', bye: 'Cut any kite you see. That is the rule.' },
-    { who: 'Parcel boy', kind: 'bag', size: .97, a: [.56, .15, .02], b: [.03, .035, .055], c: DARK, d: [.34, .22, .11], to: 'studio', ask: 'Parcel for Kite Lab Games, the house with the kite on the roof.', bye: 'They are always up. Go and say hello.' }
+    { who: 'Mr Dutta', kind: 'kurta', size: .95, a: [.50, .44, .30], b: CREAM, c: WHEAT, d: [.24, .055, .04], look: 4 + 8 + 16 + 64, to: 'studio', ask: 'My clock shop needs a website. Rohan builds them, end of Park Street.', bye: 'The house with the kite on the roof. Go in, he is always up.' }
   ];
   var MORE = [
     { who: 'Mrs Sen', kind: 'sari', size: .93, a: CREAM, c: FAIR, d: [.50, .02, .03], look: 16 + 8, ask: 'Careful, I am carrying sweets.', bye: 'Not one broken. Keep the change.' }, { who: 'Bikram', kind: 'man', a: [.10, .20, .42], b: [.02, .02, .024], c: WHEAT, look: 8, ask: 'My train leaves in ten minutes.', bye: 'You have saved my whole week.' },
@@ -109,7 +109,7 @@
     // While the first picture is up nobody comes between the camera and the taxi: whatever was about to pass turns up round the next corner instead.
     var shy = null;
     function quiet(x) {
-      shy = null; if (x === undefined) return; var c0 = cars.filter(function (c) { return c.kind !== 'tram' && c.track.p.some(function (p) { return Math.abs(p[0] - T.x) < 40 && Math.abs(p[1] - T.z) < 1.5; }); })[0]; if (!c0) return;
+      shy = null; if (x === undefined) return; var c0 = cars.filter(function (c) { return c.kind !== 'tram' && c.track.p.some(function (p) { return Math.abs(p[0] - T.x) < 40 && Math.abs(p[1] - T.z) < 2.6; }); })[0]; if (!c0) return;
       var t = c0.track, a = 1e9, b = 1e9, s0 = 0, s1 = 0, s; for (s = 0; s < t.len; s++) { t.at(s, A); var e = Math.hypot(A[0] - x, A[1] - T.z); if (e < a) { a = e; s0 = s; } }
       for (s = s0; s < s0 + t.len; s++) { t.at(s, A); if (A[1] > T.z + 22) { s1 = s; break; } } shy = { t: t, from: s0, len: s1 - s0 };
       var l = [], c = c0; do { l.push(c); c = c.next; } while (c !== c0); l.forEach(function (c, i) { c.s = s1 + (t.len - shy.len) * (i + .35) / l.length; follow(c, 0); });

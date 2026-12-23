@@ -44,7 +44,7 @@
       shape = asp; var tall = asp < .82, tan = tall ? .74 : asp < 1.25 ? .62 : .55, d = Math.max(tall ? 30 : 19.5, 10.9 / (tan * asp) / (tall ? .90 : asp < 1.25 ? .86 : .66)), up = tall ? 1.75 : 2.05; d = Math.min(d, 38);
       var top = (15.7 - up) / d, want = tall ? .80 : .90, mid = top - want * tan; return { d: d, tan: tan, y: up, pitch: Math.atan(mid), ahead: tall ? 11 : 8.2, z: tall ? L.z + 1.05 : L.z + 4.05 };
     }
-    function setup(asp) { var l = lay(asp); W.put(L.x - l.d + l.ahead, l.z, Math.PI / 2); W.quiet(asp < .82 ? undefined : L.x - l.d - 14); V.still = l; }   // park the taxi where the picture wants it
+    function setup(asp) { var l = lay(asp); W.put(L.x - l.d + l.ahead, l.z, Math.PI / 2); W.quiet(L.x - l.d - 14); V.still = l; }   // park the taxi where the picture wants it
     function titleCam(o) { var l = V.still, t = time; o.x = L.x - l.d + (V.calm ? 0 : Math.sin(t * .11) * .35); o.y = l.y + (V.calm ? 0 : Math.sin(t * .17) * .06); o.z = L.z + .35 + (V.calm ? 0 : Math.sin(t * .13) * .30); o.yaw = Math.PI / 2 + (V.calm ? 0 : Math.sin(t * .09) * .006); o.pitch = l.pitch; o.roll = 0; o.tan = l.tan; }
     function chaseCam(o, dt) {
       var tall = shape < .82, v = Math.abs(T.v), dist = (tall ? 8.4 : 6.5) + v * .055, high = (tall ? 3.35 : 2.55) + v * .012; chase.yaw += turn(T.h + T.steer * .16 * Math.sign(T.v || 1) - chase.yaw) * (1 - Math.exp(-dt * (3.1 + v * .07))); var s = Math.sin(chase.yaw), c = Math.cos(chase.yaw), room = dist;

@@ -202,7 +202,7 @@
     else if (what === 'kick') play('kick');
     else if (what === 'goal') { play('goal'); play('rocket', { v: .3 }); money(50); toast(d.n > 1 ? 'Goal! ' + d.n + ' tonight. +₹50' : 'Goal! +₹50'); if (!calm) for (let i = 0; i < 3; i++) setTimeout(() => V && V.rocket(d.x + (i - 1) * 16, d.z + 6), i * 330); }
     else if (what === 'stop') { play('near'); since = 0; } else if (what === 'latch') play('latch'); else if (what === 'slam') play('door'); else if (what === 'stuck') { since = 0; aside = touch ? 'Pull your thumb down to reverse' : 'Down arrow or S to reverse'; asideT = 4; }
-    else if (what === 'ride') { said = performance.now(); bye = since = rest = 0; rides++; if (paidDriver) { W.stop(); self(); if (rides === 1 && !W.story && !calm && !seat) V.film(.9, 2.7); } }
+    else if (what === 'ride') { said = performance.now(); bye = since = rest = 0; rides++; if (paidDriver) { W.stop(); self(); if (rides === 1 && !W.story && !calm && !seat && Math.abs(W.taxi.z - P.title.z) < 6 && W.taxi.x < P.title.x) V.film(.9, 2.7); } }
     else if (what === 'mine') paidDriver = false;
     else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; bye = 6; rest = 0; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
     else if (what === 'near') { near(d); if (d && mode === 'drive') play('near'); }

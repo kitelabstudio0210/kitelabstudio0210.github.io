@@ -1,8 +1,9 @@
 /* Drives the home page's city in Node, with no page and no graphics, and fails if the taxi gets lost, a passenger
-   can't be taken where they ask, or traffic can't get round a stopped taxi. Takes about twenty-five seconds.
+   can't be taken where they ask, the taxi stays stuck
+   against a wall, or traffic can't get round a stopped taxi. Takes about half a minute.
 
    node tools/drive.js            Run it after any change to assets/city/plan.js or sim.js.
-   node tools/drive.js places     Only one part: places, riders or traffic.
+   node tools/drive.js places     Only one part: places, riders, stuck or traffic.
    node tools/drive.js riders christmas     The same with Park Street dressed up (christmas or newyear). */
 globalThis.Plan = require('../assets/city/plan.js');
 const Sim = require('../assets/city/sim.js'), P = Plan.make(process.argv[3]), EAST = Math.PI / 2;
@@ -22,15 +23,21 @@ if (part('places', 'The taxi finds its own way to every place on the map')) {
   say((W.n.bump || 0) < 12, 'bumps on the way round: ' + (W.n.bump || 0));
 }
 
-if (part('riders', 'Six passengers are picked up, taken where they asked, and pay')) {
-  const W = world();
-  for (let i = 0; i < 6; i++) {
-    const q = W.waiting.find(w => w.story) || W.waiting[0], road = W.route(W.taxi.x, W.taxi.z, q.x, q.z, W.taxi.h), end = road[road.length - 2];
-    W.go(q.x - (q.x - end[0]) * .45, q.z - (q.z - end[1]) * .45, q.who); drive(W, 150);
-    const rode = until(W, () => W.fare && W.fare.state === 'ride', 14), paid = W.n.paid || 0; let to = null;
-    if (rode) { to = W.fare.spot; W.go(to.x, to.z, to.name); drive(W, 200); until(W, () => !W.fare, 3); }
-    say(rode && (W.n.paid || 0) > paid, q.who + (to ? ' to ' + to.name : ' never got in'));
+if (part('riders', 'Eight passengers get in, are taken where they asked, pay and get out')) {
+  const W = world(); W.put(51.7, -71, EAST); let stopped = 0, watched = 0;
+  for (let i = 0; i < 8; i++) {
+    // Every other one is found waving at the kerb. The rest walk over to the taxi by themselves.
+    const q = W.next(), waves = i % 2 && !q.still; if (waves) { const road = W.route(W.taxi.x, W.taxi.z, q.x, q.z, W.taxi.h), end = road[road.length - 2]; W.go(q.x - (q.x - end[0]) * .45, q.z - (q.z - end[1]) * .45, q.who); drive(W, 150); } else W.come();
+    let t = 0; const in_ = until(W, () => { t += 1 / 60; return W.fare && W.fare.state === 'ride'; }, 14), who = in_ ? W.fare.who : q.who, paid = W.n.paid || 0; let to = null, out = false;
+    if (in_) { to = W.fare.spot; W.go(to.x, to.z, to.name); for (let k = 0; W.auto && k < 200 * 30; k++) { W.step(1 / 30); watched += 1 / 30; if (Math.abs(W.taxi.v) < .3) stopped += 1 / 30; } out = until(W, () => !W.fare, 5); }
+    say(in_ && out && (W.n.paid || 0) > paid && !W.hold && W.taxi.door < 1, who + (waves ? ', waving, ' : ', ') + (to ? 'in after ' + t.toFixed(1) + ' s, to ' + to.name : 'never got in'));
   }
+  say(stopped / watched < .12, 'standing still for ' + Math.round(stopped / watched * 100) + '% of the time on the way');
+}
+
+if (part('stuck', 'Nose against a shop, the taxi gets itself out')) for (const [name, x, z, h] of [['Park Street, north side', 40, -70, 0], ['Park Street, south side', 40, -80, Math.PI], ['a corner', 88, -30, EAST], ['Lindsay Street', 60, 4, Math.PI], ['College Street', 60, 150, .2]]) {
+  const W = world(), on = { gas: 1, brake: 0, turn: 0, hand: false, boost: false }; let t = 0, held = 0; W.put(x, z, h); W.waiting.length = 0; W.come = () => null;
+  for (; t < 20; t += 1 / 30) { W.step(1 / 30, on); if (t > 1.5 && Math.abs(W.taxi.v) > 6) held += 1 / 30; else held = 0; if (held > .8) break; } say(t < 16, name + ': away after ' + t.toFixed(1) + ' s');
 }
 
 if (part('traffic', 'Traffic goes round the taxi when it is left standing')) for (const [name, x, z] of [['first screen, computer', 52, -71], ['first screen, phone', 39, -74], ['middle of the lane', 60, -73], ['by the kerb', 60, -70]]) {

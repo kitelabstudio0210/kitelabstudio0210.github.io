@@ -156,6 +156,8 @@
     if (o.special === 'studio') {
       // The frame that carries the kite of bulbs on the roof (the bulbs are the stage's).
       T.col([.07, .07, .08], 1, 0); [-4, 4].forEach(function (s) { T.rod([m + s, o.h, -.9], [m + s, o.h + 9.6, -.9], .09); T.rod([m + s, o.h + 8, -.9], [m + s, o.h, -4.6], .07); }); for (i = 0; i < 5; i++) { T.rod([m - 4, o.h + .6 + i * 2.2, -.9], [m + 4, o.h + .6 + i * 2.2, -.9], .05); if (i < 4) F.rod([m - 4, o.h + .6 + i * 2.2, -.9], [m + 4, o.h + 2.8 + i * 2.2, -.9], .035); }
+      // What else is made here, in bulbs across the top floor.
+      T.col([.055, .05, .07], 1, 0).box(m - 8.15, m + 8.15, 10.98, 14.62, 1.06, 1.24, ''); [-8.15, 8.15].forEach(function (s) { T.col([.95, .70, .16], 1, 0).box(m + s - .07, m + s + .07, 10.94, 14.66, 1.04, 1.34, ''); }); [-6, -2, 2, 6].forEach(function (s) { F.col([.07, .07, .08], 1, 0).rod([m + s, 11.3, 0], [m + s, 11.3, 1.1], .05); F.rod([m + s, 14.3, 0], [m + s, 14.3, 1.1], .05); });
       // The window you can see somebody working in, on the floor above the door.
       T.col([.95, .70, .16], 1, 0).box(m - 3.5, m + 3.5, 4.55, 4.75, .05, .42, 'k'); T.box(m - 3.5, m + 3.5, 7.45, 7.65, .05, .42, 'k'); T.box(m - 3.5, m - 3.3, 4.75, 7.45, .05, .42, 'kbt'); T.box(m + 3.3, m + 3.5, 4.75, 7.45, .05, .42, 'kbt'); q.glass.ext(.5, 6.6 / 12, 2.7 / 12, 1).mat(16 + 13).quad([m - 3.3, 4.75, .30], [m + 3.3, 4.75, .30], [m + 3.3, 7.45, .30], [m - 3.3, 7.45, .30], [0, 0, 1], [0, 0, 6.6, 2.7]); [-1.1, 1.1].forEach(function (s) { F.col([.95, .70, .16], 1, 0).box(m + s - .04, m + s + .04, 4.75, 7.45, .30, .38, 'kbt'); });
       for (i = 0; i <= 28; i++) q.bulb(m - 3.5 + i * .25, 7.85, .45, .15, i % 2 ? [1, .72, .25] : [1, .30, .22], 1.7, .1 + (i % 5) * .15, 1);
