@@ -183,6 +183,6 @@ body:not([data-mode=drive]) #snap{display:none}
   .title{bottom:max(12px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));width:21.5rem}.title::before{width:62vw;height:78vh}.title .lead{font-size:20px}.title .do{margin-top:10px;gap:8px 14px}.title .by{margin-top:8px;font-size:15px}.title .by a{font-size:16px;padding:3px 0 5px}.plate.big{font-size:21px}#drive{min-width:8.2em}.title .plain{font-size:18px}
   .mini{width:104px;height:104px;bottom:14px}.rider{bottom:14px;width:min(20rem,38vw);padding:9px 12px 6px}.rider .says{font-size:17px}.rider .who{font-size:18px}.rider .meter{font-size:26px}
   #card[open]{display:grid;grid-template:auto 1fr/1fr auto;gap:0 24px;min-height:100dvh;border-radius:0;width:100vw}#card .bar{grid-area:1/2;align-items:start}#card h2{width:min-content}#shot{grid-area:1/1/3;align-self:center;max-height:calc(100dvh - 36px)}#card .do{grid-area:2/2;flex-direction:column;align-self:end;margin:0}
-  .toast{top:22%}.go{bottom:14px}.rider:not([hidden])~.go{left:41%}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;font-size:17px;padding:8px 14px 6px;max-width:calc(100vw - 330px)}
+  .toast{top:22%}.go{bottom:14px}.rider:not([hidden])~.go{left:41%}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;left:calc(var(--side) + 86px);right:calc(var(--side) + 192px);transform:none;margin:0 auto;width:fit-content;max-width:none;font-size:17px;padding:8px 14px 6px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
