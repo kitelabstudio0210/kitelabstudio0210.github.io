@@ -85,7 +85,7 @@
     { key: 'arrow-bay', name: 'Arrow Bay', spot: 'The pier', street: 'Strand Road', at: [-133.6, -15], r: 9, sign: [-143, 11, -15] },
     { key: 'kites', name: 'Bhokatta', spot: 'The kite shop', street: 'College Street', at: [52, 152.6], r: 9, sign: [52, 15, 158] },
     { key: 'last-fare', name: 'Last Fare', spot: 'The taxi rank', street: 'Park Street', at: [118, -71.4], r: 9, sign: [118, 14, -75] },
-    { key: 'studio', name: 'The studio', spot: 'Kite Lab Games', street: 'End of Park Street', at: [145, -71.4], r: 9, door: [168, -75], sign: [172, 23, -75] }
+    { key: 'studio', name: 'The studio', spot: 'Kite Lab Games', street: 'End of Park Street', at: [141, -71.4], r: 9, door: [168, -75], look: [174, -75], sign: [172, 23, -75] }
   ];
   var START = { x: 36, z: -71.6, h: Math.PI / 2 }, TITLE = { x: 63, z: -75 };
 
@@ -244,6 +244,8 @@
       if (b.kind === 'maidan') return;
       Object.keys(b.sides).forEach(function (f) { side(b, f, b.sides[f]); });
     });
+    // Nobody parks across the studio's own door, nor over the road from its stop, where the taxi turns round.
+    PLACES.forEach(function (q) { if (q.door) P.cars = P.cars.filter(function (c) { return Math.hypot(c.x - q.door[0], c.z - q.door[1]) > 7.5 && Math.hypot(c.x - q.at[0], c.z - q.at[1]) > 12; }); });
     // A hand-pulled rickshaw or two waits near most corners.
     [[23, -83.2, 1], [74, -66.6, 3], [94.5, 9.6, 3], [70, 81.4, 1], [22, 145, 1], [-68, 145, 1], [96, 145, 1], [-52, 81.6, 1]].forEach(function (q) { prop('rickshaw', q[0], q[1], q[2] === 1 ? 1 : -1, 0, 0, 0); });
 

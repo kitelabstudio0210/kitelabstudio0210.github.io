@@ -152,11 +152,12 @@
   canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no magnifier, no text picked out, no zoom while a finger steers
 
   function setMode(m) { mode = body.dataset.mode = m; seatMark(); $('hud').hidden = m === 'title'; $('talk').textContent = ''; bubble = null; }
-  // off: the first passenger, who is standing by the taxi, gets in and it pulls away by itself until somebody steers.
-  function begin(off) {
+  // off: the first passenger, who is standing by the taxi, gets in and it pulls away by itself until somebody steers. later: they wait until the studio is shut again.
+  let waits = false;
+  function begin(off, later) {
     if (still) { enter('last-fare'); return; } wake(); if (load('kl-sound') == null) save('kl-sound', '1');
     if (!live) { if (!wanted) { wanted = true; const b = $('drive'); b.setAttribute('aria-busy', 'true'); b.textContent = 'Warming up'; fill(); } return; } if (mode !== 'title') return;
-    lit = -1; V.title = 1; V.surge = 0; W.quiet(); setMode('drive'); V.look('drive', 1.5); canvas.focus({ preventScroll: true }); const m = board(); if (m) toast(m, 4200); $('drive').textContent = 'Start the taxi'; rest = 0; if (W.fare) return; paidDriver = !!off && !calm; W.stop(); W.come(true);
+    lit = -1; V.title = 1; V.surge = 0; W.quiet(); setMode('drive'); V.look('drive', 1.5); canvas.focus({ preventScroll: true }); const m = board(); if (m) toast(m, 4200); $('drive').textContent = 'Start the taxi'; rest = 0; if (W.fare) return; paidDriver = !!off && !calm; W.stop(); waits = !!later; if (!later) W.come(true);
   }
   $('drive').addEventListener('click', () => begin(true));
   function reset() { const T = W.taxi, l = W.route(T.x, T.z, T.x + Math.sin(T.h) * 30, T.z + Math.cos(T.h) * 30, T.h), a = l[0], b = l[Math.min(2, l.length - 1)]; W.put(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])); V.settle(); if (W.fare && W.fare.line) W.fare.line = W.route(T.x, T.z, W.fare.spot.x, W.fare.spot.z, T.h), W.fare.k = 0; }
@@ -234,7 +235,7 @@
     if (!stood || W.auto || W.hold || f && f.state === 'board') rest = 0; else if ((rest += dt) > (f ? 13 : W.near ? 11 : 7)) { rest = 0; if (!f || !calm) onward(); }
     if (tick % 3 === 0) mini(); if (tick % 6) return; since += dt * 6;
     const riding = f && f.state === 'ride', here = !!W.near && (!f || f.state === 'off' || riding && !W.auto && Math.abs(T.v) < 5); if ($('here').hidden === here) { $('here').hidden = !here; if (here) rest = 0; } if (here) onword();
-    if (f && (riding || f.state === 'board')) { r.hidden = false; put('who', f.who); put('where', where(f.to) + (riding ? ', ' + Math.max(10, Math.round((f.left || f.far) / 10) * 10) + ' m' : '')); put('says', riding ? f.now : f.ask); put('fare', rupees(riding ? f.meter : 30)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = !riding || touch && !!W.auto; r.classList.toggle('told', riding && f.t > 6.5 && f.t - f.nowT > 5.5); r.classList.remove('bye'); }
+    if (f && (riding || f.state === 'board')) { r.hidden = false; put('who', f.who); put('where', where(f.to) + (riding ? ', ' + Math.max(10, Math.round((f.left === undefined ? f.far : f.left) / 10) * 10) + ' m' : '')); put('says', riding ? f.now : f.ask); put('fare', rupees(riding ? f.meter : 30)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = !riding || touch && !!W.auto; r.classList.toggle('told', riding && f.t > 6.5 && f.t - f.nowT > 5.5); r.classList.remove('bye'); }
     else if (bye > 0 && wasFare) { r.hidden = false; r.classList.remove('told'); r.classList.add('bye'); put('who', wasFare.who); put('where', ''); put('says', wasFare.bye); put('fare', rupees(wasFare.pay + wasFare.tip)); $('auto').hidden = true; } else r.hidden = true;
     advise(dt, T, f, riding, here);
     // In the driver's seat the dashboard is the picture, so what there is to say goes on the passenger's card.
@@ -246,7 +247,7 @@
     if (W.auto) { if (!riding) tell((W.auto.name ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) + '. ' : '') + TAKE); else if (tip('take', TAKE, learned < 1) || tip('seat', touch ? rides < 3 ? 'Tap Get in, top right, to sit at the wheel' : 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat')) || tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) return; else tell(''); return; }
     if (riding && W.kerbed) { tell('Stop on the road and ' + f.who + ' gets out'); return; }
     if (here || f && !riding) { tell(''); return; }
-    const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? going ? 'Slide to steer, pull down to brake' : 'Hold anywhere to go' : going ? 'Left and right arrows steer, down brakes' : 'Hold the up arrow to go'); return; }
+    const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? going || finger ? 'Slide to steer, pull down to brake' : 'Hold anywhere to go' : going ? 'Left and right arrows steer, down brakes' : 'Hold the up arrow to go'); return; }
     const sn = Math.sin(T.h), cs = Math.cos(T.h); if (learned > 1 && tip('horn', touch ? 'A quick tap sounds the horn' : 'H sounds the horn', T.v > 2 && !load('kl-horn') && W.cars.some(c => { const x = c.x - T.x, z = c.z - T.z, k = x * sn + z * cs; return k > 3 && k < 17 && Math.abs(x * cs - z * sn) < 1.7; }))) return;
     if (!f) { if (W.hail && Math.abs(T.v) >= 1.4) tell('Stop here for ' + W.hail.who); else if (d < 85 && learned < 2) tell('Stop beside ' + q.who + ', under the gold kite'); else if (learned < 2 || since < 7) tell(q ? 'Look for the gold kite. ' + q.who + ' needs a taxi.' : 'Look for a kite. Somebody always needs a taxi.'); else if (!tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) tell(''); }
     else if (learned < 3) { if (learned < 2) { learned = 2; since = 0; } tell(since < 7 ? 'Follow the lights on the road' : ''); if (since > 7) { learned = 3; save('kl-learned', 3); } } else if (!tip('seat', touch ? rides < 3 ? 'Tap Get in, top right, to sit at the wheel' : 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat'))) tell('');
@@ -275,9 +276,9 @@
     signs = W.PLACES.map(p => { const e = document.createElement('button'), G = GAMES[p.key]; e.type = 'button'; e.className = 'sign'; e.innerHTML = (G ? G.name : p.name) + ' <small>' + (G ? p.spot : 'and garage') + '</small><span class="row"></span>'; e.setAttribute('aria-label', (G ? G.name + ' ' + p.spot : p.name + ' and garage') + ', drive there'); e.addEventListener('click', () => { W.go(p.at[0], p.at[1], p.spot, p.key); map(false); }); $('signs').append(e); return { key: p.key, e, x: p.sign[0], z: p.sign[2], y: 12, row: e.querySelector('.row') }; });
     you = document.createElement('span'); you.className = 'sign you'; you.textContent = 'You'; $('signs').append(you); signs.push({ key: '', e: you, y: 3, row: you, me: true });
   }
-  // Each sign stands on a pole over its place. Where two would overlap, the one further back gets a longer pole.
+  // Each sign stands on a pole over its place, once the camera is above the roofs. Where two would overlap, the one further back gets a longer pole.
   function place() {
-    const up = []; signs.forEach(s => { if (s.me) { s.x = W.taxi.x; s.z = W.taxi.z; } const p = S.project(s.x, s.y, s.z); if (!p) return; s.w = s.w || s.e.offsetWidth; s.h = s.h || s.e.offsetHeight; s.px = Math.max(s.w / 2 + 8, Math.min(vw - s.w / 2 - 8, p[0] * vw)); s.py = Math.max(s.h + 78, Math.min(vh - 96, p[1] * vh)); up.push(s); });
+    $('signs').classList.toggle('up', !!V.above); const up = []; signs.forEach(s => { if (s.me) { s.x = W.taxi.x; s.z = W.taxi.z; } const p = S.project(s.x, s.y, s.z); if (!p) return; s.w = s.w || s.e.offsetWidth; s.h = s.h || s.e.offsetHeight; s.px = Math.max(s.w / 2 + 8, Math.min(vw - s.w / 2 - 8, p[0] * vw)); s.py = Math.max(s.h + 78, Math.min(vh - 96, p[1] * vh)); up.push(s); });
     up.sort((a, b) => b.py - a.py + (a.me ? -1e3 : 0) - (b.me ? -1e3 : 0)).forEach((s, i) => { let y = s.py - 20; for (let n = 0; n < 6; n++) { const o = up.slice(0, i).find(o => Math.abs(o.px - s.px) < (o.w + s.w) / 2 + 8 && y > o.top - 10 && y - s.h < o.top + o.h + 6); if (!o) break; y = o.top - 16; } s.top = y - s.h; const stem = Math.round(s.py - y - 5); if (stem !== s.stem) { s.stem = stem; s.e.style.setProperty('--stem', stem + 'px'); } s.e.style.zIndex = 20 - i; s.e.style.transform = 'translate(' + Math.round(s.px - s.w / 2) + 'px,' + Math.round(s.top) + 'px)'; });
   }
   function map(on) { if (!live || on === (mode === 'map') || mode === 'title') return; drop(); setMode(on ? 'map' : 'drive'); V.look(on ? 'map' : 'drive', on ? 1.5 : 1.35); board(); if (!on) { near(W.near); canvas.focus({ preventScroll: true }); } }
@@ -288,10 +289,10 @@
   /* ---------- menus ---------- */
   function show(id) {
     document.querySelectorAll('dialog[open]').forEach(d => d.close()); drop(); board(); shop(); $(id).showModal(); $(id).scrollTop = 0; if (!live) return;
-    if (id === 'studio') { if (mode === 'title') { begin(); } if (mode === 'map') setMode('drive'); body.dataset.mode = mode = 'car'; $('hud').hidden = true; V.look('car', 1.1); V.slide = vw > 760 ? [-Math.min(480, vw) / vw, 0] : [0, .62]; run(true); } else run(false);
+    if (id === 'studio') { if (mode === 'title') begin(false, true); if (mode === 'map') setMode('drive'); body.dataset.mode = mode = 'car'; $('hud').hidden = true; V.look('car', 1.1); V.slide = vw > 760 ? [-Math.min(480, vw) / vw, 0] : [0, .62]; run(true); } else run(false);
   }
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => show(b.dataset.open)));
-  document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shut]')) d.close(); }); d.addEventListener('close', () => { if (!live || open || document.querySelector('dialog[open]')) return; V.slide = [0, 0]; if (mode === 'car') { setMode('drive'); V.look('drive', 1); near(W.near); } run(true); canvas.focus({ preventScroll: true }); }); });
+  document.querySelectorAll('dialog').forEach(d => { d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-shut]')) d.close(); }); d.addEventListener('close', () => { if (!live || open || document.querySelector('dialog[open]')) return; V.slide = [0, 0]; if (mode === 'car') { setMode('drive'); V.look('drive', 1); near(W.near); if (waits) { waits = false; onward(true); } } run(true); canvas.focus({ preventScroll: true }); }); });
   document.querySelectorAll('[data-game]').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); enter(a.dataset.game); }));
 
   /* ---------- a game, full screen ---------- */

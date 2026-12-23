@@ -107,9 +107,9 @@ body[data-mode=title] .corner{opacity:0;visibility:hidden}
 .onmap,.back{position:fixed;left:50%;transform:translateX(-50%)}
 .onmap{top:max(22px,env(safe-area-inset-top));font-weight:700;font-size:clamp(19px,2vw,26px);text-shadow:0 1px 3px var(--night),0 0 14px var(--night);width:max-content;max-width:calc(100vw - 330px);text-align:center;line-height:1.15}
 .back{bottom:max(30px,env(safe-area-inset-bottom))}
-body:not([data-mode=map]) :is(.onmap,.back),body[data-mode=map] :is(.mini,.rider,.hint,.here){display:none}
+body:not([data-mode=map]) :is(.onmap,.back),body[data-mode=map] :is(.mini,.rider,.hint,.here,.seat){display:none}
 .signs{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-body:not([data-mode=map]) .signs{visibility:hidden}
+body:not([data-mode=map]) .signs{visibility:hidden}.signs{transition:opacity .25s}.signs:not(.up){opacity:0}
 .sign{position:absolute;left:0;top:0;pointer-events:auto;background:var(--enamel);border:2px solid var(--white);outline:3px solid var(--enamel);border-radius:4px;padding:8px 12px 5px;min-height:44px;font-weight:800;font-size:21px;line-height:1.05;text-align:center;white-space:nowrap;will-change:transform}
 .sign::after{content:"";position:absolute;left:50%;top:calc(100% + 5px);width:4px;height:var(--stem,14px);margin-left:-2px;background:var(--white)}
 .sign small{display:block;font-weight:600;font-size:16px;margin-top:1px}
