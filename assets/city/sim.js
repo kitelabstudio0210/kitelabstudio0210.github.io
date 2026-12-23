@@ -101,6 +101,16 @@
     function follow(c, dt) { var g = c.kind === 'tram' ? 3.9 : c.l * .30; c.track.at(c.s + g, A); c.track.at(c.s - g, B); var h = Math.atan2(A[0] - B[0], A[1] - B[1]), o = c.out || 0; c.x = (A[0] + B[0]) / 2 + c.ox + Math.cos(h) * o; c.z = (A[1] + B[1]) / 2 + c.oz - Math.sin(h) * o; c.h = h + c.oh + (c.lean || 0); c.wheel += c.v * dt / (c.l > 6 ? .46 : c.kind === 'auto' ? .225 : .30); }
     // How much room there is in front of a car before something in the way.
     function room(c, o, len) { var dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 900) return 99; var s = Math.sin(c.h), k = Math.cos(c.h), f = dx * s + dz * k, side = Math.abs(dx * k - dz * s), a = Math.abs(Math.sin((o.h || 0) - c.h)); return f > 0 && side < c.wd / 2 + (o.wd || 1.74) / 2 + a * len * .35 + .18 ? f - c.l / 2 - (a > .7 ? 1.1 : len / 2) : 99; }
+    // How far a car can roll along its own lane before it touches the taxi. When the taxi is waiting to get through, the stretch it needs next
+    // (`claim`) is kept free too: whoever is in it drives on and out, everybody else stops short.
+    function reach(c) {
+      var dx = T.x - c.x, dz = T.z - c.z; if (dx * dx + dz * dz > 620) return 99;
+      var need = c.wd / 2 + WIDE + .1, o = c.out || 0, nose = c.l / 2 - c.wd * .45, s = Math.sin(T.h), k = Math.cos(T.h), mine = W.auto && W.auto.claim, u, x, z;
+      function at(u) { c.track.at(c.s + nose + u + .6, A); c.track.at(c.s + nose + u - .6, B); var h = Math.atan2(A[0] - B[0], A[1] - B[1]); x = (A[0] + B[0]) / 2 + c.ox + Math.cos(h) * o; z = (A[1] + B[1]) / 2 + c.oz - Math.sin(h) * o; }
+      function on(p) { return Math.hypot(x - p[0], z - p[1]) < need; }
+      if (mine) for (u = 0; u > c.wd * .9 - c.l - 1; u -= 1.2) { at(u); if (mine.some(on)) { mine = null; break; } }
+      for (u = 0; u < 16; u += .8) { at(u); if (HULL.some(function (n) { return Math.hypot(x - T.x - s * n, z - T.z - k * n) < need; }) || mine && mine.some(on)) return u; } return 99;
+    }
     // If you have stopped in the road, they pull out and go round you. Metres to the right of the lane.
     var stood = 0;
     function round(c, dt) {
@@ -121,7 +131,7 @@
       c.track.at(c.s + 7, A); c.track.at(c.s + 1, B); var ahead = Math.abs(turn(Math.atan2(A[0] - B[0], A[1] - B[1]) - c.h)); if (ahead > .25) want = Math.min(want, c.l > 6 ? 4.2 : 5.2);
       // Two of them waiting for each other: after a while one goes.
       c.jam = c.v < .2 ? (c.jam || 0) + dt : 0; if (c.jam > 5 + (c.seed || 0) * 4) { c.jam = 0; c.pass = 3; } c.pass = Math.max(0, (c.pass || 0) - dt);
-      var t = Math.min(room(c, T, 4.3), c.pass > 0 ? 99 : c.see || 99); if (t < 14) want = Math.min(want, Math.max(0, (t - 1.5) * .95)); c.held = t < 3.4 && Math.abs(c.v) < .8 ? c.held + dt : 0; c.hush -= dt; if (c.held > 1.1 && c.hush < 0) { c.hush = 2.6 + rand() * 4; emit('horn', { x: c.x, z: c.z, kind: c.kind }); }
+      var t = Math.min(c.kind === 'tram' ? room(c, T, 4.3) : reach(c), c.pass > 0 ? 99 : c.see || 99); if (t < 14) want = Math.min(want, Math.max(0, (t - 1.5) * .95)); c.held = t < 3.4 && Math.abs(c.v) < .8 ? c.held + dt : 0; c.hush -= dt; if (c.held > 1.1 && c.hush < 0) { c.hush = 2.6 + rand() * 4; emit('horn', { x: c.x, z: c.z, kind: c.kind }); }
       if (c.stun > 0) { c.stun -= dt; want = 0; } if (c.kind !== 'tram') { round(c, dt); if (c.out) want = Math.min(want, 5.4); }
       var dv = want - c.v; c.brake = dv < -.6 || want < .3 ? 1 : 0; c.v = Math.max(0, c.v + cl(dv, -13 * dt, 3.2 * dt)); c.s += c.v * dt;
       if (c.ox || c.oz || c.oh) { c.ox += c.bx * dt; c.oz += c.bz * dt; c.bx *= Math.exp(-4 * dt); c.bz *= Math.exp(-4 * dt); if (Math.hypot(T.x - c.x, T.z - c.z) > 5) { var b = Math.exp(-1.1 * dt); c.ox *= b; c.oz *= b; c.oh *= b; if (Math.abs(c.ox) + Math.abs(c.oz) < .01) c.ox = c.oz = c.oh = 0; } }
@@ -232,7 +242,7 @@
     /* ---------- being driven ---------- */
     function go(x, z, name, key) { W.auto = { x: x, z: z, name: name || '', key: key, line: route(T.x, T.z, x, z, T.h), k: 0, stuck: 0, back: 0 }; return W.auto; }
     // Is there room for the nose (1) or the tail (-1) to move on by m metres?
-    function clear(way, m) { var s = Math.sin(T.h) * way, c = Math.cos(T.h) * way; for (var o = 1.4; o <= 1.5 + m; o += .5) for (var e = -.34; e < .4; e += .68) { var x = T.x + s * o + c * e, z = T.z + c * o - s * e; if (!free(x, z, .72)) return false; } return !parked.concat(cars, trams).some(function (k) { var dx = k.x - T.x, dz = k.z - T.z; if (dx * dx + dz * dz > 90) return false; var ks = Math.sin(k.h), kc = Math.cos(k.h); return [1.6, 1.6 + m].some(function (o) { var px = T.x + s * o - k.x, pz = T.z + c * o - k.z; return Math.abs(px * ks + pz * kc) < k.l / 2 + .8 && Math.abs(px * kc - pz * ks) < k.wd / 2 + .8; }); }); }
+    function clear(way, m) { var s = Math.sin(T.h) * way, c = Math.cos(T.h) * way; for (var o = 1.4; o <= 1.5 + m; o += .5) for (var e = -.34; e < .4; e += .68) { var x = T.x + s * o + c * e, z = T.z + c * o - s * e; if (!free(x, z, .72)) return false; } return !(W.slip > 0 ? parked : parked.concat(cars, trams)).some(function (k) { var dx = k.x - T.x, dz = k.z - T.z; if (dx * dx + dz * dz > 90) return false; var ks = Math.sin(k.h), kc = Math.cos(k.h); return [1.6, 1.6 + m].some(function (o) { var px = T.x + s * o - k.x, pz = T.z + c * o - k.z; return Math.abs(px * ks + pz * kc) < k.l / 2 + .8 && Math.abs(px * kc - pz * ks) < k.wd / 2 + .8; }); }); }
     // Parked cars ahead: how far to the first one truly in the way, and how far to bear right (or left, if less than nothing) to pass the rest without scraping.
     function skirt() {
       var gap = 99, bear = 0, s = Math.sin(T.h), k = Math.cos(T.h); parked.forEach(function (c) {
@@ -258,9 +268,28 @@
       if (aim) for (var d = 3; d < end; d += 2.5) if (!free(T.x + sx * d + sz * (aim - right(T)), T.z + sz * d - sx * (aim - right(T)), 1)) { aim = 0; break; }
       var most = Math.min(3.4, Math.abs(T.v) * .30) * dt; a.off = (a.off || 0) + cl(aim - (a.off || 0), -most, most); return a.off;
     }
+    // How far the taxi can follow its line, `side` metres to the right of it, before it touches somebody, and who that is.
+    function open(list, l, k, side) {
+      var i = Math.min(l.length - 2, k), sx, sz, n, near = list.filter(function (c) { return Math.hypot(c.x - T.x, c.z - T.z) < 23 + c.l / 2; }).map(function (c) { return [c, Math.sin(c.h), Math.cos(c.h), c.l / 2 - c.wd / 2, c.wd * .48 + WIDE + .16]; }); if (!near.length) return [99];
+      function leg() { sx = l[i + 1][0] - l[i][0]; sz = l[i + 1][1] - l[i][1]; n = Math.hypot(sx, sz) || .01; sx /= n; sz /= n; } leg();
+      var u = (T.x - l[i][0]) * sx + (T.z - l[i][1]) * sz + HULL[0], r0 = (T.x - l[i][0]) * sz - (T.z - l[i][1]) * sx;
+      for (var d = 0; d < 22; d += .8, u += .8) {
+        while (u > n && i + 2 < l.length) { u -= n; i++; leg(); } var r = mix(r0, side, Math.min(1, d / 8)), x = l[i][0] + sx * u + sz * r, z = l[i][1] + sz * u - sx * r;
+        for (var j = 0; j < near.length; j++) { var c = near[j], dx = x - c[0].x, dz = z - c[0].z, f = dx * c[1] + dz * c[2]; if (Math.hypot(f - cl(f, -c[3], c[3]), dx * c[2] - dz * c[1]) < c[4]) return [d, c[0]]; }
+      }
+      return [99];
+    }
+    // The few metres of road the taxi needs next: along its line, or all round it while it turns on the spot.
+    function ahead(l, k, round) {
+      var o = [], s = Math.sin(T.h), c = Math.cos(T.h); for (var i = k, d = 0; i + 1 < l.length && d < 9; i++) { var n = Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]); for (var u = 0; u < n && d < 9; u += 1.8, d += 1.8) { var x = mix(l[i][0], l[i + 1][0], u / n), z = mix(l[i][1], l[i + 1][1], u / n); if ((x - T.x) * s + (z - T.z) * c > 0 || round) o.push([x, z]); } }
+      if (round) [[2.6, 0], [-2.6, 0], [0, 2.4], [0, -2.4], [2, 2], [2, -2]].forEach(function (e) { o.push([T.x + s * e[0] + c * e[1], T.z + c * e[0] - s * e[1]]); }); return o;
+    }
     function pilot(dt) {
       var a = W.auto, l = a.line, p = along(l, a.k, T.x, T.z), I = { gas: 0, brake: 0, turn: 0, hand: false, boost: false }, end = Math.hypot(a.x - T.x, a.z - T.z); a.k = p[0]; if (end < 3.4 || a.k >= l.length - 2 && end < 6) { if (Math.abs(T.v) < .6) { W.auto = null; emit('there', a); return I; } I.brake = 1; return I; }
-      if (p[1] > 14 && !a.back) { a.line = route(T.x, T.z, a.x, a.z, T.h); a.k = 0; }
+      if (p[1] > 14 && !a.back) { l = a.line = route(T.x, T.z, a.x, a.z, T.h); a.k = 0; a.best = 1e9; }
+      // Held up for half a second, the taxi is let through. If it still gets no nearer, it slips past the cars around it rather than keep anybody waiting.
+      a.wait = cl((a.wait || 0) + (Math.abs(T.v) < 2.6 ? dt : -dt * .5), 0, 2); a.claim = a.wait > .5 ? ahead(l, a.k, a.way) : null;
+      var rest = (l.length - 1 - a.k) * 3.5; if (!(rest > a.best - 3)) { a.best = rest; a.idle = 0; } else a.idle = (a.idle || 0) + dt * (a.way ? .5 : 1); if (a.idle > 4.4) { a.idle = 0; W.slip = 3; }
       var far = 4.2 + Math.abs(T.v) * .52, i = a.k, d = 0; while (i + 1 < l.length && d < far) { d += Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]); i++; } var bends = curve(l, a.k), by1 = past(a, l, bends[1], dt), near = skirt(), side = near[1] + by1, gx = l[i][0] + Math.cos(T.h) * side, gz = l[i][1] - Math.sin(T.h) * side, ang = turn(Math.atan2(gx - T.x, gz - T.z) - T.h), dist = Math.max(2, Math.hypot(gx - T.x, gz - T.z)), steer = Math.atan(2 * BASE * Math.sin(ang) / dist);
       // Facing the wrong way: turn on the spot, forwards and backwards, as a driver does in a lane.
       if (Math.abs(ang) > (a.way ? .8 : 1.05)) {
@@ -269,11 +298,11 @@
       } else a.way = a.rev = 0; var lock = lockAt(T.v); I.turn = cl(steer / lock * 1.15, -1, 1);
       var left = end + Math.max(0, (l.length - 1 - a.k) * 3.4 - end) * .5, want = Math.min(bends[0], Math.sqrt(2 * 6 * Math.max(.2, left - 2.4)), Math.abs(ang) > .8 ? 3.4 : Math.abs(ang) > .5 ? 5.2 : Math.abs(ang) > .32 ? 7.2 : 99);
       var on = l[Math.min(l.length - 1, a.k + 1)], was = l[Math.max(0, Math.min(l.length - 1, a.k + 1) - 1)], skew = Math.abs(turn(Math.atan2(on[0] - was[0], on[1] - was[1]) - T.h)); if (skew > .4) want = Math.min(want, 5.4);
-      T.l = 4.3; T.wd = 1.74; var block = 99; cars.concat(trams).forEach(function (c) { block = Math.min(block, room(T, c, c.l)); }); block = Math.min(block, near[0]); a.bold = Math.max(0, (a.bold || 0) - dt); if (a.bold > 0 && a.bold < 2.4) block = Math.max(block, 4.2); if (block < 21) want = Math.min(want, Math.max(0, (block - 1.6) * .87));
-      if (Math.abs(T.v) < .5) a.stuck += dt * (want > 1 || near[0] < 4 ? 1 : .8); else { a.stuck = Math.max(0, a.stuck - dt); if (T.v > 7) a.tries = 0; }
-      // Everybody waiting for everybody: a blast on the horn, whoever was held up by the taxi goes on, and then the taxi does.
-      if (a.stuck > .9 && want <= 1 && near[0] >= 4 && !(a.bold > 0) && (a.tries || 0) < 2) { a.stuck = 0; a.bold = 3; a.tries = (a.tries || 0) + 1; emit('horn', { x: T.x, z: T.z, kind: 'me' }); cars.forEach(function (c) { if (Math.hypot(c.x - T.x, c.z - T.z) < 9) c.pass = 3; }); }
-      if (a.stuck > 1.4) { a.stuck = 0; a.back = 1.2; a.tries = (a.tries || 0) + 1; if (a.tries > 2) W.ghost = 3; } if (a.back > 0) { a.back -= dt; I.brake = 1; I.turn = -Math.sign(ang || 1) * .9; return I; }
+      var road = W.slip > 0 || a.way ? [99] : open(cars.concat(trams), l, a.k, side), gap = a.way ? 99 : skew > .3 ? open(parked, l, a.k, side)[0] : near[0], block = Math.min(road[0], gap); a.horn = Math.max(0, (a.horn || 0) - dt); if (block < 21) want = Math.min(want, Math.max(0, (block - 1.2) * .87));
+      if (Math.abs(T.v) < .5) a.stuck += dt * (want > 1 || gap < 4 ? 1 : .8); else { a.stuck = Math.max(0, a.stuck - dt); if (T.v > 7) a.tries = 0; }
+      // Somebody in the way: a blast on the horn. Two noses against each other: the taxi backs off and lets the other one out.
+      if (a.stuck > .7 && road[1] && !a.horn) { a.horn = 5; emit('horn', { x: T.x, z: T.z, kind: 'me' }); }
+      if (a.stuck > 1.4 && (!road[1] || gap < road[0] || road[0] < 1.6 && reach(road[1]) < 1.8)) { a.stuck = 0; a.back = 1.2; a.tries = (a.tries || 0) + 1; if (a.tries > 2) W.ghost = 3; } if (a.back > 0) { a.back -= dt; I.brake = 1; I.turn = -Math.sign(ang || 1) * .9; return I; }
       var dv = want - T.v; if (dv > .2) I.gas = cl(dv * .5, .12, .95); else if (dv < -.8) I.brake = cl(-dv * .16, .1, 1); return I;
     }
 
@@ -361,10 +390,10 @@
       dt = Math.min(dt, .1); I = I || idle; if (W.hold) { I = { gas: 0, brake: T.v > .15 ? 1 : 0, turn: 0, hand: true }; } else if (W.auto) { if (I.gas || I.brake || Math.abs(I.turn) > .3 || I.hand) { if (I.gas || I.brake || I.hand || (W.auto.grab = (W.auto.grab || 0) + dt) > .12) { W.auto = null; emit('mine'); } } else { W.auto.grab = 0; I = pilot(dt); } } else I = helped(I, dt);
       spare += dt; var n = 0; while (spare >= 1 / 120 && n++ < 14) {
         spare -= 1 / 120; W.t += 1 / 120; step(I, 1 / 120); for (var j = 0; j < 3; j++) { var ox = Math.sin(T.h) * HULL[j], oz = Math.cos(T.h) * HULL[j], l = solids(T.x + ox, T.z + oz); for (var i = 0; i < l.length; i++) { if (W.ghost > 0 && l[i].t !== 1 && l[i].t !== 4) continue; var h = hit(l[i], T.x + ox, T.z + oz, WIDE); if (h) crash(shove(ox, oz, h, 1), l[i].t === 1 ? 'wall' : l[i].t === 2 ? 'post' : l[i].t === 3 ? 'stall' : 'edge', T.x + ox, T.z + oz); } }
-        if (!(n & 1)) continue; cars.forEach(function (c) { meet(c, true); }); trams.forEach(function (c) { meet(c, true); }); parked.forEach(function (c) { meet(c, false); });
+        if (!(n & 1)) continue; if (!(W.slip > 0)) { cars.forEach(function (c) { meet(c, true); }); trams.forEach(function (c) { meet(c, true); }); } parked.forEach(function (c) { meet(c, false); });
       } if (n >= 14) spare = 0;
       // Up against a shop: after a second the taxi backs out by itself and points its nose along the street. If something is behind it too, it slips out.
-      W.ghost = Math.max(0, (W.ghost || 0) - dt); if ((I.gas > .2 || I.brake > .2) && Math.abs(T.v) < .5 && !W.hold && !W.out) { W.wedge = (W.wedge || 0) + dt; if (W.wedge > .9) { W.wedge = 0; if (I.gas > .2) { W.out = { t: 0, to: street(T.h), bold: !clear(-1, 1.2) }; if (W.out.bold) W.ghost = 2.4; emit('stuck', T); } else W.ghost = 2.2; } } else W.wedge = Math.max(0, (W.wedge || 0) - dt * .5);
+      W.slip = W.auto ? Math.max(0, (W.slip || 0) - dt) : 0; W.ghost = Math.max(0, (W.ghost || 0) - dt); if ((I.gas > .2 || I.brake > .2) && Math.abs(T.v) < .5 && !W.hold && !W.out) { W.wedge = (W.wedge || 0) + dt; if (W.wedge > .9) { W.wedge = 0; if (I.gas > .2) { W.out = { t: 0, to: street(T.h), bold: !clear(-1, 1.2) }; if (W.out.bold) W.ghost = 2.4; emit('stuck', T); } else W.ghost = 2.2; } } else W.wedge = Math.max(0, (W.wedge || 0) - dt * .5);
       // Cars also watch for trams and for parked cars that have been pushed into the road.
       var loose = parked.filter(function (c) { return !c.still || c.moved; }); parked.forEach(function (c) { if (!c.still) c.moved = true; settle(c, dt); }); cars.forEach(function (c) { c.see = 99; trams.forEach(function (o) { c.see = Math.min(c.see, room(c, o, o.l)); }); loose.forEach(function (o) { c.see = Math.min(c.see, room(c, o, o.l)); }); drive(c, dt); }); trams.forEach(function (c) { c.see = 99; if (!c.lead) cars.forEach(function (o) { if (o.track !== c.track) c.see = Math.min(c.see, room(c, o, o.l)); }); drive(c, dt); });
       for (var q = 0; q < folk.length; q++) walk(folk[q], dt); roll(dt); fares(dt); collect(); W.shake = Math.max(0, W.shake - dt * 1.7);
