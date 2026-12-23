@@ -111,7 +111,7 @@
   function run(on) { if (!on) { cancelAnimationFrame(raf); raf = 0; if (sound) sound.frame(.1, { drive: 0 }); return; } if (raf || !live) return; last = performance.now(); pace.rest(); raf = requestAnimationFrame(frame); }
   function frame(t) {
     raf = requestAnimationFrame(frame); const ms = Math.min(400, Math.max(1, t - last)), dt = Math.min(.066, ms / 1000); last = t; tick++;
-    const I = read(dt); if (lit >= 0) power(dt); W.step(dt, I); S.draw(V.frame(dt, vw / vh)); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
+    const I = read(dt); if (lit >= 0) power(ms / 1000); W.step(dt, I); S.draw(V.frame(dt, vw / vh)); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
     if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', rain: .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
     pace.frame(ms);
   }
@@ -142,8 +142,10 @@
     if (finger) { second++; return; } const mouse = e.pointerType === 'mouse'; finger = { id: e.pointerId, mouse, x0: mouse ? vw / 2 : e.clientX, y0: mouse ? 1e4 : e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), go: true }; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ } thumb();
   });
   canvas.addEventListener('pointermove', e => { if (!finger || e.pointerId !== finger.id) return; finger.x = e.clientX; finger.y = e.clientY; if (!finger.mouse) { const w = Math.min(120, vw * .22), over = finger.x - finger.x0; if (Math.abs(over) > w) finger.x0 = finger.x - Math.sign(over) * w; if (finger.y < finger.y0 - 20) finger.y0 = finger.y + 20; if (finger.y > finger.y0 + 96) finger.y0 = finger.y - 96; } thumb(); });
-  function lift(e) { if (!finger || e.pointerId !== finger.id) { second = Math.max(0, second - 1); return; } const f = finger; finger = null; second = 0; thumb(); if (e.type !== 'pointerup') return; if (mode === 'map') { if (Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 14) { const g = S.pick(e.clientX / vw, e.clientY / vh); if (g && g[0] > -330 && g[0] < 176 && g[1] > -176 && g[1] < 166) { W.go(g[0], g[1], ''); map(false); } } } else if (!f.mouse && performance.now() - f.t < 170 && Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 12) honk(); }
+  // Phones only let sound start as a finger lifts.
+  function lift(e) { if (e.type === 'pointerup' && live && mode !== 'title') wake(); if (!finger || e.pointerId !== finger.id) { second = Math.max(0, second - 1); return; } const f = finger; finger = null; second = 0; thumb(); if (e.type !== 'pointerup') return; if (mode === 'map') { if (Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 14) { const g = S.pick(e.clientX / vw, e.clientY / vh); if (g && g[0] > -330 && g[0] < 176 && g[1] > -176 && g[1] < 166) { W.go(g[0], g[1], ''); map(false); } } } else if (!f.mouse && performance.now() - f.t < 170 && Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 12) honk(); }
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift); canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no magnifier, no text picked out, no zoom while a finger steers
 
   function setMode(m) { mode = body.dataset.mode = m; $('hud').hidden = m === 'title'; $('talk').textContent = ''; bubble = null; }
   function begin() {

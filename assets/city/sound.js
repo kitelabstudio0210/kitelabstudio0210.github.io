@@ -17,8 +17,9 @@
     function loop(buf, to, rate) { var s = node('BufferSource', { buffer: buf, loop: true }, to); s.playbackRate.value = rate || 1; s.start(0, Math.random() * buf.duration * .5); return s; }
     function set(p, v, k) { p.setTargetAtTime(v, ac.currentTime, k || .08); }
 
+    function resume() { var p = ac.resume && ac.resume(); if (p && p.catch) p.catch(function () { }); }   // it may have to wait for the next tap
     function wake() {
-      if (ac && out) { if (ac.state === 'suspended' && ac.resume) ac.resume(); return true; }
+      if (ac && out) { if (ac.state !== 'running' && !shut) resume(); return true; }
       try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); } catch (e) { return false; }
       out = gain(on ? 1 : 0, ac.destination); bus = node('DynamicsCompressor', { threshold: -16, ratio: 5, attack: .004, release: .18 }, out); noise = sample(2.2, function () { return Math.random() * 2 - 1; });
       // Four cylinders, none quite the same: sixteen strokes on a loop, sped up and slowed down.
@@ -80,7 +81,7 @@
     return {
       wake: wake, frame: frame, on: function (v) { on = v; if (out) set(out.gain, v ? 1 : 0, .03); },
       play: function (n, d) { if (ac && out && on && !shut && PLAY[n]) PLAY[n](d || {}); }, horn: function (kind, x, v) { if (ac && out && on && !shut) { if (kind === 'tram') ting(x, v * 1.4); else toot(kind, x, v); } },
-      hush: function (v) { shut = v; if (ac && ac.suspend) { if (v) ac.suspend(); else ac.resume(); } }, get ready() { return !!out; }
+      hush: function (v) { shut = v; if (ac && ac.suspend) { if (v) ac.suspend(); else resume(); } }, get ready() { return !!out; }
     };
   }
   root.Sound = { create: create };
