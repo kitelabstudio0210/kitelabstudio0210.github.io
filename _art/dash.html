@@ -1,0 +1,31 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- The dashboard, 1024 x 512: dials, radio, fare meter, the driver's card and the meter's numbers.
+     Where each piece sits: CELL in assets/city/cab.js. Dials, radio and numbers are drawn as light on black, because they shine by themselves. -->
+<style>@font-face{font-family:Anek;src:url(FONTS/anek.ttf);font-weight:100 800;font-stretch:75% 125%}@font-face{font-family:Atma;src:url(FONTS/atma.ttf)}@font-face{font-family:Galada;src:url(FONTS/galada.ttf)}</style>
+<script>
+function go(){
+ const e=document.createElement('canvas');e.width=1024;e.height=512;const g=e.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,512);g.textAlign='center';g.textBaseline='middle';
+ const cell=(x,y,w,h,fn)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);fn(w,h);g.restore()},text=(s,x,y,px,col,wt=700,fam='Anek',max)=>{g.fillStyle=col;g.font=`${wt} ${px}px ${fam}`;g.fillText(s,x,y+px*.07,max)};
+ const CREAM='#ffe9b8',WARM='#ffb648';
+ // A round dial: from a0 to a1 (degrees, 0 is up, clockwise), long marks, short marks, words.
+ function dial(R,a0,a1,big,small,label,num){const at=(a,r)=>[R+Math.sin(a*Math.PI/180)*r,R-Math.cos(a*Math.PI/180)*r];const f=g.createRadialGradient(R,R,R*.1,R,R,R);f.addColorStop(0,'#1c140a');f.addColorStop(.8,'#120d07');f.addColorStop(1,'#000');g.fillStyle=f;g.beginPath();g.arc(R,R,R*.97,0,7);g.fill();
+  g.strokeStyle=WARM;g.lineWidth=R*.012;g.beginPath();g.arc(R,R,R*.88,(a0-90)*Math.PI/180,(a1-90)*Math.PI/180);g.stroke();for(let i=0;i<=big*small;i++){const a=a0+(a1-a0)*i/(big*small),k=i%small===0,p=at(a,R*.88),q=at(a,R*(k?.74:.81));g.strokeStyle=CREAM;g.lineWidth=R*(k?.030:.013);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();if(k&&num){const n=num(i/small),o=at(a,R*.59);if(n!=='')text(n,o[0],o[1],R*.20,CREAM,700)}}label(R)}
+ cell(0,0,256,256,()=>dial(128,-132,132,6,4,R=>{text('km/h',R,R*1.36,R*.15,WARM,600);g.fillStyle='#000';g.fillRect(R-44,R*1.53,88,26);g.strokeStyle='#6b4a1c';g.lineWidth=2;g.strokeRect(R-44,R*1.53,88,26);text('061962',R,R*1.53+13,22,CREAM,700);g.fillStyle='#e8402a';g.beginPath();g.moveTo(R,R*.50);g.lineTo(R+13,R*.62);g.lineTo(R,R*.77);g.lineTo(R-13,R*.62);g.fill()},i=>String(i*20)));
+ cell(256,0,128,128,()=>dial(64,-62,62,2,2,R=>{text('FUEL',R,R*1.42,R*.24,WARM,700);g.fillStyle='#c02a1a';},i=>['E','','F'][i]));
+ cell(256,128,128,128,()=>dial(64,-62,62,2,2,R=>{text('TEMP',R,R*1.42,R*.24,WARM,700)},i=>['C','','H'][i]));
+ cell(384,0,512,112,(w,h)=>{const f=g.createLinearGradient(0,0,0,h);f.addColorStop(0,'#2a1704');f.addColorStop(.5,'#5a3410');f.addColorStop(1,'#241303');g.fillStyle=f;g.fillRect(0,0,w,h);[88,92,96,100,104,108].forEach((n,i)=>{const x=44+i*85;text(n,x,38,30,CREAM,700);g.strokeStyle=CREAM;g.lineWidth=3;g.beginPath();g.moveTo(x,58);g.lineTo(x,76);g.stroke();for(let j=1;j<4&&i<5;j++){g.lineWidth=2;g.beginPath();g.moveTo(x+j*21,64);g.lineTo(x+j*21,76);g.stroke()}});g.fillStyle='#ff4a2a';g.fillRect(306,20,5,72);text('রেডিও',70,95,24,WARM,700);text('FM',w-40,95,22,WARM,700)});
+ // The fare meter: a black box with a window for the numbers.
+ cell(0,256,384,128,(w,h)=>{g.fillStyle='#17171b';g.fillRect(0,0,w,h);g.strokeStyle='#3c3c44';g.lineWidth=3;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#050203';g.fillRect(16,16,w-32,72);text('ভাড়া',56,107,24,'#e9e6df',700);text('FARE',w/2,107,22,'#e9e6df',700);text('₹',w-50,107,24,'#e9e6df',700)});
+ // The driver's card, the way every taxi has to show one.
+ cell(384,112,640,288,(w,h)=>{g.fillStyle='#f3efe2';g.fillRect(0,0,w,h);g.fillStyle='#1238a8';g.fillRect(0,0,w,64);text('চালক',84,33,40,'#fff',700);text('YOUR DRIVER',w/2+40,33,38,'#fff',800);
+  g.strokeStyle='#1238a8';g.lineWidth=7;g.strokeRect(3.5,3.5,w-7,h-7);g.fillStyle='#d8232f';g.beginPath();g.moveTo(84,84);g.lineTo(134,140);g.lineTo(84,204);g.lineTo(34,140);g.fill();g.fillStyle='#ffc21a';g.beginPath();g.moveTo(84,84);g.lineTo(134,140);g.lineTo(84,140);g.fill();g.beginPath();g.moveTo(34,140);g.lineTo(84,140);g.lineTo(84,204);g.fill();
+  g.textAlign='left';text('ROHAN',160,112,84,'#17120a',800);text('Also builds websites for small businesses',160,176,25.5,'#17120a',700);text('hello@kitelabgames.com',33,245,50,'#1238a8',800);g.textAlign='center'});
+ cell(896,0,128,112,(w,h)=>{g.fillStyle='#b3121c';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);text('FOR',w/2,36,40,'#fff',800);text('HIRE',w/2,76,46,'#fff',800)});
+ // Numbers made of seven bars each: 0 to 9, the rupee sign, a dash.
+ const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g'};
+ '0123456789₹-'.split('').forEach((d,i)=>cell(i*80,400,80,112,(w,h)=>{const L=17,Rr=63,T=13,M=56,Bt=99,t=10;if(d==='₹'){text('₹',40,56,86,'#ff3a1c',800);return}const bar=(x0,y0,x1,y1)=>{const hz=y0===y1;g.beginPath();if(hz){g.moveTo(x0+2,y0);g.lineTo(x0+2+t/2,y0-t/2);g.lineTo(x1-2-t/2,y0-t/2);g.lineTo(x1-2,y0);g.lineTo(x1-2-t/2,y0+t/2);g.lineTo(x0+2+t/2,y0+t/2)}else{g.moveTo(x0,y0+2);g.lineTo(x0+t/2,y0+2+t/2);g.lineTo(x0+t/2,y1-2-t/2);g.lineTo(x0,y1-2);g.lineTo(x0-t/2,y1-2-t/2);g.lineTo(x0-t/2,y0+2+t/2)}g.closePath();g.fill()};
+  const P={a:[L,T,Rr,T],b:[Rr,T,Rr,M],c:[Rr,M,Rr,Bt],d:[L,Bt,Rr,Bt],e:[L,M,L,Bt],f:[L,T,L,M],g:[L,M,Rr,M]};for(const k in P){g.fillStyle=SEG[d].includes(k)?'#ff3a1c':'#240504';bar(...P[k])}}));
+ return JSON.stringify(e.toDataURL('image/png'));
+}
+window.done=Promise.all(['800 30px Anek','700 30px Atma','400 30px Galada'].map(f=>document.fonts.load(f,'অA'))).then(go);
+</script>

@@ -4,9 +4,9 @@
   'use strict';
   // Picture quality, best first. px: drawn pixels per screen pixel; mir: size of the road's reflection; near: how far fine work is drawn.
   var LEVELS = [
-    { px: 2, msaa: 4, mir: .5, taps: 8, near: 115, far: 420, rain: 1 }, { px: 1.5, msaa: 4, mir: .42, taps: 7, near: 95, far: 380, rain: .9 },
-    { px: 1.15, msaa: 2, mir: .38, taps: 6, near: 80, far: 330, rain: .7 }, { px: .85, msaa: 2, mir: .34, taps: 5, near: 62, far: 280, rain: .5 }, { px: .6, msaa: 0, mir: .30, taps: 4, near: 45, far: 230, rain: .35 }];
-  var UNITS = { uNoise: 0, uLight: 1, uBeams: 2, uEnv: 3, uSheet: 4, uRooms: 5, uMirror: 6, uPaint: 7, uMask: 8, uPanels: 9, uT: 10, uB: 11 }, STRIDE = 36, DYN = 128;
+    { px: 2, msaa: 4, mir: .5, near: 115, far: 420, rain: 1 }, { px: 1.5, msaa: 4, mir: .42, near: 95, far: 380, rain: .9 },
+    { px: 1.15, msaa: 2, mir: .38, near: 80, far: 330, rain: .7 }, { px: .85, msaa: 2, mir: .34, near: 62, far: 280, rain: .5 }, { px: .6, msaa: 0, mir: .30, near: 45, far: 230, rain: .35 }];
+  var UNITS = { uNoise: 0, uLight: 1, uBeams: 2, uEnv: 3, uSheet: 4, uRooms: 5, uMirror: 6, uPaint: 7, uMask: 8, uPanels: 9, uT: 10, uB: 11, uSoft: 12, uLong: 13 }, STRIDE = 36, DYN = 128, SEAL = .28;
 
   function create(canvas, opt) {
     var gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep }); if (!gl) return null;
@@ -69,7 +69,7 @@
       return { m: m, e: e, f: f, r: r, u: u, tx: tx, ty: ty };
     }
     function use(v, f, w, h, above) {
-      F.set(v.m, 0); F.set([v.e[0], v.e[1], v.e[2], f.time, f.fog[0], f.fog[1], f.fog[2], f.reach, B.x0, B.z0, 1 / (B.x1 - B.x0), 1 / (B.z1 - B.z0), f.focus[0] - DYN / 2, f.focus[1] - DYN / 2, 1 / DYN, 0, f.night[0], f.night[1], f.night[2], f.wet, w, h, f.rain, above || 0, v.f[0], v.f[1], v.f[2], 0, v.r[0], v.r[1], v.r[2], 0, v.u[0], v.u[1], v.u[2], 0], 16); send();
+      F.set(v.m, 0); F.set([v.e[0], v.e[1], v.e[2], f.time, f.fog[0], f.fog[1], f.fog[2], f.reach, B.x0, B.z0, 1 / (B.x1 - B.x0), 1 / (B.z1 - B.z0), f.focus[0] - DYN / 2, f.focus[1] - DYN / 2, 1 / DYN, 0, f.night[0], f.night[1], f.night[2], f.wet, w, h, f.rain, above || 0, v.f[0], v.f[1], v.f[2], v.seal || 0, v.r[0], v.r[1], v.r[2], 0, v.u[0], v.u[1], v.u[2], 0], 16); send();
     }
     // Six planes, pulled out of the matrix; a box is hidden if it lies wholly behind one.
     function planes(m) { var p = []; for (var k = 0; k < 3; k++) for (var s = -1; s < 2; s += 2) p.push([m[3] + s * m[k], m[7] + s * m[4 + k], m[11] + s * m[8 + k], m[15] + s * m[12 + k]]); return p; }
@@ -77,11 +77,11 @@
 
     /* ---------- targets ---------- */
     var T = null, W = 0, H = 0, Q = LEVELS[1], cube = null, dummy = null, faces = [], cubeD = null, tLight, fLight, tBeam, fBeam;
-    function target(w, h, depth, mip, f) { f = f || IF; var t = texture(w, h, f, f === IF ? FF : gl.RGBA, FT, null), b = gl.createFramebuffer(), d = null; gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (depth) { d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); } if (mip) { gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); } return { t: t, f: b, d: d, w: w, h: h }; }
+    function target(w, h, depth, mip, f) { f = f || IF; var t = texture(w, h, f, f === IF ? FF : gl.RGBA, f === gl.RGB10_A2 ? gl.UNSIGNED_INT_2_10_10_10_REV : FT, null), b = gl.createFramebuffer(), d = null; gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); if (depth) { d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); } if (mip) { gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); } return { t: t, f: b, d: d, w: w, h: h }; }
     function samples(n) { var l = gl.getInternalformatParameter(gl.RENDERBUFFER, IF, gl.SAMPLES) || [], i; for (i = 0; i < l.length; i++) if (l[i] <= n) return l[i]; return Math.min(n, l.length ? l[l.length - 1] : 0); }   // the chip lists what it can do, best first
     function drop(o) { if (!o) return; if (o.t) gl.deleteTexture(o.t); if (o.d) gl.deleteRenderbuffer(o.d); if (o.c) gl.deleteRenderbuffer(o.c); gl.deleteFramebuffer(o.f); }
     function resize(w, h, q) {
-      if (T) { drop(T.main); drop(T.mir); drop(T.ms); T.b.forEach(drop); } W = w; H = h; Q = q; T = { main: target(w, h, !q.msaa), mir: target(Math.max(2, Math.round(w * q.mir)), Math.max(2, Math.round(h * q.mir)), true, true), b: [], ms: null };
+      if (T) { [T.main, T.mir, T.soft, T.long, T.print, T.ms].concat(T.b).forEach(drop); } W = w; H = h; Q = q; T = { main: target(w, h, !q.msaa), mir: target(Math.max(2, Math.round(w * q.mir)), Math.max(2, Math.round(h * q.mir)), true), b: [], ms: null }; T.soft = target(T.mir.w, Math.max(2, T.mir.h >> 2)); T.long = target(Math.max(2, T.mir.w >> 1), Math.max(2, T.mir.h >> 4)); T.print = target(w, h, false, false, gl.RGB10_A2);
       for (var i = 0, k = 4; i < 5; i++, k *= 2) T.b.push(target(Math.max(2, Math.round(w / k)), Math.max(2, Math.round(h / k))));
       if (q.msaa) { var f = gl.createFramebuffer(), c = gl.createRenderbuffer(), d = gl.createRenderbuffer(), n = samples(q.msaa); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, IF, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); T.ms = { f: f, c: c, d: d }; if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { drop(T.ms); T.ms = null; drop(T.main); T.main = target(w, h, true); } }
     }
@@ -176,18 +176,19 @@
       }
       bind('uEnv', cube, true);
       // The street upside down, for the wet road.
-      if (!above) { var m = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1], true); gl.activeTexture(gl.TEXTURE0 + UNITS.uMirror); gl.bindTexture(gl.TEXTURE_2D, null); into(T.mir.f, T.mir.w, T.mir.h); use(m, f, T.mir.w, T.mir.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l1 = city(m, Q.far * .62, 0, 1, f); stand(true); moving(0); stand(false); sky(m, f); lightsOn(l1, m, Q.far * .62, 0, px / Q.mir * 1.3); bind('uMirror', T.mir.t); gl.generateMipmap(gl.TEXTURE_2D); }
+      if (!above) { var m = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1], true); gl.activeTexture(gl.TEXTURE0 + UNITS.uMirror); gl.bindTexture(gl.TEXTURE_2D, null); into(T.mir.f, T.mir.w, T.mir.h); use(m, f, T.mir.w, T.mir.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l1 = city(m, Q.far * .62, 0, 1, f); stand(true); moving(0); stand(false); sky(m, f); lightsOn(l1, m, Q.far * .62, 0, px / Q.mir * 1.3); bind('uMirror', T.mir.t); gl.disable(gl.DEPTH_TEST); [[T.mir, T.soft, 'uSoft'], [T.soft, T.long, 'uLong']].forEach(function (s) { bind(s[2], null); bind('uT', s[0].t); screen(prog.smear, s[1].f, s[1].w, s[1].h, function (u) { gl.uniform2f(u.uPx, 1 / s[0].w, 1 / s[0].h); }); bind(s[2], s[1].t); }); gl.enable(gl.DEPTH_TEST); }
       // The street the right way up.
-      into(T.ms ? T.ms.f : T.main.f, W, H); use(v, f, W, H, above ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var list = city(v, above ? 900 : Q.far, above ? 0 : Q.near, 0, f); moving(0, false); moving(1, true);
-      if (ground) { gl.useProgram(prog.ground.p); gl.uniform1f(prog.ground.u.uTaps, Q.taps); elements(ground); } gl.useProgram(prog.water.p); gl.uniform1f(prog.water.u.uTaps, Q.taps); gl.bindVertexArray(water); gl.drawArrays(gl.TRIANGLES, 0, 6); sky(v, f);
+      v.seal = T.ms ? SEAL : 0; into(T.ms ? T.ms.f : T.main.f, W, H); use(v, f, W, H, above ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var list = city(v, above ? 900 : Q.far, above ? 0 : Q.near, 0, f); moving(0, false); moving(1, true);
+      if (ground) { gl.useProgram(prog.ground.p); elements(ground); } gl.useProgram(prog.water.p); gl.bindVertexArray(water); gl.drawArrays(gl.TRIANGLES, 0, 6); sky(v, f);
       gl.enable(gl.BLEND); gl.depthMask(false); if (shades.n) { gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(prog.shade.p); gl.bindVertexArray(shades.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, shades.n); } gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); moving(2, true); gl.depthMask(true); gl.disable(gl.BLEND);
       lightsOn(list, v, Q.far, Q.near, px);
       if (f.rain > .01 && !above) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.useProgram(prog.rain.p); gl.uniform3f(prog.rain.u.uFall, f.wind[0], .42, f.wind[1]); gl.bindVertexArray(rainV); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round(RAIN * f.rain * Q.rain)); gl.depthMask(true); gl.disable(gl.BLEND); }
       if (T.ms) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.main.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); if (gl.invalidateFramebuffer) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]); }
       // Glow: down in five steps, back up again, then the print.
-      gl.disable(gl.DEPTH_TEST); var b = T.b, i; for (i = 0; i < 5; i++) { var s = i ? b[i - 1] : T.main; bind('uT', s.t); screen(prog.down, b[i].f, b[i].w, b[i].h, function (u) { gl.uniform2f(u.uPx, 1 / s.w, 1 / s.h); gl.uniform1f(u.uCut, i ? 0 : .55); }); }
+      gl.disable(gl.DEPTH_TEST); var b = T.b, i; for (i = 0; i < 5; i++) { var s = i ? b[i - 1] : T.main; bind('uT', s.t); screen(prog.down, b[i].f, b[i].w, b[i].h, function (u) { gl.uniform2f(u.uPx, 1 / s.w, 1 / s.h); gl.uniform1f(u.uCut, i ? 0 : .55); gl.uniform1f(u.uSeal, i ? 0 : v.seal); }); }
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (i = 4; i > 0; i--) { bind('uT', b[i].t); screen(prog.up, b[i - 1].f, b[i - 1].w, b[i - 1].h, function (u) { gl.uniform2f(u.uPx, 1 / b[i].w, 1 / b[i].h); gl.uniform1f(u.uK, .82); }); } gl.disable(gl.BLEND);
-      bind('uT', T.main.t); bind('uB', b[0].t); screen(prog.print, null, canvas.width, canvas.height, function (u) { gl.uniform1f(u.uTime, f.time % 10); gl.uniform1f(u.uRush, f.rush || 0); gl.uniform1f(u.uFade, f.fade); gl.uniform1f(u.uLift, f.lift || 1); gl.uniform2f(u.uMid, .5 + f.slide[0] / 2, .5 + f.slide[1] / 2); gl.uniform3fv(u.uFlash, f.flash || [0, 0, 0]); });
+      bind('uT', T.main.t); bind('uB', b[0].t); screen(prog.print, T.print.f, W, H, function (u) { gl.uniform1f(u.uSeal, v.seal); gl.uniform1f(u.uRush, f.rush || 0); gl.uniform1f(u.uFade, f.fade); gl.uniform1f(u.uLift, f.lift || 1); gl.uniform2f(u.uMid, .5 + f.slide[0] / 2, .5 + f.slide[1] / 2); gl.uniform3fv(u.uFlash, f.flash || [0, 0, 0]); });
+      bind('uT', T.print.t); screen(prog.develop, null, canvas.width, canvas.height, function (u) { gl.uniform2f(u.uPx, 1 / W, 1 / H); gl.uniform1f(u.uTime, f.time % 10); gl.uniform1f(u.uSame, canvas.width === W && canvas.height === H ? 1 : 0); });
       stats.calls = calls; stats.verts = Math.round(verts); stats.cells = list.length; last = v;
     }
     // Cube faces have their own idea of right and up.

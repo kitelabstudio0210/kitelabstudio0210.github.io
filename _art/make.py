@@ -1,7 +1,7 @@
 """Draws the city's pictures from the pages in this folder into assets/city/.
 
     sh _art/fonts.sh /tmp/fonts
-    python3 _art/make.py /tmp/fonts [sheet|rooms|paint|panels]
+    python3 _art/make.py /tmp/fonts [sheet|rooms|paint|panels|dash]
 
 Needs Node with Playwright, and Pillow. The site itself never runs any of this."""
 import base64, io, json, subprocess, sys
@@ -12,7 +12,7 @@ here = Path(__file__).resolve().parent
 out = here.parent / "assets" / "city"
 fonts = Path(sys.argv[1]).resolve()
 SIZES = {"sheet": (2048, 2048), "rooms": (2048, 1024)}
-PAGES = sys.argv[2:] or [*SIZES, "paint", "panels"]
+PAGES = sys.argv[2:] or [*SIZES, "paint", "panels", "dash"]
 
 
 def shoot(name, w, h, part=None):
@@ -69,7 +69,9 @@ if "paint" in PAGES:
     mask.save(out / "mask.webp", quality=90, method=6)
 if "panels" in PAGES:   # one pixel is one bulb, and see-through values carry the chase, so take the numbers as they are
     Image.frombytes("RGBA", (512, 512), base64.b64decode(drawn("panels"))).save(out / "panels.webp", lossless=True, exact=True, method=6)
-for n in ("sheet", "rooms", "paint", "mask", "panels"):
+if "dash" in PAGES:
+    Image.open(io.BytesIO(base64.b64decode(json.loads(drawn("dash")).split(",")[1]))).convert("RGB").save(out / "dash.webp", quality=86, method=6)
+for n in ("sheet", "rooms", "paint", "mask", "panels", "dash"):
     f = out / f"{n}.webp"
     if f.exists():
         print(f.name, f.stat().st_size)
