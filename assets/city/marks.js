@@ -80,13 +80,17 @@
     for (i = 0; i < 6; i++) { var p = i / 6 * 3.1416, r = (i + 1) / 6 * 3.1416, R = .98 * s; T.col([.24, .17, .08], 1, 1).quad([-1.9 * s, .5 * s + Math.sin(p) * R, Math.cos(p) * R], [1.3 * s, .5 * s + Math.sin(p) * R, Math.cos(p) * R], [1.3 * s, .5 * s + Math.sin(r) * R, Math.cos(r) * R], [-1.9 * s, .5 * s + Math.sin(r) * R, Math.cos(r) * R], [0, Math.sin((p + r) / 2), Math.cos((p + r) / 2)]); }
     q.bulb(1.7 * s, 1.35 * s, 0, .5, [1, .55, .16], 2.4, .3); T.col(TEAK, 1, 0).rod([1.7 * s, .5 * s, 0], [1.7 * s, 1.5 * s, 0], .03);
   }
-  function pier(q, p) {
+  function pier(q, P) {
+    var p = P.pier;
     var T = q.thing, F = q.thingF, L = p.len, w = p.w / 2, i, y0 = -.02; q.at(p.x, 0, p.z, -1, 0); // x runs out over the water
     for (i = 0; i < L; i += .62) F.col(TEAK, .8 + .5 * ((i * 7.3) % 1), 0).box(i, i + .56, y0 - .16, y0 + .16, -w, w, 'b'); T.col(TEAK, .6, 0).box(0, L, y0 - .5, y0 - .14, -w + .1, w - .1, '');
     for (i = 1.5; i < L; i += 4.6) [-1, 1].forEach(function (s) { T.col([.10, .07, .05], 1, 0).lathe(i, s * (w - .35), [[.28, -7], [.24, 1.5], [.30, 1.55], [.26, 1.75], [0, 1.8]], 8); for (var j = 0; j < 3; j++) { var a = i + j * 1.53, b = a + 1.53; if (i + 4.6 < L) F.col(ROPE, 1, 0).rod([a, 1.4 - .34 * Math.sin(j / 3 * 3.1416), s * (w - .35)], [b, 1.4 - .34 * Math.sin((j + 1) / 3 * 3.1416), s * (w - .35)], .035); } });
     for (i = 3.8; i < L; i += 4.6) { [-1, 1].forEach(function (s) { F.col(IRON, 1, 0).rod([i, .1, s * (w - .35)], [i, 3.9, s * (w - .35)], .05); }); for (var k = 0; k <= 10; k++) { var t = k / 10, z = (t * 2 - 1) * (w - .35); q.bulb(i, 3.9 - Math.sin(t * 3.1416) * .55, z, .22, [[1, .70, .30], [.3, .8, 1], [1, .35, .3]][k % 3], 1.6, 0, 1); } }
     // A painted arch over the way in; the name in bulbs is hung on it by the stage.
     [-1, 1].forEach(function (s) { T.col([.10, .30, .52], 1, 0).box(-3.4, -2.6, .16, 8.4, s * 5.4 - .4, s * 5.4 + .4, 'b'); T.col([.86, .80, .66], 1, 0).box(-3.55, -2.45, 8.4, 8.8, s * 5.4 - .55, s * 5.4 + .55); T.lathe(-3, s * 5.4, [[.34, 8.8], [.42, 9.3], [.2, 9.7], [0, 10.0]], 8); q.bulb(-3, 10.1, s * 5.4, .5, [.5, .85, 1], 2.4); T.col([.86, .80, .66], 1, 0).box(-3.46, -2.54, .16, .9, s * 5.4 - .46, s * 5.4 + .46, 'b'); }); T.col([.10, .30, .52], 1, 0).box(-3.3, -2.7, 6.2, 6.6, -5.1, 5.1, 'lr'); T.box(-3.3, -2.7, 9.0 - .6, 8.8, -5.1, 5.1, 'lr');
+    // The sign across the footpath: two painted posts, a dark board and a lamp on each.
+    q.at(P.blade.x, .16, P.blade.z, 1, 0); [-2.95, 2.95].forEach(function (x) { T.col([.10, .30, .52], 1, 0).lathe(x, 0, [[.17, 0], [.17, .7], [.10, .85], [.10, 7.2]], 8, .8); T.col([.86, .80, .66], 1, 0).lathe(x, 0, [[.10, 7.2], [.20, 7.35], [.05, 7.7], [0, 7.75]], 8); q.bulb(x, 7.85, 0, .42, [.5, .85, 1], 2.2); });
+    T.col([.10, .30, .52], 1, 0).box(-2.95, 2.95, 5.24, 5.38, -.09, .09, ''); T.box(-2.95, 2.95, 6.92, 7.06, -.09, .09, ''); T.col([.012, .012, .02], 1, 0).box(-2.85, 2.85, 5.38, 6.92, -.10, .10, 'tb'); T.box(-1.55, 1.55, 4.18, 5.08, -.10, .10, ''); F.col(IRON, 1, 0).rod([-1.3, 5.05, 0], [-1.3, 5.3, 0], .03); F.rod([1.3, 5.05, 0], [1.3, 5.3, 0], .03);
     steamer(q, p.x - L - 4.6, p.z + 1);
   }
   function steamer(q, x, z) { // the river ferry tied up at the end, two lit decks and a tall funnel
@@ -142,7 +146,7 @@
   }
 
   function list(P) {
-    var B = P.bridge, l = [{ x: P.memorial.x, z: P.memorial.z, make: function (q) { memorial(q, P.memorial.x, P.memorial.z); } }, { x: P.monument.x, z: P.monument.z, make: function (q) { monument(q, P.monument.x, P.monument.z); } }, { x: P.wheel.x, z: P.wheel.z, make: function (q) { wheelFrame(q, P.wheel); } }, { x: P.pitch.x, z: P.pitch.z, make: function (q) { goals(q, P.pitch); } }, { x: P.pier.x - 8, z: P.pier.z, make: function (q) { pier(q, P.pier); } }, { x: P.station.x, z: P.station.z, make: function (q) { station(q, P.station.x, P.station.z); } }];
+    var B = P.bridge, l = [{ x: P.memorial.x, z: P.memorial.z, make: function (q) { memorial(q, P.memorial.x, P.memorial.z); } }, { x: P.monument.x, z: P.monument.z, make: function (q) { monument(q, P.monument.x, P.monument.z); } }, { x: P.wheel.x, z: P.wheel.z, make: function (q) { wheelFrame(q, P.wheel); } }, { x: P.pitch.x, z: P.pitch.z, make: function (q) { goals(q, P.pitch); } }, { x: P.pier.x - 8, z: P.pier.z, make: function (q) { pier(q, P); } }, { x: P.station.x, z: P.station.z, make: function (q) { station(q, P.station.x, P.station.z); } }];
     [0, 1, 2].forEach(function (k) { l.push({ x: B.x0 + (k + .5) / 3 * (B.x1 - B.x0), z: B.z, make: function (q) { bridge(q, B, k); } }); });
     [[-192, -120], [-120, -70], [-70, -20.4], [-9.6, 30], [30, 63], [87, 130], [130, 180]].forEach(function (s) { l.push({ x: -146, z: (s[0] + s[1]) / 2, make: function (q) { embankment(q, s[0], s[1]); } }); });
     [[-160, 24, .4, 1], [-166, 30, 1.0, 1.1], [-158, -58, 1.9, 1], [-171, -82, .9, 1.15], [-162, 118, .3, 1], [-205, 20, 1.4, 1.2], [-236, -60, 2.2, 1.2]].forEach(function (b) { l.push({ x: b[0], z: b[1], make: function (q) { nouka(q, b[0], b[1], b[2], b[3]); } }); });

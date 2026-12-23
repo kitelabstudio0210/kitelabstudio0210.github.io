@@ -201,11 +201,14 @@
     /* ---------- the kerb: lamps, trees, stalls, parked cars ---------- */
     var bx = function (x) { return Math.round(x * 100) / 100; };
     function lamp(x, z, nx, nz, name) {   // n: towards the road
+      if (x < -135 && x > -142 && z > -26 && z < -4) return;   // nothing in front of the pier's name
       var kind = STREET[name].lamp, cool = name === 'chow' || name === 'loudon', c = cool ? [.92, .96, 1] : [1, .64, .32]; P.lamps.push({ x: bx(x), z: bx(z), nx: nx, nz: nz, kind: kind, c: c }); P.solid.push({ x: x, z: z, r: .16, t: 2 });
       if (kind === 'trident') P.lights.push({ x: x, y: 7.1, z: z, c: c, k: 19, r: 24 }); else P.lights.push({ x: x + nx * 1.7, y: 7.3, z: z + nz * 1.7, c: c, k: 19, r: 24 });
     }
-    // Fronts that must stay in plain sight of the road: the studio, the kite shop, the market.
-    var SIGHT = [[156, 190, -92, -58], [38, 66, 138, 168], [46, 88, 6, 22]];
+    // A globe on a short post, for the paths over the grass.
+    function globe(x, z) { P.lamps.push({ x: x, z: z, nx: 0, nz: 1, kind: 'globe', c: [1, .74, .42] }); P.solid.push({ x: x, z: z, r: .16, t: 2 }); P.lights.push({ x: x, y: 4.2, z: z, c: [1, .70, .38], k: 17, r: 23 }); }
+    // Fronts that must stay in plain sight of the road: the studio, the kite shop, the market, the pier.
+    var SIGHT = [[156, 190, -92, -58], [38, 66, 138, 168], [46, 88, 6, 22], [-147, -136, -46, 10]];
     function tree(x, z, h, w) { if (SIGHT.some(function (q) { return x > q[0] && x < q[1] && z > q[2] && z < q[3]; })) return; P.trees.push({ x: bx(x), z: bx(z), h: h, r: w, seed: rand() }); P.solid.push({ x: x, z: z, r: .3, t: 2 }); }
     // kind of thing, where, which way it faces, and how much room it takes up
     function prop(kind, x, z, nx, nz, w, d, o) { var p = { kind: kind, x: bx(x), z: bx(z), nx: nx, nz: nz, w: w, d: d, seed: rand() }; if (o) for (var k in o) p[k] = o[k]; P.props.push(p); if (d) { var ax = Math.abs(nz) * w / 2 + Math.abs(nx) * d / 2, az = Math.abs(nx) * w / 2 + Math.abs(nz) * d / 2; P.solid.push({ x0: x - ax, x1: x + ax, z0: z - az, z1: z + az, t: 3 }); } return p; }
@@ -239,7 +242,9 @@
     P.solid.push({ x0: -61 - 29, x1: -61 + 29, z0: -124 - 15, z1: -124 + 15, t: 1 }, { x0: -61 - 27, x1: -61 - 5, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -61 + 5, x1: -61 + 27, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -49.5, x1: -38.5, z0: -48.5, z1: -41.5, t: 1 }, { x: P.monument.x, z: P.monument.z, r: 3.4, t: 1 });
     [['w', -123, 'strand'], ['e', 1, 'chow']].forEach(function (q) { var s = q[0] === 'e' ? 1 : -1; for (var z = -150; z < 64; z += 24) if (Math.abs(z + 45) > 7) lamp(q[1] - s * .6, z, s, 0, q[2]); });
     for (var lx = -112; lx < -4; lx += 24) { lamp(lx, -157.4, 0, -1, 'south'); lamp(lx, 66.4, 0, 1, 'mg'); }
-    function clearing(x, z) { return Math.abs(x + 61) < 36 && z < -86 || Math.hypot(x + 44, z + 45) < 24 || (x > -44 && Math.abs(z + 45) < 6.5) || Math.abs(x + 76) < 27 && Math.abs(z - 14) < 20 || Math.hypot(x + 22, z - 44) < 12; }
+    // Lamps along the Maidan's paths: up from the Memorial's water, and over from the river to the wheel.
+    [-78, -62, -30, -14, 36, 50].forEach(function (z, i) { globe(i % 2 ? -56.6 : -65.4, z); }); [-114, -99, -84, -69].forEach(function (x, i) { globe(x, i % 2 ? -42.6 : -47.4); });
+    function clearing(x, z) { return Math.abs(x + 61) < 6 && z < 62 || x < -60 && Math.abs(z + 45) < 4.6 || Math.abs(x + 61) < 36 && z < -86 || Math.hypot(x + 44, z + 45) < 24 || (x > -44 && Math.abs(z + 45) < 6.5) || Math.abs(x + 76) < 27 && Math.abs(z - 14) < 20 || Math.hypot(x + 22, z - 44) < 12; }
     for (var i = 0, q; i < 400 && P.trees.length < 230; i++) { var tx = r(-119, -3), tz = r(-154, 63), edge = Math.min(tx + 123, 1 - tx, tz + 158, 67 - tz); if (clearing(tx, tz) || (edge > 9 && rand() < .72) || P.trees.some(function (t) { return Math.hypot(t.x - tx, t.z - tz) < 6.4; })) continue; tree(tx, tz, r(7.5, 11), r(3.6, 5.2)); }
     // The fair around the wheel: striped stalls either side of the way in.
     for (i = 0; i < 5; i++) [-1, 1].forEach(function (s) { prop('fair', -31.5 + i * 6.2, -45 + s * 7.6, 0, -s, 3.4, 2.4, { tint: i * 2 + (s > 0 ? 1 : 0), ware: (i * 3 + (s > 0 ? 2 : 0)) % 8 }); P.lights.push({ x: -31.5 + i * 6.2, y: 2.4, z: -45 + s * 5.8, c: [WARM, R, Y, G, C][(i + (s > 0 ? 2 : 0)) % 5], k: 6, r: 11 }); });
@@ -247,6 +252,8 @@
     /* ---------- the river front, the bridge and the far bank ---------- */
     P.river = { x0: -300, x1: -146, y: -5.2 }; P.bridge = { x0: -300, x1: -146, z: 75, hw: 8, foot: 3, towers: [-185, -262], h: 34 };
     P.pier = { x: -146, z: -15, len: 30, w: 8 }; P.station = { x: -344, z: 75 };
+    // The pier's second sign stands across the footpath, so it reads from up and down the Strand.
+    P.blade = { x: -140.4, z: -23.4 }; [-2.95, 2.95].forEach(function (d) { P.solid.push({ x: P.blade.x + d, z: P.blade.z, r: .22, t: 2 }); }); [-3, 3].forEach(function (d) { P.lights.push({ x: P.blade.x, y: 6, z: P.blade.z + d, c: C, k: 9, r: 18 }); });
     for (i = 0; i < 9; i++) { q = -178 + i * 29; if (Math.abs(q + 15) > 13 && q < 60) tree(-143.5, q, r(6.5, 8.5), r(2.8, 3.8)); } [98, 124, 150].forEach(function (z) { tree(-143.5, z, 8, 3.4); });
     [-120, -95, -62, 18, 42, 108, 140].forEach(function (z) { prop('bench', -144, z, 1, 0, 1.8, .6); });
     var edge = function (x0, x1, z0, z1) { P.solid.push({ x0: x0, x1: x1, z0: z0, z1: z1, t: 4 }); };
@@ -286,12 +293,12 @@
     });
     var HUE = [R, Y, G, B];
     P.lines.forEach(function (l) { [-.55, 0, .55].forEach(function (t, i) { P.lights.push({ x: l.x + (l.v ? t * l.half : 0), y: l.y - 1.4, z: l.z + (l.v ? 0 : t * l.half), c: HUE[(l.hue + i) % 4], k: l.kind === 'zigzag' ? 2.6 : 3.4, r: 15 }); }); });
-    [[-20, -22], [20, -22], [-20, 22], [20, 22], [0, -26], [0, 26], [-30, 0], [30, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 1.6, z: P.memorial.z + d[1], c: [1, .90, .74], k: 34, r: 40 }); });
+    [[-20, -22], [20, -22], [-20, 22], [20, 22], [0, -26], [0, 26], [-30, 0], [30, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 1.6, z: P.memorial.z + d[1], c: [1, .88, .70], k: 27, r: 40 }); });
     [[0, 15], [0, -15], [15, 0], [-15, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 15, z: P.memorial.z + d[1], c: [1, .90, .74], k: 46, r: 30 }); }); P.lights.push({ x: P.monument.x + 5, y: 3, z: P.monument.z, c: [1, .92, .78], k: 34, r: 38 }, { x: P.monument.x - 5, y: 3, z: P.monument.z, c: [1, .92, .78], k: 34, r: 38 }, { x: P.pier.x - 6, y: 5, z: P.pier.z, c: C, k: 12, r: 22 }, { x: P.pier.x - 22, y: 5, z: P.pier.z, c: Y, k: 12, r: 24 }, { x: P.pier.x + 3, y: 9, z: P.pier.z, c: C, k: 16, r: 24 });
     [-28, -14, 0, 14, 28].forEach(function (d) { P.lights.push({ x: P.station.x + 6, y: 3, z: P.station.z + d, c: [1, .80, .52], k: 26, r: 28 }); });
-    P.boards = [{ art: 'pier', x: P.pier.x + 3.36, y: 6.62, z: P.pier.z, h: -Math.PI / 2, w: 8.0 }, { art: 'arrows', x: P.pier.x + 3.4, y: 4.4, z: P.pier.z, h: -Math.PI / 2, w: 3.6 }, { art: 'fair', x: -6, y: 6.4, z: P.wheel.z, h: -Math.PI / 2, w: 9.4 }, { art: 'studio', x: 174.0, y: 4.3 + 3 * 3.45 + .7, z: -75, h: Math.PI / 2, w: 7.6 }];
+    P.boards = [{ art: 'pier', x: P.pier.x + 3.36, y: 6.62, z: P.pier.z, h: -Math.PI / 2, w: 8.0 }, { art: 'arrows', x: P.pier.x + 3.4, y: 4.4, z: P.pier.z, h: -Math.PI / 2, w: 3.6 }, { art: 'pier', x: P.blade.x, y: 5.62, z: P.blade.z - .13, h: 0, w: 5.5 }, { art: 'pier', x: P.blade.x, y: 5.62, z: P.blade.z + .13, h: Math.PI, w: 5.5 }, { art: 'arrows', x: P.blade.x, y: 4.42, z: P.blade.z - .13, h: 0, w: 2.9, flip: 1 }, { art: 'arrows', x: P.blade.x, y: 4.42, z: P.blade.z + .13, h: Math.PI, w: 2.9 }, { art: 'fair', x: -6, y: 6.4, z: P.wheel.z, h: -Math.PI / 2, w: 9.4 }, { art: 'studio', x: 174.0, y: 4.3 + 3 * 3.45 + .7, z: -75, h: Math.PI / 2, w: 7.6 }];
     P.lights.push({ x: P.wheel.x + 6, y: 12, z: P.wheel.z, c: R, k: 30, r: 40 }, { x: P.wheel.x - 6, y: 12, z: P.wheel.z, c: B, k: 24, r: 40 });
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { P.lights.push({ x: P.pitch.x + s[0] * 24, y: 8.5, z: P.pitch.z + s[1] * 17, c: [.86, .95, 1], k: 34, r: 34 }); });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { P.lights.push({ x: P.pitch.x + s[0] * 24, y: 8.5, z: P.pitch.z + s[1] * 17, c: [.86, .95, 1], k: 34, r: 34 }); }); [-15, 0, 15].forEach(function (x) { [-8, 8].forEach(function (z) { P.lights.push({ x: P.pitch.x + x, y: 12, z: P.pitch.z + z, c: [.86, .95, 1], k: 30, r: 27 }); }); });
 
     /* ---------- who goes where ---------- */
     // Traffic keeps left and only turns left, so each ring hugs the block on its left and no two cross.

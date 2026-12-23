@@ -109,11 +109,11 @@
     // Gates of lights. table: name -> [x, y, w, h] in bulbs on the panel sheet; m: metres per bulb.
     function gates(table) {
       P.panels.forEach(function (p) { var t = table[p.art]; if (t) panel(p.art, p.x, p.y, p.z, p.v ? 0 : Math.PI / 2, t, (p.half * 2 - (p.wide || 0)) / t[2], .5); });
-      (P.boards || []).forEach(function (b) { var t = table[b.art]; if (t) panel(b.art, b.x, b.y, b.z, b.h, t, b.w / t[2], 0, true); });
+      (P.boards || []).forEach(function (b) { var t = table[b.art]; if (t) panel(b.art, b.x, b.y, b.z, b.h, t, b.w / t[2], 0, true, b.flip); });
     }
     // h: the heading of somebody looking at its face.
-    function panel(name, x, y, z, h, t, m, gap, one) {
-      var w = t[2] * m / 2, hh = t[3] * m, d = []; (one ? [0] : [0, 1]).forEach(function (back) { var a = h + back * Math.PI, rx = Math.cos(a), rz = -Math.sin(a), ox = x - Math.sin(a) * gap, oz = z - Math.cos(a) * gap; [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]].forEach(function (c) { d.push(ox + rx * w * c[0], y + hh * c[1], oz + rz * w * c[0], (c[0] * .5 + .5) * t[2], c[1] * t[3], t[0], t[1], t[2], t[3], -Math.sin(a), -Math.cos(a)); }); });
+    function panel(name, x, y, z, h, t, m, gap, one, flip) {
+      var w = t[2] * m / 2, hh = t[3] * m, d = []; (one ? [0] : [0, 1]).forEach(function (back) { var a = h + back * Math.PI, rx = Math.cos(a), rz = -Math.sin(a), ox = x - Math.sin(a) * gap, oz = z - Math.cos(a) * gap; [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]].forEach(function (c) { d.push(ox + rx * w * c[0], y + hh * c[1], oz + rz * w * c[0], (c[0] * (flip ? -.5 : .5) + .5) * t[2], c[1] * t[3], t[0], t[1], t[2], t[3], -Math.sin(a), -Math.cos(a)); }); });
       var v = gl.createVertexArray(); gl.bindVertexArray(v); buffer(new Float32Array(d)); attr(0, 3, gl.FLOAT, false, 44, 0); attr(1, 2, gl.FLOAT, false, 44, 12); attr(2, 4, gl.FLOAT, false, 44, 20); attr(3, 2, gl.FLOAT, false, 44, 36); gl.bindVertexArray(null); panels.push({ v: v, n: d.length / 11, name: name, x: x, z: z, box: [x - w - 1, y, z - w - 1, x + w + 1, y + hh, z + w + 1] });
     }
 
