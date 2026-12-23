@@ -123,8 +123,12 @@ o=vec4(haze(c,vP),1.);}`;
 
   /* ---------- leaves ---------- */
   var F_LEAF = HEAD + FRAME + LIGHT + IN + `
-void main(){float e=length(vX.yz-.5)*2.;float l=texture(uNoise,vU*1.15).r*.72+texture(uNoise,vU*3.1).g*.28,k=l-(.37+.42*e*e*step(.001,vX.y+vX.z));float w=fwidth(k)+.02,t=clamp(k/w+.5,0.,1.);if(t<.15)discard;vec3 n=normalize(vN);float v=texture(uNoise,vU*2.).b;
-vec3 a=mix(vec3(.012,.040,.014),vec3(.060,.115,.030),smoothstep(.45,.85,l)*(.5+.5*v));vec3 c=a*vA*(vE*1.25+air(vP.xz)*.35+beams(vP,n)+uAmb.rgb*1.4);o=vec4(haze(c,vP),t);}`;
+float lf(vec2 g,float s,inout float id){vec2 c=floor(g);float h=h1(c+s),b=fract(h*57.31);vec2 f=fract(g)-.5-(vec2(b,fract(h*131.7))-.5)*.42;float a=h*6.283,p=cos(a),q=sin(a);f=vec2(f.x*p-f.y*q,f.x*q+f.y*p);float k=.40-length(vec2(f.x,f.y*(2.0+abs(f.x)*2.2)));if(k>0.)id=b;return k;}
+void main(){float e=length(vX.yz-.5)*2.;float l=texture(uNoise,vU*1.15).r*.72+texture(uNoise,vU*3.1).g*.28,m=l-(.30+.46*e*e*step(.001,vX.y+vX.z));vec2 g=vU*30.;float fw=max(length(dFdx(g)),length(dFdy(g))),id=.5,k=m;
+// Close to, every leaf; further off, the clumps they make.
+if(fw<.62&&m>-.10){float n=max(lf(g,3.,id),max(lf(g*1.13+vec2(.37,.61),9.,id),lf(mat2(.8,.6,-.6,.8)*g*.93+.2,17.,id)));k=mix(min(n,m*3.+.10),m,smoothstep(.36,.62,fw));}
+float w=fwidth(k)+.02,t=clamp(k/w+.5,0.,1.);if(t<.15)discard;vec3 n=normalize(vN);
+vec3 a=mix(vec3(.013,.036,.012),vec3(.075,.130,.030),clamp(smoothstep(.30,.80,l)*.55+(id-.5)*.75+.12,0.,1.));a=mix(a,vec3(.13,.11,.02),step(.93,id)*.6);vec3 c=a*vA*(vE*1.5+air(vP.xz)*.45+beams(vP,n)+uAmb.rgb*1.5);o=vec4(haze(c,vP),t);}`;
 
   /* ---------- the ground, soaked ---------- */
   var F_GROUND = HEAD + FRAME + LIGHT + IN + `
@@ -180,18 +184,18 @@ o=vec4(haze(c*bulb*run*on*2.9*uShow.y+vec3(.007,.006,.012)*back,vP*vec3(1.,1.,1.
   var V_CAR = HEAD + FRAME + LEVEL + `
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aN;layout(location=3)in vec4 aC;layout(location=5)in vec4 aX;
 layout(location=6)in vec4 iA;layout(location=7)in vec4 iB;layout(location=8)in vec4 iC;layout(location=9)in vec4 iD;layout(location=10)in vec4 iE;
-// iA: place, heading. iB: pitch, roll, wheel turn, steering. iC: paint, brake lights. iD: headlights, flash, lift, dirt. iE: spare
-out vec3 vP,vN,vC,vL,vT;out vec2 vU;out float vA;flat out float vM;flat out vec4 vG;
+// iA: place, heading. iB: pitch, roll, wheel turn, steering. iC: paint, brake lights. iD: headlights, flash, lift, dirt. iE: size, how far it has melted away
+out vec3 vP,vN,vC,vL,vT;out vec2 vU;out float vA;flat out float vM,vF;flat out vec4 vG;
 void main(){vec3 p=aP,n=aN.xyz;if(iE.x>0.)p=vec3(p.x,p.y-.45,p.z)*iE.x+vec3(0.,.45,0.);
 if(aX.w>.5){vec3 hub=vec3(aX.x*4.-2.,aX.y*2.,aX.z*20.-10.);p-=hub;float a=iB.z,c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);if(aX.w<.8){a=iB.w;c=cos(a);s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}p+=hub;p.y+=0.;}
 else{float c=cos(iB.x),s=sin(iB.x);p.y-=.45;p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);c=cos(iB.y);s=sin(iB.y);p.xy=vec2(p.x*c-p.y*s,p.x*s+p.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);p.y+=.45+iD.z;}
-float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);p+=iA.xyz;vP=p;vN=n;vL=aP;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vU=aU;vA=aN.w;vT=iC.rgb;vG=vec4(iC.w,iD.x,iD.y,iD.w);gl_Position=uVP*vec4(p,1.);}`;
+float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);p+=iA.xyz;vP=p;vN=n;vL=aP;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vU=aU;vA=aN.w;vF=iE.y;vT=iC.rgb;vG=vec4(iC.w,iD.x,iD.y,iD.w);gl_Position=uVP*vec4(p,1.);}`;
   // Materials: 0 plain, 1 painted body (picture and mask), 2 chrome, 3 glowing, 4 glass drawn on its own.
   var F_CAR = HEAD + FRAME + LIGHT + `
-in vec3 vP,vN,vC,vL,vT;in vec2 vU;in float vA;flat in float vM;flat in vec4 vG;out vec4 o;uniform sampler2D uPaint,uMask;uniform float uPass;
-void main(){vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xyz-vP);if(dot(n,V)<0.&&vM!=1.)n=-n;
+in vec3 vP,vN,vC,vL,vT;in vec2 vU;in float vA;flat in float vM,vF;flat in vec4 vG;out vec4 o;uniform sampler2D uPaint,uMask;uniform float uPass;
+void main(){if(vF>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<vF)discard;vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xyz-vP);if(dot(n,V)<0.&&vM!=1.)n=-n;
 vec3 l0=lamps(vP.xz+n.xz*1.4),g=vec3(lamps(vP.xz+vec2(1.5,0.)).g-lamps(vP.xz-vec2(1.5,0.)).g,0.,lamps(vP.xz+vec2(0.,1.5)).g-lamps(vP.xz-vec2(0.,1.5)).g);float side=.80+.55*clamp(dot(n,g)/(length(g)+.02),-1.,1.)*min(length(g)*4.,1.);
-vec3 l=(l0*.95+air(vP.xz)*.22)*(.38+.62*max(n.y*.7+.45,0.))*side+uAmb.rgb*(1.+.5*n.y)+beams(vP+n*.2,n)*.55;
+vec3 l=(l0*.95+air(vP.xz)*.22)*(.38+.62*max(n.y*.7+.45,0.))*side+uAmb.rgb*(1.+.5*n.y)+beams(vP+n*.2,n)*.55;l/=1.+max(l.r,max(l.g,l.b))*.5;
 if(vM==1.){vec3 t=texture(uPaint,vU).rgb,m=texture(uMask,vU).rgb;t*=t;bool glass=m.r>.5;if(uPass>1.5&&!glass)discard;if(uPass>.5&&uPass<1.5&&glass)discard;
 vec3 gn=cross(dFdx(vP),dFdy(vP));if(dot(gn,V)<0.)gn=-gn;if(uPass>.5&&uPass<1.5&&dot(gn,vN)<0.){o=vec4(haze(vec3(.13,.11,.085)*(l*.55+vec3(.006)),vP),1.);return;}
 float dirt=texture(uNoise,vL.zy*vec2(.35,.5)+vL.x*.2).r;float chr=smoothstep(.55,.85,m.b);vec3 a=t*mix(vT,vec3(1.),max(m.g,max(smoothstep(.1,.25,m.b),m.r)));float low=smoothstep(.75,.25,vL.y)*(.5+.6*dirt)*vG.w;a=mix(a,vec3(.055,.045,.036),low*.7);
@@ -222,7 +226,7 @@ p*=iB.x;p.y+=abs(cos(iB.y))*.035*amp;float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x
 float m=floor(aC.a*255.+.5);vC=m==1.?iC.rgb:m==2.?iD.rgb:m==3.?iE.rgb:m==4.?vec3(iC.w,iD.w,iE.w):aC.rgb*aC.rgb;vec2 q=(iA.xz-uMap.xy)*uMap.zw;vE=textureLod(uLight,q,0.).rgb;gl_Position=uVP*vec4(p,1.);}`;
   var F_WALK = HEAD + FRAME + LIGHT.replace('uLight,', '').replace('uniform sampler2D uNoise', 'uniform sampler2D uLight;uniform sampler2D uNoise') + `in vec3 vP,vN,vC,vE;in float vA;out vec4 o;
 void main(){vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);vec3 g=vec3(lamps(vP.xz+vec2(2.,0.)).g-lamps(vP.xz-vec2(2.,0.)).g,0.,lamps(vP.xz+vec2(0.,2.)).g-lamps(vP.xz-vec2(0.,2.)).g);float gl=length(g);float side=.72+.75*clamp(dot(n,g)/(gl+.03),-1.,1.)*min(gl*3.,1.);
-vec3 l=(vE+air(vP.xz)*.25)*(.45+.55*max(n.y*.6+.5,0.))*max(side,.15)+uAmb.rgb*1.4+beams(vP,n)*.7;float rim=pow(1.-max(dot(n,V),0.),3.);vec3 c=vC*l*vA+air(vP.xz)*rim*.10;o=vec4(haze(c,vP),1.);}`;
+vec3 l=(vE+air(vP.xz)*.25)*(.45+.55*max(n.y*.6+.5,0.))*max(side,.15)+uAmb.rgb*1.4+beams(vP,n)*.7;l/=1.+max(l.r,max(l.g,l.b))*.35;float rim=pow(1.-max(dot(n,V),0.),3.);vec3 c=vC*l*vA+air(vP.xz)*rim*.10;o=vec4(haze(c,vP),1.);}`;
 
   /* ---------- points of light, shadows, rain, sky ---------- */
   var V_GLOW = HEAD + FRAME + `layout(location=0)in vec2 aQ;layout(location=1)in vec4 iP;layout(location=2)in vec4 iC;uniform vec2 uSize;out vec2 vQ;out vec3 vK;flat out float vH;
@@ -237,7 +241,7 @@ vec3 w=p+(uRight.xyz*aQ.x+uUp.xyz*aQ.y)*big;vec4 c=uVP*vec4(w,1.);c.z-=(halo>.5?
   var F_SKY = HEAD + FRAME + LIGHT + `in vec2 vQ;out vec4 o;uniform vec2 uTan;uniform vec4 uMoon;
 void main(){vec3 r=normalize(uFwd.xyz+uRight.xyz*vQ.x*uTan.x+uUp.xyz*vQ.y*uTan.y);float h=r.y,az=atan(r.x,r.z);vec3 town=uFog.rgb*1.35;vec3 c=mix(town,vec3(.0052,.0060,.0165),smoothstep(-.02,.42,h));
 vec2 k=r.xz/max(h+.12,.05);float cl=texture(uNoise,k*.050+uCam.w*.0012).r*.62+texture(uNoise,k*.16+uCam.w*.002).g*.38;float cloud=smoothstep(.50,.80,cl)*smoothstep(.02,.16,h);
-float md=dot(r,uMoon.xyz);vec3 mr=normalize(cross(vec3(0.,1.,0.),uMoon.xyz)),mu=cross(uMoon.xyz,mr);vec2 m=vec2(dot(r,mr),dot(r,mu))/.030;float disc=smoothstep(1.02,.96,length(m))*step(0.,md);if(disc>0.){float z=sqrt(max(1.-dot(m,m),0.));float lit=smoothstep(-.06,.10,m.x*sin(uMoon.w)+z*-cos(uMoon.w));float sea=texture(uNoise,m*.16+.3).r;c+=disc*lit*vec3(1.,.95,.82)*(.62+.55*sea)*1.35*(1.-.55*cloud);}
+float md=dot(r,uMoon.xyz);vec3 mr=normalize(cross(vec3(0.,1.,0.),uMoon.xyz)),mu=cross(uMoon.xyz,mr);vec2 m=vec2(dot(r,mr),dot(r,mu))/.021;float disc=smoothstep(1.02,.96,length(m))*step(0.,md);if(disc>0.){float z=sqrt(max(1.-dot(m,m),0.));float lit=smoothstep(-.06,.10,m.x*sin(uMoon.w)+z*-cos(uMoon.w));float sea=texture(uNoise,m*.16+.3).r;c+=disc*lit*vec3(1.,.95,.82)*(.62+.55*sea)*1.35*(1.-.55*cloud);}
 c+=vec3(.75,.80,1.)*(pow(max(md,0.),900.)*.30+pow(max(md,0.),40.)*.020)*(.4+.6*abs(cos(uMoon.w*.5+1.5708)));
 c+=cloud*(town*.75+vec3(.05,.055,.075)*pow(max(md,0.),6.));vec2 sg=vec2(az*90.,h*140.);float st=h1(floor(sg));vec2 sf=fract(sg)-.5;c+=step(.985,st)*smoothstep(.16,.0,length(sf))*smoothstep(.12,.4,h)*(1.-cloud)*.55*(.6+.4*sin(uCam.w*2.+st*90.));
 // The rest of the city, a long way off.
@@ -263,8 +267,11 @@ if(uRush>.02){c=vec3(0.);float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.2
 c+=textureLod(uB,u,0.).rgb*.34+uFlash*.02;float v=1.-.34*dot(vQ*vec2(.72,.80),vQ*vec2(.72,.80));c*=v;c*=uLift;float y=dot(c,vec3(.25,.6,.15));c=mix(vec3(y),c,1.10);c=film(c*1.18);
 c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.16);c+=vec3(-.004,.001,.010)*(1.-y);float g=fract(sin(dot(gl_FragCoord.xy+uTime*61.,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*.020;o=vec4(c*uFade,1.);}`;
 
+  // For the squares the camera stands in: whatever is right in front of the lens melts away, so a tree never hides the taxi.
+  var near = function (src) { return src.replace('void main(){', 'void main(){{float q=smoothstep(3.3,5.6,length(uCam.xyz-vP));if(q<1.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=q)discard;}'); };
   var d = function (src, defs) { return src.replace('#version 300 es\n', '#version 300 es\n' + defs.map(function (k) { return '#define ' + k + '\n'; }).join('')); };
   root.Look = {
+    thingN: [V_CITY, near(F_THING)], sheetN: [d(V_CITY, ['CLOTH']), near(F_SHEET)], leafN: [d(V_CITY, ['SOFT', 'WIND']), d(near(F_LEAF), ['SOFT'])],
     wall: [V_CITY, F_WALL], glass: [V_CITY, F_GLASS], sheet: [d(V_CITY, ['CLOTH']), F_SHEET], thing: [V_CITY, F_THING], leaf: [d(V_CITY, ['SOFT', 'WIND']), d(F_LEAF, ['SOFT'])], ground: [V_CITY, F_GROUND], water: [V_FLAT, F_WATER], panel: [V_PANEL, F_PANEL],
     car: [V_CAR, F_CAR], walk: [V_WALK, F_WALK], glow: [V_GLOW, F_GLOW], shade: [V_SHADE, F_SHADE], rain: [V_RAIN, F_RAIN], sky: [V_FULL, F_SKY], lamp: [V_LAMP, F_LAMP], foot: [V_FOOT, F_FOOT], beam: [V_BEAM, F_BEAM], down: [V_FULL, F_DOWN], up: [V_FULL, F_UP], print: [V_FULL, F_PRINT]
   };

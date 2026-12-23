@@ -30,9 +30,10 @@
     var quadB = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])), quadV = gl.createVertexArray(); gl.bindVertexArray(quadV); gl.bindBuffer(gl.ARRAY_BUFFER, quadB); attr(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
     // Every mesh is made of quads, so they share one list of indices.
     var QUADS = 40000, ib = gl.createBuffer(); (function () { var a = new Uint32Array(QUADS * 6); for (var i = 0, k = 0, v = 0; i < QUADS; i++, v += 4) { a[k++] = v; a[k++] = v + 1; a[k++] = v + 2; a[k++] = v; a[k++] = v + 2; a[k++] = v + 3; } gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, a, gl.STATIC_DRAW); })();
-    function mesh(buf, n, inst) {
-      var v = gl.createVertexArray(); gl.bindVertexArray(v); buffer(buf); attr(0, 3, gl.FLOAT, false, STRIDE, 0); attr(1, 2, gl.FLOAT, false, STRIDE, 12); attr(2, 4, gl.BYTE, true, STRIDE, 20); attr(3, 4, gl.UNSIGNED_BYTE, true, STRIDE, 24); attr(4, 4, gl.UNSIGNED_BYTE, true, STRIDE, 28); attr(5, 4, gl.UNSIGNED_BYTE, true, STRIDE, 32);
-      if (inst) { gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (var i = 0; i < 5; i++) attr(6 + i, 4, gl.FLOAT, false, 80, i * 16, 1); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null); return { v: v, n: n / 4 * 6 };
+    function mesh(buf, n, inst) { return shape(buffer(buf), n / 4 * 6, inst); }
+    function shape(b, n, inst) {
+      var v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); attr(0, 3, gl.FLOAT, false, STRIDE, 0); attr(1, 2, gl.FLOAT, false, STRIDE, 12); attr(2, 4, gl.BYTE, true, STRIDE, 20); attr(3, 4, gl.UNSIGNED_BYTE, true, STRIDE, 24); attr(4, 4, gl.UNSIGNED_BYTE, true, STRIDE, 28); attr(5, 4, gl.UNSIGNED_BYTE, true, STRIDE, 32);
+      if (inst) { gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (var i = 0; i < 5; i++) attr(6 + i, 4, gl.FLOAT, false, 80, i * 16, 1); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null); return { v: v, n: n, b: b };
     }
     function sprites(b, n) { var v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, quadB); attr(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b); for (var i = 0; i < n; i++) attr(1 + i, 4, gl.FLOAT, false, n * 16, i * 16, 1); gl.bindVertexArray(null); return v; }
     function pool(max, vec) { var a = new Float32Array(max * vec * 4), b = buffer(a, gl.DYNAMIC_DRAW); return { a: a, b: b, v: sprites(b, vec), max: max, vec: vec, n: 0 }; }
@@ -115,18 +116,36 @@
       var v = gl.createVertexArray(); gl.bindVertexArray(v); buffer(new Float32Array(d)); attr(0, 3, gl.FLOAT, false, 44, 0); attr(1, 2, gl.FLOAT, false, 44, 12); attr(2, 4, gl.FLOAT, false, 44, 20); attr(3, 2, gl.FLOAT, false, 44, 36); gl.bindVertexArray(null); panels.push({ v: v, n: d.length / 11, name: name, x: x, z: z, box: [x - w - 1, y, z - w - 1, x + w + 1, y + hh, z + w + 1] });
     }
 
+    /* ---------- what stands in the way ----------
+       In a street most of the city is behind houses. A cell is drawn only if one of its marks can be seen from the eye. */
+    var BLOCKS = P.buildings.map(function (b) { return [b.x0 + .2, b.x1 - .2, b.z0 + .2, b.z1 - .2, b.h - .4]; });
+    function cuts(b, e, x, y, z) {
+      var dx = x - e[0], dz = z - e[2], t0 = 0, t1 = 1, a, c, q; if (dx > 1e-6 || dx < -1e-6) { a = (b[0] - e[0]) / dx; c = (b[1] - e[0]) / dx; if (a > c) { q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; } else if (e[0] < b[0] || e[0] > b[1]) return false;
+      if (t0 >= t1) return false; if (dz > 1e-6 || dz < -1e-6) { a = (b[2] - e[2]) / dz; c = (b[3] - e[2]) / dz; if (a > c) { q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; } else if (e[2] < b[2] || e[2] > b[3]) return false;
+      return t0 < t1 && Math.min(e[1] + (y - e[1]) * t0, e[1] + (y - e[1]) * t1) < b[4];
+    }
+    // memo remembers what blocked the view last time, which is usually still there.
+    function clear(e, x, y, z, memo) { var k = memo.k; if (k >= 0 && cuts(BLOCKS[k], e, x, y, z)) return false; for (var i = 0; i < BLOCKS.length; i++) if (cuts(BLOCKS[i], e, x, y, z)) { memo.k = i; return false; } memo.k = -1; return true; }
+    function marks(c) {
+      var b = c.box, m = [], x, z; function on(x, y, z) { m.push({ x: x, y: y, z: z, k: -1 }); } P.buildings.forEach(function (o) { var x = (o.x0 + o.x1) / 2, z = (o.z0 + o.z1) / 2; if (x < b[0] || x > b[3] || z < b[2] || z > b[5]) return; [[o.x0, o.z0], [o.x1, o.z0], [o.x0, o.z1], [o.x1, o.z1], [x, o.z0], [x, o.z1], [o.x0, z], [o.x1, z]].forEach(function (p) { on(p[0], o.h + 1.5, p[1]); on(p[0], o.h * .5, p[1]); }); });
+      for (x = b[0]; x <= b[3] + .1; x += Math.max(4, (b[3] - b[0]) / 8)) for (z = b[2]; z <= b[5] + .1; z += Math.max(4, (b[5] - b[2]) / 8)) if (!BLOCKS.some(function (o) { return x > o[0] && x < o[1] && z > o[2] && z < o[3]; })) { on(x, 2.4, z); on(x, 9, z); if (b[4] > 14) on(x, b[4], z); } return m;
+    }
+    function look(e) { cells.forEach(function (c) { if (stats.all) { c.hid = false; return; } var m = c.m || (c.m = marks(c)), i, b = c.box; if (e[0] > b[0] - 12 && e[0] < b[3] + 12 && e[2] > b[2] - 12 && e[2] < b[5] + 12) { c.hid = false; return; } var l = m[c.last || 0]; if (l && clear(e, l.x, l.y, l.z, l)) { c.hid = false; return; } for (i = 0; i < m.length; i++) if (clear(e, m[i].x, m[i].y, m[i].z, m[i])) { c.last = i; c.hid = false; return; } c.hid = true; }); }
+
     /* ---------- drawing ---------- */
     var STATIC = [['wall', 'wall'], ['thing', 'thing'], ['thing', 'thingF'], ['sheet', 'sheet'], ['glass', 'glass'], ['sheet', 'sheetF'], ['leaf', 'leaf']], calls = 0, verts = 0;
     function elements(m, inst) { gl.bindVertexArray(m.v); if (inst) gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, inst); else gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); calls++; verts += m.n / 6 * 4 * (inst || 1); }
     function city(v, far, near, pass, f) {
-      var p = planes(v.m), list = cells.filter(function (c) { var b = c.box, dx = Math.max(b[0] - v.e[0], 0, v.e[0] - b[3]), dz = Math.max(b[2] - v.e[2], 0, v.e[2] - b[5]); c.d = Math.hypot(dx, dz, f.above > .5 ? v.e[1] * .6 : 0); return c.d < far && seen(p, b); }).sort(function (a, b) { return a.d - b.d; });
-      STATIC.forEach(function (s) { var fine = s[1].charAt(s[1].length - 1) === 'F'; if (fine && !near) return; if (pass === 2 && (s[1] === 'leaf' || s[1] === 'glass')) return; gl.useProgram(prog[s[0]].p); if (s[1] === 'sheetF' || s[1] === 'leaf') { if (pass === 0 && T.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); } list.forEach(function (c) { if (c.k[s[1]] && !(fine && c.d > near)) elements(c.k[s[1]]); }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); });
+      var p = planes(v.m), list = cells.filter(function (c) { var b = c.box, dx = Math.max(b[0] - v.e[0], 0, v.e[0] - b[3]), dz = Math.max(b[2] - v.e[2], 0, v.e[2] - b[5]); c.d = Math.hypot(dx, dz, f.above > .5 ? v.e[1] * .6 : 0); return c.d < far && !(c.hid && !(f.above > .5)) && seen(p, b); }).sort(function (a, b) { return a.d - b.d; });
+      STATIC.forEach(function (s) { var fine = s[1].charAt(s[1].length - 1) === 'F'; if (fine && !near) return; if (pass === 2 && (s[1] === 'leaf' || s[1] === 'glass')) return; var by = prog[s[0]], close = pass === 0 && !(f.above > .5) && prog[s[0] + 'N'], now = by; gl.useProgram(by.p); if (s[1] === 'sheetF' || s[1] === 'leaf') { if (pass === 0 && T.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); } list.forEach(function (c) { if (!c.k[s[1]] || fine && c.d > near) return; if (close) { var want = c.d < 6 ? close : by; if (want !== now) gl.useProgram((now = want).p); } elements(c.k[s[1]]); }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); });
       if (panels.length) { gl.useProgram(prog.panel.p); panels.forEach(function (q) { if (!seen(p, q.box)) return; gl.uniform4f(prog.panel.u.uShow, q.name === 'title' ? f.title : 1, q.name === 'title' ? f.titleGlow : 1, 0, 0); gl.bindVertexArray(q.v); gl.drawArrays(gl.TRIANGLES, 0, q.n); calls++; }); }
       return list;
     }
     function moving(pass, hero) {   // pass 0: everything solid; 1: bodies seen through; 2: their glass
       Object.keys(movers).forEach(function (k) { var q = movers[k]; if (!q.n || (hero !== undefined && (k === 'hero') !== hero)) return; if (q.walk) { if (pass === 2) return; gl.useProgram(prog.walk.p); } else { gl.useProgram(prog.car.p); gl.uniform1f(prog.car.u.uPass, k === 'hero' ? pass : 0); if (pass === 2 && k !== 'hero') return; } elements(q.m, q.n); });
     }
+    // In the wet road a lighter car will do for the one you drive.
+    var own = null; function stand(on) { var h = movers.hero, a = movers.amby; if (!h || !a) return; if (on) { own = h.m; h.m = h.lite || (h.lite = shape(a.m.b, a.m.n, h.b)); } else h.m = own; }
     function lightsOn(list, v, far, near, scale) {
       gl.useProgram(prog.glow.p); gl.uniform2f(prog.glow.u.uSize, scale, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
       list.forEach(function (c) { if (c.glow) { gl.bindVertexArray(c.glow.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, c.glow.n); calls++; } if (c.glowF && c.d < near) { gl.bindVertexArray(c.glowF.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, c.glowF.n); calls++; } });
@@ -144,7 +163,7 @@
     function draw(f) {
       calls = verts = 0; gl.disable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1);
       var asp = W / H, v = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1]), px = 2 * f.tan / H * 1.05, above = f.above > .5;
-      put(f.movers); fill(sparks, f.sparks); fill(shades, f.shades); fill(lights, f.beams);
+      if (!above) look(f.eye); put(f.movers); fill(sparks, f.sparks); fill(shades, f.shades); fill(lights, f.beams);
       bind('uNoise', tNoise); Object.keys(pics).forEach(function (k) { bind(k, pics[k]); }); bind('uEnv', dummy, true); bind('uLight', tLight); bind('uBeams', tBeam); use(v, f, W, H, above ? 1 : 0);
       if (!mapped) { gl.activeTexture(gl.TEXTURE0 + UNITS.uLight); gl.bindTexture(gl.TEXTURE_2D, null); lightMap(); bind('uLight', tLight); mapped = true; }
       // Light that moves.
@@ -156,7 +175,7 @@
       }
       bind('uEnv', cube, true);
       // The street upside down, for the wet road.
-      if (!above) { var m = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1], true); gl.activeTexture(gl.TEXTURE0 + UNITS.uMirror); gl.bindTexture(gl.TEXTURE_2D, null); into(T.mir.f, T.mir.w, T.mir.h); use(m, f, T.mir.w, T.mir.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l1 = city(m, Q.far * .62, 0, 1, f); moving(0); sky(m, f); lightsOn(l1, m, Q.far * .62, 0, px / Q.mir * 1.3); bind('uMirror', T.mir.t); gl.generateMipmap(gl.TEXTURE_2D); }
+      if (!above) { var m = view(f.eye, f.yaw, f.pitch, f.roll, f.tan, asp, f.near || .3, f.far || 1200, f.slide[0], f.slide[1], true); gl.activeTexture(gl.TEXTURE0 + UNITS.uMirror); gl.bindTexture(gl.TEXTURE_2D, null); into(T.mir.f, T.mir.w, T.mir.h); use(m, f, T.mir.w, T.mir.h, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var l1 = city(m, Q.far * .62, 0, 1, f); stand(true); moving(0); stand(false); sky(m, f); lightsOn(l1, m, Q.far * .62, 0, px / Q.mir * 1.3); bind('uMirror', T.mir.t); gl.generateMipmap(gl.TEXTURE_2D); }
       // The street the right way up.
       into(T.ms ? T.ms.f : T.main.f, W, H); use(v, f, W, H, above ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); var list = city(v, above ? 900 : Q.far, above ? 0 : Q.near, 0, f); moving(0, false); moving(1, true);
       if (ground) { gl.useProgram(prog.ground.p); gl.uniform1f(prog.ground.u.uTaps, Q.taps); elements(ground); } gl.useProgram(prog.water.p); gl.uniform1f(prog.water.u.uTaps, Q.taps); gl.bindVertexArray(water); gl.drawArrays(gl.TRIANGLES, 0, 6); sky(v, f);
@@ -179,7 +198,7 @@
     function project(x, y, z) { if (!last) return null; var m = last.m, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < .5) return null; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5, .5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5, w]; }
     // And back: the point on the ground under a spot on the page.
     function pick(u, v) { if (!last) return null; var a = u * 2 - 1, b = 1 - v * 2, l = last, d = [0, 1, 2].map(function (i) { return l.f[i] + l.r[i] * a * l.tx + l.u[i] * b * l.ty; }); if (d[1] > -.01) return null; var t = -l.e[1] / d[1]; return [l.e[0] + d[0] * t, l.e[2] + d[2] * t]; }
-    return { gl: gl, ready: ready, resize: resize, add: add, picture: picture, gates: gates, panel: panel, draw: draw, project: project, pick: pick, stats: stats, cells: cells, movers: movers, soft: (function () { var i = gl.getExtension('WEBGL_debug_renderer_info'), n = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''; return /swiftshader|llvmpipe|software|basic render/i.test(n); })() };
+    return { gl: gl, ready: ready, resize: resize, add: add, picture: picture, gates: gates, panel: panel, draw: draw, project: project, pick: pick, clear: clear, stats: stats, cells: cells, movers: movers, soft: (function () { var i = gl.getExtension('WEBGL_debug_renderer_info'), n = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''; return /swiftshader|llvmpipe|software|basic render/i.test(n); })() };
   }
   root.Stage = { create: create, LEVELS: LEVELS };
 })(typeof self !== 'undefined' ? self : globalThis);

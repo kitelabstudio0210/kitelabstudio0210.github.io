@@ -8,73 +8,86 @@
 (function(){var h=location.hash.slice(1);if(/^(fernhill|kestrel|brightleaf|overdue|pinegrove|ember|sheets|sites|process)$/.test(h))location.replace('/work/#'+h);})();
 document.documentElement.className='js';
 </script>
-<title>Kite Lab Games · Drive the city, play the games</title>
-<meta name="description" content="Drive a yellow taxi around Kolkata at night and play four free games on the way: Last Fare, Arrow Bay, Hue Drift and Bhokatta! Made by Kite Lab Games, a small studio in Kolkata.">
+<title>Kite Lab Games · Drive a taxi through Kolkata at night</title>
+<meta name="description" content="Drive a yellow Ambassador taxi through Kolkata on a wet festival night. Your passengers know where the four free games are: Last Fare, Arrow Bay, Hue Drift and Bhokatta! Made by Kite Lab Games, a small studio in Kolkata.">
 <meta property="og:title" content="Kite Lab Games">
-<meta property="og:description" content="Drive a yellow taxi around Kolkata at night. Four free games are parked along the way.">
+<meta property="og:description" content="Drive a yellow taxi through Kolkata at night. Your passengers know where the four free games are.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kitelabgames.com/">
 <meta property="og:image" content="https://kitelabgames.com/assets/img/og-kite-lab.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0714">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/img/street-wide.webp" as="image" type="image/webp" media="(min-aspect-ratio: 82/100)" fetchpriority="high">
+<link rel="preload" href="/assets/img/street-tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 8199/10000)" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/anek-bangla-hud.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/hub.css">
 </head>
 <body data-mode="title">
-<canvas id="city" tabindex="-1" aria-label="A small Kolkata at night, seen from above. Drive the yellow taxi with the arrow keys. Every place is also in the All games menu."></canvas>
+<canvas id="city" tabindex="-1" aria-label="Park Street, Kolkata, on a wet festival night, seen from behind a yellow taxi. Drive with the arrow keys. Every game is also in the Games menu."></canvas>
+<picture class="poster" id="poster"><source media="(min-aspect-ratio: 82/100)" srcset="/assets/img/street-wide.webp" type="image/webp"><img src="/assets/img/street-tall.webp" alt="" fetchpriority="high"></picture>
 <div class="signs" id="signs"></div>
+<div class="talk" id="talk" aria-hidden="true"></div>
 
 <main class="title" id="title">
-  <img src="/favicon.svg" alt="" width="64" height="75">
   <h1>Kite Lab Games</h1>
-  <p>Take the taxi. Four games are parked around the city.</p>
+  <p class="lead">You drive. Your passengers know where the games are.</p>
   <div class="do">
-    <button class="plate big" type="button" id="drive">Start driving</button>
-    <button class="plain" type="button" data-open="menu">All games</button>
+    <button class="plate big" type="button" id="drive">Start the taxi</button>
+    <button class="plain" type="button" data-open="menu">See the games</button>
   </div>
   <p class="by">Made by Rohan in Kolkata, who also builds websites for small businesses. <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></p>
 </main>
 
 <div class="hud" id="hud" hidden>
   <div class="purse"><b id="cash">₹0</b><span id="starline"><i class="st" aria-hidden="true"></i><b id="starcount">0</b> of 12<span class="sr"> stars</span></span></div>
+  <button class="mini" type="button" id="mapbtn" aria-label="Open the map"><canvas id="mini" width="352" height="352" aria-hidden="true"></canvas></button>
+  <section class="rider" id="rider" aria-live="polite" hidden>
+    <p class="who"><i class="flag" aria-hidden="true"></i><b id="who"></b><span id="where"></span></p>
+    <p class="says" id="says"></p>
+    <p class="meter" id="meter"><span class="sr">On the meter: </span><b id="fare"></b></p>
+    <button class="plain small" type="button" id="auto">Drive for me</button>
+  </section>
   <p class="hint" id="hint"></p>
   <button class="plate big go" type="button" id="go" hidden></button>
+  <p class="onmap">Pick a place and the taxi drives itself there.</p>
+  <button class="plate big back" type="button" id="back">Back to the taxi</button>
 </div>
 <div class="corner">
-  <button class="square" type="button" id="horn" aria-label="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l9 5V4L7 9zM19 8c1.6 2.4 1.6 5.6 0 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
   <button class="square" type="button" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <button class="plate" type="button" data-open="menu" id="menubtn">All games</button>
+  <button class="plate" type="button" data-open="menu" id="menubtn">Games</button>
 </div>
+<div class="thumb" id="thumb" aria-hidden="true"><i></i></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="menu" aria-labelledby="menu-t">
   <div class="bar"><h2 id="menu-t">Games</h2><button class="square" type="button" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
   <ul class="games">
-    <li><a href="/games/last-fare/play.html" data-game="last-fare"><img src="/assets/img/game-last-fare.jpg" alt="" width="480" height="600" loading="lazy"><b>Last Fare</b><span class="what">Beat the meter in a taxi. The car game.</span><span class="got" data-got></span></a></li>
+    <li><a href="/games/last-fare/play.html" data-game="last-fare"><img src="/assets/img/game-last-fare.jpg" alt="" width="480" height="600" loading="lazy"><b>Last Fare</b><span class="what">Beat the meter in a taxi, block by block.</span><span class="got" data-got></span></a></li>
     <li><a href="/games/arrow-bay/play.html" data-game="arrow-bay"><img src="/assets/img/game-arrow-bay.jpg" alt="" width="480" height="600" loading="lazy"><b>Arrow Bay</b><span class="what">Push crates onto a barge without sinking it.</span><span class="got" data-got></span></a></li>
     <li><a href="/games/hue-drift/play.html?stage=1" data-game="hue-drift"><img src="/assets/img/game-hue-drift.jpg" alt="" width="480" height="600" loading="lazy"><b>Hue Drift</b><span class="what">Turn the wheel to catch every piece on its colour.</span><span class="got" data-got></span></a></li>
     <li><a href="/games/kites/play.html" data-game="kites"><img src="/assets/img/game-kites.jpg" alt="" width="480" height="600" loading="lazy"><b>Bhokatta!</b><span class="what">Cut every kite string in thirty seconds.</span><span class="got" data-got></span></a></li>
   </ul>
-  <div class="next"><p id="nextup">Win stars in the games to light up the city.</p><button class="plain" type="button" id="share">Share my scores</button></div>
+  <div class="next"><p id="nextup">Win stars in the games to change the city.</p><button class="plain" type="button" id="share">Share my scores</button></div>
+  <p class="keys">Arrow keys or WASD to drive, Space for the handbrake, Shift to go faster, H for the horn, M for the map, R to get back on the road.</p>
   <nav class="also" aria-label="More"><button type="button" data-open="studio">The studio and garage</button><a href="/games/last-fare/">About Last Fare</a><a href="/games/arrow-bay/">About Arrow Bay</a><a href="/games/hue-drift/">About Hue Drift</a><a href="/work/">Client work</a></nav>
 </dialog>
 
-<dialog id="studio" aria-labelledby="st-t">
+<dialog id="studio" class="sheet" aria-labelledby="st-t">
   <div class="bar"><h2 id="st-t">The studio</h2><button class="square" type="button" data-shut aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
   <section class="garage" aria-labelledby="gar">
     <h3 id="gar">Dress up your taxi</h3>
-    <p>You have <b data-cash>₹0</b>. Coins on the street are ₹5 each, and every new star pays ₹100.</p>
+    <p>You have <b data-cash>₹0</b>. Passengers pay, coins on the street are ₹5 each, and every new star is worth ₹100.</p>
     <ul id="shop">
       <li><button type="button" data-buy="lights" data-price="300"><i class="ic lights" aria-hidden="true"></i><b>Fairy lights</b><span></span></button></li>
-      <li><button type="button" data-buy="kite" data-price="600"><i class="ic kite" aria-hidden="true"></i><b>A kite on a string</b><span></span></button></li>
+      <li><button type="button" data-buy="kite" data-price="600"><i class="ic kite" aria-hidden="true"></i><b>A kite on the roof</b><span></span></button></li>
       <li><button type="button" data-buy="gold" data-price="1500"><i class="ic gold" aria-hidden="true"></i><b>Gold paint</b><span></span></button></li>
     </ul>
   </section>
   <section class="about">
     <h3>Who makes these</h3>
-    <p>Rohan, at one desk in Kolkata, one small game at a time. Every game is written from scratch in plain JavaScript, so it starts quickly, even on a cheap phone. No ads in the middle of a level, ever.</p>
-    <p id="contact">Found a bug, or want to feature a game? Write to <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a>.</p>
+    <p>Rohan, at one desk in Kolkata, one small game at a time. Every game and every street here is written from scratch in plain JavaScript. No ads in the middle of a level, ever.</p>
+    <p id="contact">Found a bug, want to feature a game, or need a website for your business? Write to <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a>.</p>
   </section>
   <nav class="also" aria-label="Studio links"><a href="/games/last-fare/#press">Last Fare press kit</a><a href="/games/arrow-bay/#press">Arrow Bay press kit</a><a href="/games/hue-drift/#press">Hue Drift press kit</a><a href="/work/">Client work</a><a href="https://rohanstar46.gumroad.com/l/freelancer-tracker" rel="noopener">Freelancer tracker</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
 </dialog>
@@ -83,8 +96,15 @@ document.documentElement.className='js';
   <p class="wait" id="wait"></p>
   <button class="square" type="button" id="leave" aria-label="Back to the city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 </div>
-<script src="/assets/city/kit.js" defer></script>
-<script src="/assets/city/city.js" defer></script>
+<script src="/assets/city/plan.js" defer></script>
+<script src="/assets/city/shapes.js" defer></script>
+<script src="/assets/city/movers.js" defer></script>
+<script src="/assets/city/panels.js" defer></script>
+<script src="/assets/city/look.js" defer></script>
+<script src="/assets/city/stage.js" defer></script>
+<script src="/assets/city/sim.js" defer></script>
+<script src="/assets/city/view.js" defer></script>
+<script src="/assets/city/sound.js" defer></script>
 <script src="/assets/hub.js" defer></script>
 </body>
 </html>

@@ -190,13 +190,23 @@
       var o = l[Math.floor(rand() * l.length)]; seen[o.id] = 1; o.bill = { k: q[0], f: q[2] };
     });
 
+    // No two of the same shop near each other: whoever comes second changes trade.
+    var other = rng(404), seenBoards = [], seenUps = []; P.buildings.forEach(function (o) { if (o.special) return; o.faces.forEach(function (w) {
+      w.ups.forEach(function (q) { var x = w.ox + w.tx * q.s, z = w.oz + w.tz * q.s, used = {}; seenUps.forEach(function (e) { if (Math.hypot(e[0] - x, e[1] - z) < 46) used[e[2]] = 1; }); for (var n = 0; n < 40 && (used[q.k] || q.k === 13 || q.k === 14); n++) q.k = Math.floor(other() * 16); seenUps.push([x, z, q.k]); });
+      w.shops.forEach(function (s) {
+      if (s.board < 0) return; var u = s.s + s.w / 2, x = w.ox + w.tx * u, z = w.oz + w.tz * u, used = {}; seenBoards.forEach(function (q) { if (Math.hypot(q[0] - x, q[1] - z) < 44) used[q[2]] = 1; });
+      for (var n = 0; n < 40 && used[s.board]; n++) { if (n > 5) s.kind = Math.floor(other() * BOARDS.length); var l = BOARDS[s.kind]; s.board = l[Math.floor(other() * l.length)]; } seenBoards.push([x, z, s.board]);
+    }); }); });
+
     /* ---------- the kerb: lamps, trees, stalls, parked cars ---------- */
     var bx = function (x) { return Math.round(x * 100) / 100; };
     function lamp(x, z, nx, nz, name) {   // n: towards the road
       var kind = STREET[name].lamp, cool = name === 'chow' || name === 'loudon', c = cool ? [.92, .96, 1] : [1, .64, .32]; P.lamps.push({ x: bx(x), z: bx(z), nx: nx, nz: nz, kind: kind, c: c }); P.solid.push({ x: x, z: z, r: .16, t: 2 });
       if (kind === 'trident') P.lights.push({ x: x, y: 7.1, z: z, c: c, k: 19, r: 24 }); else P.lights.push({ x: x + nx * 1.7, y: 7.3, z: z + nz * 1.7, c: c, k: 19, r: 24 });
     }
-    function tree(x, z, h, w) { P.trees.push({ x: bx(x), z: bx(z), h: h, r: w, seed: rand() }); P.solid.push({ x: x, z: z, r: .3, t: 2 }); }
+    // Fronts that must stay in plain sight of the road: the studio, the kite shop, the market.
+    var SIGHT = [[156, 190, -92, -58], [38, 66, 138, 168], [46, 88, 6, 22]];
+    function tree(x, z, h, w) { if (SIGHT.some(function (q) { return x > q[0] && x < q[1] && z > q[2] && z < q[3]; })) return; P.trees.push({ x: bx(x), z: bx(z), h: h, r: w, seed: rand() }); P.solid.push({ x: x, z: z, r: .3, t: 2 }); }
     // kind of thing, where, which way it faces, and how much room it takes up
     function prop(kind, x, z, nx, nz, w, d, o) { var p = { kind: kind, x: bx(x), z: bx(z), nx: nx, nz: nz, w: w, d: d, seed: rand() }; if (o) for (var k in o) p[k] = o[k]; P.props.push(p); if (d) { var ax = Math.abs(nz) * w / 2 + Math.abs(nx) * d / 2, az = Math.abs(nx) * w / 2 + Math.abs(nz) * d / 2; P.solid.push({ x0: x - ax, x1: x + ax, z0: z - az, z1: z + az, t: 3 }); } return p; }
     var LEAFY = { chow: 1, strand: 1, college: .5, loudon: 1, south: .8, free: .25 };
@@ -249,8 +259,8 @@
     /* ---------- festival lights ---------- */
     // Lines of bulbs over the street: kind, where, how high, which way across.
     function across(road, u, kind, y, hue) { var q = ROAD[road], half = q.hw + PAVE; P.lines.push({ v: q.v, x: q.v ? q.at : u, z: q.v ? u : q.at, half: half, y: y, kind: kind, hue: hue }); }
-    for (i = 0; i < 9; i++) { q = 29 + i * 15; if (q > TITLE.x - 6 && q < TITLE.x + 9 || Math.abs(q - 85) < 12 || Math.abs(q - 118) < 6) continue; across('park', q, i % 2 ? 'stars' : 'scallop', 9.4, i); }
-    [100, 107, 126, 133, 141, 149].forEach(function (u, i) { across('park', u, i % 2 ? 'stars' : 'scallop', 9.4, i + 1); });
+    for (i = 0; i < 9; i++) { q = 29 + i * 15; if (q > TITLE.x - 6 && q < TITLE.x + 9 || Math.abs(q - 85) < 12 || Math.abs(q - 118) < 6) continue; across('park', q, 'scallop', 9.4, i); }   // nothing may hang in front of the two gates
+    [100, 127, 133, 141, 149].forEach(function (u, i) { across('park', u, i % 2 ? 'scallop' : i ? 'stars' : 'scallop', 9.4, i + 1); }); across('park', 18.5, 'stars', 9.4, 2);
     for (i = 0; i < 12; i++) { q = 24 + i * 11.5; if (Math.abs(q - 85) > 11 && q < 156) across('lindsay', q, 'zigzag', 7.2, i); }
     for (i = 0; i < 8; i++) { q = 96 + i * 12; across('lane', 88 + i * 7.4, 'zigzag', 7.4, i + 2); if (q < 156) across('college', q, 'scallop', 8.4, i); }
     [-100, -84, -36, -20, 30, 70].forEach(function (u, i) { across('college', u, 'scallop', 8.4, i + 1); });
