@@ -40,6 +40,8 @@ function go(){
  [['ARROW BAY',C,B,240],['HUE DRIFT',Y,PK,346]].forEach(k=>art(k[3],144,104,24,(c,w,h)=>{text(c,k[0],52,18.4,17.5,W,'Anek','normal',.98);edge(c,w,h,k[1],k[2])},(x,y)=>Math.min(x,103-x,23-y,y)<4?chase(x,y):1));
  // arrows that run, for the pier: 48 x 20
  art(240,172,48,20,(c)=>{[6,20,34].forEach((x,i)=>{c.strokeStyle=[RD,Y,G][i];c.lineWidth=3;c.beginPath();c.moveTo(x,3);c.lineTo(x+7,10);c.lineTo(x,17);c.stroke()})},(x)=>1-(x/48));
+ // the station's name for its roof, 236 x 38
+ art(0,240,236,38,(c)=>{text(c,'হাওড়া',42,28,30,RD,'Atma');text(c,'HOWRAH',160,30.5,34,RD,'Anek','normal',1.02)});
  let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode.apply(null,out.subarray(i,i+8192));return btoa(s);
 }
 window.done=Promise.all(['800 30px Anek','700 30px Atma'].map(f=>document.fonts.load(f,'অA'))).then(go);

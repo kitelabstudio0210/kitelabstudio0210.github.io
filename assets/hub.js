@@ -77,7 +77,7 @@
     S.gates(Panels); while (!S.ready()) await wait(24); if (still) return;
     W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
-    V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (wanted) { $('drive').removeAttribute('aria-busy'); begin(); }
+    V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
   }
   // Phones take the graphics chip away from pages in the background. Once it is given back the street starts afresh, but never twice in a minute.
   let back = false; function again() { if (!back || open || document.hidden) return; try { const t = Date.now(); if (t - (+sessionStorage.getItem('kl-again') || 0) < 6e4) return; sessionStorage.setItem('kl-again', t); } catch (e) { return; } location.reload(); }
@@ -132,13 +132,13 @@
     if (e.key === 'Escape') { if (open) leave(); else if (mode === 'map') map(false); else if (mode === 'drive' && !document.querySelector('dialog[open]')) { e.preventDefault(); show('menu'); } return; }
     if (open || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return; const onpage = e.target === body || e.target === canvas;
     if (KEYS[e.code] && (KEYS[e.code] !== 'h' || onpage)) { if (still) return; e.preventDefault(); if (mode === 'title' && 'hn'.indexOf(KEYS[e.code]) < 0) begin(); if (mode === 'map') return; held[e.code] = 1; }
-    else if (e.key === 'Enter' && onpage) { e.preventDefault(); if (mode === 'title') begin(); else if (mode === 'drive') arrive(); }
+    else if (e.key === 'Enter' && onpage) { e.preventDefault(); if (mode === 'title') begin(true); else if (mode === 'drive') arrive(); }
     else if (e.repeat) return; else if (e.code === 'KeyH') honk(); else if (e.code === 'KeyM' && (mode === 'drive' || mode === 'map')) map(mode !== 'map'); else if (e.code === 'KeyR' && mode === 'drive') reset(); else if (e.code === 'KeyT' && mode === 'drive') self();
   });
   addEventListener('keyup', e => { delete held[e.code]; }); addEventListener('blur', drop);
   function thumb() { const t = $('thumb'); if (!finger || finger.mouse || !finger.go) { t.classList.remove('on'); return; } const x = Math.max(-60, Math.min(60, (finger.x - finger.x0) * .6)), y = Math.max(-14, Math.min(58, finger.y - finger.y0)); t.classList.add('on'); t.classList.toggle('brake', finger.y - finger.y0 > 58); t.style.transform = 'translate(' + finger.x0 + 'px,' + finger.y0 + 'px)'; t.firstElementChild.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
   canvas.addEventListener('pointerdown', e => {
-    if (!live || e.button) return; wake(); if (mode === 'title') { begin(); return; } if (mode === 'map') { finger = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; return; }
+    if (!live || e.button) return; wake(); if (mode === 'title') { begin(true); return; } if (mode === 'map') { finger = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; return; }
     if (finger) { second++; return; } const mouse = e.pointerType === 'mouse'; finger = { id: e.pointerId, mouse, x0: mouse ? vw / 2 : e.clientX, y0: mouse ? 1e4 : e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), go: true }; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* synthetic */ } thumb();
   });
   canvas.addEventListener('pointermove', e => { if (!finger || e.pointerId !== finger.id) return; finger.x = e.clientX; finger.y = e.clientY; if (!finger.mouse) { const w = Math.min(120, vw * .22), over = finger.x - finger.x0; if (Math.abs(over) > w) finger.x0 = finger.x - Math.sign(over) * w; if (finger.y < finger.y0 - 20) finger.y0 = finger.y + 20; if (finger.y > finger.y0 + 96) finger.y0 = finger.y - 96; } thumb(); });
@@ -148,12 +148,13 @@
   canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // no magnifier, no text picked out, no zoom while a finger steers
 
   function setMode(m) { mode = body.dataset.mode = m; $('hud').hidden = m === 'title'; $('talk').textContent = ''; bubble = null; }
-  function begin() {
+  // off: the taxi pulls away by itself towards the first passenger, until somebody steers.
+  function begin(off) {
     if (still) { enter('last-fare'); return; } wake(); if (load('kl-sound') == null) save('kl-sound', '1');
     if (!live) { if (!wanted) { wanted = true; const b = $('drive'); b.setAttribute('aria-busy', 'true'); b.textContent = 'Warming up'; step(); } return; } if (mode !== 'title') return;
-    lit = -1; V.title = 1; setMode('drive'); V.look('drive', 1.5); play('door'); canvas.focus({ preventScroll: true }); const m = board(); if (m) toast(m, 4200); $('drive').textContent = 'Start the taxi';
+    lit = -1; V.title = 1; W.quiet(); setMode('drive'); V.look('drive', 1.5); play('door'); canvas.focus({ preventScroll: true }); const m = board(); if (m) toast(m, 4200); $('drive').textContent = 'Start the taxi'; if (off && !calm && !W.fare) { W.stop(); self(); }
   }
-  $('drive').addEventListener('click', begin);
+  $('drive').addEventListener('click', () => begin(true));
   function reset() { const T = W.taxi, l = W.route(T.x, T.z, T.x + Math.sin(T.h) * 30, T.z + Math.cos(T.h) * 30, T.h), a = l[0], b = l[Math.min(2, l.length - 1)]; W.put(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])); V.settle(); if (W.fare && W.fare.line) W.fare.line = W.route(T.x, T.z, W.fare.spot.x, W.fare.spot.z, T.h), W.fare.k = 0; }
 
   /* ---------- what happens on the street ---------- */
@@ -165,7 +166,7 @@
     else if (what === 'dodge') { const t = performance.now(); if (d.kind !== 'dog' && t - said > 2600 && Math.random() < .55) { said = t; const b = document.createElement('b'); b.textContent = SHOUTS[spoke++ % SHOUTS.length]; $('talk').replaceChildren(b); bubble = { b, x: d.x, z: d.z, t: 0 }; } }
     else if (what === 'kick') play('kick');
     else if (what === 'goal') { play('goal'); play('rocket', { v: .3 }); money(50); toast(d.n > 1 ? 'Goal! ' + d.n + ' tonight. +₹50' : 'Goal! +₹50'); if (!calm) for (let i = 0; i < 3; i++) setTimeout(() => V && V.rocket(d.x + (i - 1) * 16, d.z + 6), i * 330); }
-    else if (what === 'stop') play('near'); else if (what === 'ride') { play('door'); said = performance.now(); bye = 0; if (paidDriver) { W.stop(); self(); } }
+    else if (what === 'stop') play('near'); else if (what === 'ride') { play('door'); said = performance.now(); bye = since = 0; if (paidDriver) { W.stop(); self(); } }
     else if (what === 'mine') paidDriver = false;
     else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; bye = 5.5; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
     else if (what === 'near') { near(d); if (d && mode === 'drive') play('near'); }
@@ -176,7 +177,7 @@
   function talk(dt) { if (!bubble) return; bubble.t += dt; const p = S.project(bubble.x, 2.25, bubble.z); if (bubble.t > 1.7 || !p) { bubble.b.remove(); bubble = null; return; } bubble.w = bubble.w || bubble.b.offsetWidth; bubble.b.style.transform = 'translate(' + Math.round(Math.max(6, Math.min(vw - bubble.w - 6, p[0] * vw - bubble.w / 2))) + 'px,' + Math.round(p[1] * vh - 34 - bubble.t * 8) + 'px)'; }
 
   /* ---------- who is in the taxi, and what to do next ---------- */
-  const put = (id, s) => { const e = $(id); if (e.last !== s) e.textContent = e.last = s; }, tell = s => put('hint', s); let learned = +load('kl-learned', 0) || 0, since = 0, paidDriver = false;   // paidDriver: the taxi drives until somebody steers
+  const put = (id, s) => { const e = $(id); if (e.last !== s) e.textContent = e.last = s; }, tell = s => put('hint', s); let learned = +load('kl-learned', 0) || 0, since = 0, solo = 0, paidDriver = false;   // paidDriver: the taxi drives until somebody steers
   function self() { const f = W.fare; paidDriver = !W.auto; if (W.auto) W.stop(); else if (f && f.state === 'ride') W.go(f.spot.x, f.spot.z, f.spot.name, f.to); else { const q = W.waiting.find(q => q.story) || W.waiting[0]; if (q) { const s = Math.sin(q.h), c = Math.cos(q.h); W.go(q.x + s * 2.2, q.z + c * 2.2, q.who, 'fare'); } } }
   $('auto').addEventListener('click', () => { self(); canvas.focus({ preventScroll: true }); });
   function hud(dt) {
@@ -185,8 +186,8 @@
     if (f && f.state === 'ride') { r.hidden = false; put('who', f.who); put('where', (GAMES[f.to] ? GAMES[f.to].name : f.to === 'studio' ? 'The studio' : f.spot.name.replace(/^the /, 'The ')) + ', ' + Math.max(10, Math.round((f.left || f.far) / 10) * 10) + ' m'); put('says', f.ask); put('fare', rupees(f.meter)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = false; }
     else if (bye > 0 && wasFare) { r.hidden = false; put('who', wasFare.who); put('where', ''); put('says', wasFare.bye); put('fare', rupees(wasFare.pay + wasFare.tip)); $('auto').hidden = true; } else r.hidden = true;
     // Three things to learn, each said once.
-    if (W.auto && !(f && f.state === 'ride')) { tell('The taxi is driving itself' + (W.auto.name ? ' to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) : '') + '. Steer to take over.'); return; } if (!$('go').hidden) { tell(''); return; }
-    const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4) { learned = 1; since = 0; } tell(touch ? 'Hold anywhere to go. Slide to steer, pull down to brake.' : 'Hold the up arrow or W to go. A and D steer.'); return; }
+    if (W.auto) { const take = touch ? 'Hold anywhere to drive it yourself.' : 'Press an arrow key to drive it yourself.', to = W.auto.name; tell(!f || f.state !== 'ride' ? (to ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? to : short(to)) : 'The taxi is on its way') + '. ' + take : learned < 1 && since < 9 ? take : ''); return; } if (!$('go').hidden || f && f.state === 'board') { tell(''); return; }
+    const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? 'Hold anywhere to go. Slide to steer, pull down to brake.' : 'Hold the up arrow or W to go. A and D steer.'); return; }
     if (!f) { if (W.hail && Math.abs(T.v) >= 1.4) tell('Stop here for ' + W.hail.who); else if (d < 85 && learned < 2) tell('Stop beside ' + q.who + ', waving under the kite'); else if (learned < 2 || since < 7) tell(q ? 'Look for the gold kite. ' + q.who + ' needs a taxi.' : 'Somebody is always waving. Look for a kite.'); else tell(''); }
     else if (f.state === 'ride' && learned < 3) { if (learned < 2) { learned = 2; since = 0; } tell(since < 7 && !W.auto ? 'Follow the lights on the road' : ''); if (since > 7) { learned = 3; save('kl-learned', 3); } } else tell('');
   }

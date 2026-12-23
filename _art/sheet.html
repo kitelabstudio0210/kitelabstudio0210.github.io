@@ -72,6 +72,8 @@ tile('s2','--c:#ff5d73',S(62,'শুভ','a tube f')+S(62,'বড়দিন','
 tile('s3','background:#0c1030','<svg width="236" height="236" viewBox="-52 -56 104 112"><path d="M0-50 46 0 0 46-46 0Z" fill="#f4b51f"/><path d="M0-50 46 0 0 0Z" fill="#ff4a5e"/><path d="M0 46-46 0 0 0Z" fill="#fff"/><path d="M0-50V46M-46 0Q0-28 46 0" stroke="#0c1030" stroke-width="3" fill="none"/></svg>');
 /* street names, white on blue enamel */
 [['চৌরঙ্গী','CHOWRINGHEE'],['পার্ক স্ট্রিট','PARK STREET'],['মহাত্মা গান্ধী রোড','M.G. ROAD'],['কলেজ স্ট্রিট','COLLEGE STREET'],['স্ট্র্যান্ড রোড','STRAND ROAD']].forEach((n,i)=>tile('name'+i,'background:#0f3f9c;color:#fff;border:3px solid #fff',S(24,n[0],'a')+S(21,n[1],'nr','margin-top:5px')));
+/* boards at the station */
+[['প্রিপেড ট্যাক্সি','PREPAID TAXI','#ffc21a','#17120f'],['টিকিট ঘর','TICKETS','#0f3f9c','#fff'],['প্ল্যাটফর্ম ১-২৩','PLATFORMS 1-23','#0b0b0d','#ffd34a'],['অনুসন্ধান','ENQUIRIES','#a3141f','#fff']].forEach((n,i)=>tile('stn'+i,`background:${n[2]};color:${n[3]};border:3px solid ${n[3]}`,S(26,n[0],'a')+S(25,n[1],'nr','margin-top:4px')));
 
 /* ---- the rest is painted, once the lettering has arrived ---- */
 function paint(){

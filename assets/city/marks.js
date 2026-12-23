@@ -71,8 +71,8 @@
   }
 
   /* ---------- the river's edge ---------- */
-  function embankment(q, z0, z1) {
-    q.at(-146, 0, z1, 0, -1); var L = z1 - z0; q.wall.col([.34, .30, .26], 1, 1); q.wall.face(0, L, -6, .16, .02, .4, .8); q.thing.col([.46, .42, .36], 1, 0).box(0, L, .16, .50, -.34, .10, 'lrb'); var F = q.thingF; for (var u = 1; u < L; u += 2.6) { q.thing.col([.46, .42, .36], 1, 0).box(u - .16, u + .16, .5, 1.22, -.28, .04, 'b'); if (u + 2.6 < L) { F.col([.05, .10, .09], 1, 2).box(u + .16, u + 2.44, 1.02, 1.09, -.15, -.09, 'lr'); F.box(u + .16, u + 2.44, .72, .77, -.14, -.10, 'lr'); } }
+  function embankment(q, z0, z1, x) {   // x: the far bank, which looks back this way
+    if (x) q.at(x, 0, z0, 0, 1); else q.at(-146, 0, z1, 0, -1); var L = z1 - z0; q.wall.col([.34, .30, .26], 1, 1); q.wall.face(0, L, -6, .16, .02, .4, .8); q.thing.col([.46, .42, .36], 1, 0).box(0, L, .16, .50, -.34, .10, 'lrb'); var F = q.thingF; for (var u = 1; u < L; u += 2.6) { q.thing.col([.46, .42, .36], 1, 0).box(u - .16, u + .16, .5, 1.22, -.28, .04, 'b'); if (u + 2.6 < L) { F.col([.05, .10, .09], 1, 2).box(u + .16, u + 2.44, 1.02, 1.09, -.15, -.09, 'lr'); F.box(u + .16, u + 2.44, .72, .77, -.14, -.10, 'lr'); } }
   }
   function nouka(q, x, z, h, s) { // a country boat with a mat roof and a lantern
     var T = q.thing, c = Math.cos(h), d = Math.sin(h), y = -5.15; q.at(x, y, z, c, d); var N = 10, st = []; for (var i = 0; i <= N; i++) { var t = i / N * 2 - 1, w = 1.05 * s * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(t), 2.4))) + .03, up = 1.15 * s * Math.pow(Math.abs(t), 2.6); st.push([t * 4.6 * s, w, .55 * s + up, -.25 * s + up * .6]); }
@@ -102,12 +102,34 @@
   }
 
   /* ---------- Howrah station, across the water ---------- */
+  // Ticket windows under a long iron porch, two clock towers, and the name in lights along the roof. The front looks east.
   function station(q, x, z) {
-    q.at(x, 0, z + 34, 0, -1); var W = q.wall, T = q.thing, n = 17, u = 68 / n, i; // face looks east
-    q.at(x, 0, z - 34, 0, 1); if (W.nx < 0) q.at(x, 0, z + 34, 0, -1);
-    for (i = 0; i < n; i++) { var a = i * u, tall = i % 8 === 0 ? 15.5 : 11.2; W.col(BRICK, 1, 1); S.holed(q, a, a + u, 0, 6, a + .7, a + u - .7, .3, 4.9, .5, 1); S.pane(q, a + .7, a + u - .7, .3, 4.9, -.5, 0, .45, 1, 0); W.col(BRICK, 1, 1); S.holed(q, a, a + u, 6, tall, a + 1.0, a + u - 1.0, 7, 9.9, .4, 1); S.pane(q, a + 1.0, a + u - 1.0, 7, 9.9, -.4, 0, .2 + .13 * (i % 6), 1, 0); T.col([.62, .56, .44], 1, 0).box(a, a + u, 5.8, 6.15, 0, .3, 'klr'); T.box(a, a + u, tall - .4, tall + .1, 0, .4, 'klr'); T.box(a - .22, a + .22, 0, tall, 0, .28, 'kb'); }
-    W.col(BRICK, .8, 2).box(0, 68, 11, 11.3, -14, 0, 'b');
-    [8.5, 59.5].forEach(function (c) { W.col(BRICK, 1, 1).box(c - 3, c + 3, 0, 22, -5.4, .6, 'b'); T.col([.62, .56, .44], 1, 0).box(c - 3.4, c + 3.4, 21.6, 22.2, -5.8, 1.0); W.col([.26, .10, .07], 1, 2); var top = 27.5; [[[c - 3.2, 22.2, .8], [c + 3.2, 22.2, .8], [0, .5, .8]], [[c + 3.2, 22.2, .8], [c + 3.2, 22.2, -5.6], [.8, .5, 0]], [[c - 3.2, 22.2, -5.6], [c - 3.2, 22.2, .8], [-.8, .5, 0]]].forEach(function (f) { T.col([.20, .07, .05], 1, 0).tri(f[0], f[1], [c, top, -2.4], unit(f[2])); }); q.sheet.col([1, 1, 1]).ext(.75, 0, 1); q.sheet.pic('s0', c - 1.9, c + 1.9, 15.4, 19.2, .66); q.sheet.ext(0); q.bulb(c, top + .5, -2.4, .6, [1, .12, .08], 2.6, .12); });
+    q.at(x, 0, z - 34, 0, 1); if (q.wall.nx < 0) q.at(x, 0, z + 34, 0, -1);
+    var W = q.wall, T = q.thing, F = q.thingF, P = q.sheet, LIME = [.50, .44, .33], GREEN = [.04, .15, .12], n = 17, u = 68 / n, i, k, s;
+    for (i = 0; i < n; i++) {
+      var a = i * u, b = a + u, mid = i > 5 && i < 11, top = mid ? 13.6 : i % 16 === 0 ? 14.6 : 11.2;
+      W.col(BRICK, 1, 1); S.holed(q, a, b, 0, 6, a + .6, b - .6, .16, 4.7, .9, 1); S.pane(q, a + .6, b - .6, .16, 4.7, -.9, i % 4 === 1 ? [18, 23, 25, 18][i >> 2] : 26, .07 + .19 * (i % 5), 1, 0);
+      W.col(BRICK, 1, 1); S.holed(q, a, b, 6, top, a + 1, b - 1, 7, 9.9, .4, 1); S.pane(q, a + 1, b - 1, 7, 9.9, -.4, i % 3 ? 2 : 3, .2 + .13 * (i % 6), 1, 0);
+      T.col(LIME, 1, 0).box(a, b, 5.8, 6.15, 0, .3, 'klr'); T.box(a, b, 10.5, 10.75, 0, .14, 'klr'); T.box(a, b, top - .4, top + .1, -.1, .42, 'klr'); T.box(a - .22, a + .22, 6.15, top, 0, .28, 'kb'); T.box(a + .8, b - .8, 6.75, 6.95, 0, .22, 'klr');
+      // The porch: roof, boarded ceiling with a tube light, a fascia with pointed boards, and iron columns.
+      T.col([.17, .20, .21], 1, 2).quad([a, 5.0, 5.2], [b, 5.0, 5.2], [b, 5.6, 0], [a, 5.6, 0], unit([0, 1, .12])); T.col([.50, .53, .50], 1, 0).quad([a, 4.98, 0], [b, 4.98, 0], [b, 4.98, 5.2], [a, 4.98, 5.2], [0, -1, 0]); T.col(GREEN, 1, 0).box(a, b, 4.72, 5.16, 5.12, 5.26, 'lr');
+      F.col(LIME, 1, 0); for (k = 0; k < 8; k++) F.tri([a + k * .5, 4.72, 5.2], [a + k * .5 + .46, 4.72, 5.2], [a + k * .5 + .23, 4.42, 5.2], [0, 0, 1]);
+      T.col([.88, 1, .95], 1, 3).ext(1).box(a + 1.1, b - 1.1, 4.86, 4.93, 2.5, 2.62, 't'); T.mat(0).ext(0); q.bulb((a + b) / 2, 4.86, 2.56, 1.1, [.78, 1, .90], .85);
+      if (i % 2 === 0) { T.col(GREEN, 1, 0).lathe(a, 4.7, [[.24, .16], [.24, .55], [.13, .68], [.10, 4.1], [.2, 4.3], [.28, 4.72]], 8, .7); [-1, 1].forEach(function (e) { F.col(GREEN, 1, 0).rod([a + e * 1.0, 4.68, 4.7], [a + e * .12, 3.8, 4.7], .035); F.rod([a + e * .55, 4.68, 4.7], [a + e * .12, 4.2, 4.7], .025); }); }
+    }
+    W.col(BRICK, .8, 2).box(0, 68, 11, 11.3, -14, 0, 'b'); W.col(BRICK, .9, 1).box(24, 44, 11.3, 13.6, -9, -.02, 'b'); T.col(LIME, 1, 0).box(29, 39, 13.7, 14.5, -.5, .3, 'b');
+    // What hangs over the porch.
+    P.col([1, 1, 1]).ext(.45, 0, 1); [['stn1', 14, 3.8], ['stn2', 34, 6.4], ['stn3', 54, 3.8]].forEach(function (g) { var h = g[2] / 8; P.pic(g[0], g[1] - g[2] / 2, g[1] + g[2] / 2, 5.34, 5.34 + h * 2, 5.3); T.col([.05, .05, .06], 1, 0).box(g[1] - g[2] / 2 - .06, g[1] + g[2] / 2 + .06, 5.28, 5.40 + h * 2, 5.16, 5.28, ''); }); P.ext(0);
+    // The frame that carries the name.
+    T.col([.06, .06, .07], 1, 0); [-16.6, -11, -5.5, 0, 5.5, 11, 16.6].forEach(function (e) { T.rod([34 + e, Math.abs(e) > 10 ? 11.2 : 13.6, .9], [34 + e, 19.9, .9], .07); F.rod([34 + e, 19.2, .9], [34 + e, 12, -3.4], .05); }); [14.2, 17, 19.8].forEach(function (y) { T.rod([17.2, y, .9], [50.8, y, .9], .05); });
+    [8.5, 59.5].forEach(function (c) {
+      W.col(BRICK, 1, 1).box(c - 3, c + 3, 0, 22, -5.4, .6, 'b'); T.col(LIME, 1, 0); [6, 10.6, 14.5, 20.5].forEach(function (y) { T.box(c - 3.14, c + 3.14, y, y + .34, -5.54, .76, ''); }); [-2.78, 2.78].forEach(function (e) { T.box(c + e - .24, c + e + .24, 6.3, 21.6, .6, .76, 'kbt'); }); T.box(c - 3.4, c + 3.4, 21.6, 22.2, -5.8, 1.0);
+      [-1.5, 0, 1.5].forEach(function (e) { T.col([1, .66, .30], 1, 3).ext(.42).box(c + e - .42, c + e + .42, 11.6, 13.7, .6, .64, 'klrtb'); T.mat(0).ext(0); F.col([.10, .05, .03], 1, 0); for (var y = 11.75; y < 13.7; y += .26) F.box(c + e - .44, c + e + .44, y, y + .1, .64, .72, 'k'); T.col(LIME, 1, 0); [-.52, .52].forEach(function (g) { T.box(c + e + g - .08, c + e + g + .08, 11.4, 13.9, .6, .74, 'k'); }); T.box(c + e - .6, c + e + .6, 13.7, 13.95, .6, .76, 'k'); });
+      var peak = 27.5; [[[c - 3.2, 22.2, .8], [c + 3.2, 22.2, .8], [0, .5, .8]], [[c + 3.2, 22.2, .8], [c + 3.2, 22.2, -5.6], [.8, .5, 0]], [[c - 3.2, 22.2, -5.6], [c - 3.2, 22.2, .8], [-.8, .5, 0]]].forEach(function (f) { T.col([.20, .07, .05], 1, 0).tri(f[0], f[1], [c, peak, -2.4], unit(f[2])); }); [-3, 3].forEach(function (e) { T.col(LIME, 1, 0).lathe(c + e, .6, [[.3, 22.2], [.3, 23.2], [.38, 23.3], [0, 24.4]], 6); });
+      P.col([1, 1, 1]).ext(.75, 0, 1); P.pic('s0', c - 1.9, c + 1.9, 15.4, 19.2, .66); P.ext(0); q.bulb(c, peak + .5, -2.4, .6, [1, .12, .08], 2.6, .12);
+    });
+    // Brick walls close the forecourt off on both sides, and the poster stickers have been.
+    [[-341, z + 34.1, 1], [-300, z - 34.1, -1]].forEach(function (w, side) { q.at(w[0], 0, w[1], w[2], 0); for (i = 0; i < 6; i++) { var a = i * 6.83, b = a + 6.83; W.col([.40, .24, .15], 1, 1).face(a, b, 0, 2.7, 0, .6, 1); T.col(LIME, .8, 0).box(a, b, 2.7, 2.86, -.3, .1, 'b'); T.box(b - .3, b + .02, 0, 3.0, -.1, .16, 'kb'); P.col([1, 1, 1]).ext(0); for (s = 0; s < 3; s++) if ((i * 3 + s + side) % 4) P.pic('p' + (i * 5 + s * 3 + side) % 8, a + .9 + s * 1.6, a + 2.2 + s * 1.6, .55 + (i + s) % 2 * .12, 2.42 + (i + s) % 2 * .12, .02); } });
   }
 
   /* ---------- the rest ---------- */
@@ -148,7 +170,7 @@
   function list(P) {
     var B = P.bridge, l = [{ x: P.memorial.x, z: P.memorial.z, make: function (q) { memorial(q, P.memorial.x, P.memorial.z); } }, { x: P.monument.x, z: P.monument.z, make: function (q) { monument(q, P.monument.x, P.monument.z); } }, { x: P.wheel.x, z: P.wheel.z, make: function (q) { wheelFrame(q, P.wheel); } }, { x: P.pitch.x, z: P.pitch.z, make: function (q) { goals(q, P.pitch); } }, { x: P.pier.x - 8, z: P.pier.z, make: function (q) { pier(q, P); } }, { x: P.station.x, z: P.station.z, make: function (q) { station(q, P.station.x, P.station.z); } }];
     [0, 1, 2].forEach(function (k) { l.push({ x: B.x0 + (k + .5) / 3 * (B.x1 - B.x0), z: B.z, make: function (q) { bridge(q, B, k); } }); });
-    [[-192, -120], [-120, -70], [-70, -20.4], [-9.6, 30], [30, 63], [87, 130], [130, 180]].forEach(function (s) { l.push({ x: -146, z: (s[0] + s[1]) / 2, make: function (q) { embankment(q, s[0], s[1]); } }); });
+    [[-192, -120], [-120, -70], [-70, -20.4], [-9.6, 30], [30, 63], [87, 130], [130, 180]].forEach(function (s) { l.push({ x: -146, z: (s[0] + s[1]) / 2, make: function (q) { embankment(q, s[0], s[1]); } }); }); [[40.6, 64.4], [85.6, 109.4]].forEach(function (s) { l.push({ x: -300.5, z: (s[0] + s[1]) / 2, make: function (q) { embankment(q, s[0], s[1], -300); } }); });
     [[-160, 24, .4, 1], [-166, 30, 1.0, 1.1], [-158, -58, 1.9, 1], [-171, -82, .9, 1.15], [-162, 118, .3, 1], [-205, 20, 1.4, 1.2], [-236, -60, 2.2, 1.2]].forEach(function (b) { l.push({ x: b[0], z: b[1], make: function (q) { nouka(q, b[0], b[1], b[2], b[3]); } }); });
     return l;
   }

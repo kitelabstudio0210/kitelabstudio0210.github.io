@@ -29,6 +29,7 @@
   grid('grill', 2, 1536, 1792, 128, 128, 2); // window grilles (see-through)
   grid('bill', 2, 1792, 1792, 128, 128, 2);  // enamel advertisements
   grid('name', 5, 1024, 1920, 204, 64, 5);   // blue street-name plates
+  grid('stn', 4, 1024, 1984, 256, 64, 4);    // boards at Howrah station
 
   /* ---------- streets ---------- */
   var PAVE = 3.8, DEEP = 12.5;
@@ -261,6 +262,14 @@
     edge(-302, -300, 40, 64.4); edge(-302, -300, 85.6, 110); edge(-350, -300, 40, 41); edge(-350, -300, 109, 110); edge(-346, -341, 40, 110);
     edge(-147, -120, -190, -188); edge(-147, -120, 172, 174);
     [[-298.6, 60], [-298.6, 90]].forEach(function (p) { lamp(p[0], p[1], -1, 0, 'mg'); });
+    // Howrah station: a rank of taxis on the left as you come off the bridge, buses on the right, and an island that traffic goes round.
+    var hall = P.station.x, isle = P.isle = { x0: -324, x1: -309, z0: 86, z1: 98 }; edge(-342, -300, 109, 110); edge(-342, -300, 40, 41);
+    [[-322.6, 87.4, -1, 0], [-310.4, 87.4, 1, 0], [-322.6, 96.6, -1, 0], [-310.4, 96.6, 1, 0], [-335.3, 44.6, 1, 0], [-335.3, 71, 1, 0], [-335.3, 84, 1, 0], [-335.3, 104.6, 1, 0], [-306, 43.4, 0, 1], [-320.5, 43.4, 0, 1]].forEach(function (p) { lamp(p[0], p[1], p[2], p[3], 'mg'); });
+    tree(-319, 92.4, 8.4, 3.4); tree(-313.6, 91, 7.2, 2.9); [-333, -325, -317.5, -309, -303].forEach(function (x, i) { tree(x, i % 2 ? 112.4 : 111.6, 7 + i % 3, 3.3); tree(x + 2, i % 2 ? 37.6 : 38.4, 8 - i % 3, 3.4); });
+    [[-340.2, 45, 'tea'], [-340.2, 61, 'magazines'], [-340.2, 93, 'fruit'], [-340.2, 101, 'rolls']].forEach(function (s, i) { prop('stall', s[0], s[1], 1, 0, 2.1, 1.25, { sells: s[2], ware: WARES[s[2]], tint: i }); P.lights.push({ x: s[0] + .9, y: 2.1, z: s[1], c: WARM, k: 2.6, r: 8 }); });
+    [[-336.8, 52.6], [-337, 66.8], [-336.8, 86.4], [-337, 97], [-317.4, 87.6], [-306.2, 52]].forEach(function (s) { prop('bags', s[0], s[1], 1, 0, 1.5, 1); }); prop('booth', -311.5, 53.6, 1, 0, 2.6, 2.4); P.lights.push({ x: -307.6, y: 2.9, z: 53.6, c: WARM, k: 3.4, r: 11 }); [90, 94.4].forEach(function (z) { prop('bench', -323, z, -1, 0, 1.8, .6); });
+    for (i = 0; i < 8; i++) P.cars.push({ x: -333 + i * 3.05, z: 46.6, h: 0, kind: 'amby', tint: i, seed: rand() }); [-321, -308.6].forEach(function (x) { P.cars.push({ x: x, z: 106.6, h: Math.PI / 2, kind: 'bus', tint: 0, seed: rand() }); });
+    for (i = 0; i < 9; i++) P.solid.push({ x: hall + 4.7, z: 41 + i * 8, r: .18, t: 2 });
     for (i = 0; i < 6; i++) { lamp(-292 + i * 27, 66.3, 0, 1, 'mg'); lamp(-279 + i * 27, 83.7, 0, -1, 'mg'); }
 
     /* ---------- festival lights ---------- */
@@ -295,8 +304,10 @@
     P.lines.forEach(function (l) { [-.55, 0, .55].forEach(function (t, i) { P.lights.push({ x: l.x + (l.v ? t * l.half : 0), y: l.y - 1.4, z: l.z + (l.v ? 0 : t * l.half), c: HUE[(l.hue + i) % 4], k: l.kind === 'zigzag' ? 2.6 : 3.4, r: 15 }); }); });
     [[-20, -22], [20, -22], [-20, 22], [20, 22], [0, -26], [0, 26], [-30, 0], [30, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 1.6, z: P.memorial.z + d[1], c: [1, .88, .70], k: 27, r: 40 }); });
     [[0, 15], [0, -15], [15, 0], [-15, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 15, z: P.memorial.z + d[1], c: [1, .90, .74], k: 46, r: 30 }); }); P.lights.push({ x: P.monument.x + 5, y: 3, z: P.monument.z, c: [1, .92, .78], k: 34, r: 38 }, { x: P.monument.x - 5, y: 3, z: P.monument.z, c: [1, .92, .78], k: 34, r: 38 }, { x: P.pier.x - 6, y: 5, z: P.pier.z, c: C, k: 12, r: 22 }, { x: P.pier.x - 22, y: 5, z: P.pier.z, c: Y, k: 12, r: 24 }, { x: P.pier.x + 3, y: 9, z: P.pier.z, c: C, k: 16, r: 24 });
-    [-28, -14, 0, 14, 28].forEach(function (d) { P.lights.push({ x: P.station.x + 6, y: 3, z: P.station.z + d, c: [1, .80, .52], k: 26, r: 28 }); });
-    P.boards = [{ art: 'pier', x: P.pier.x + 3.36, y: 6.62, z: P.pier.z, h: -Math.PI / 2, w: 8.0 }, { art: 'arrows', x: P.pier.x + 3.4, y: 4.4, z: P.pier.z, h: -Math.PI / 2, w: 3.6 }, { art: 'pier', x: P.blade.x, y: 5.62, z: P.blade.z - .13, h: 0, w: 5.5 }, { art: 'pier', x: P.blade.x, y: 5.62, z: P.blade.z + .13, h: Math.PI, w: 5.5 }, { art: 'arrows', x: P.blade.x, y: 4.42, z: P.blade.z - .13, h: 0, w: 2.9, flip: 1 }, { art: 'arrows', x: P.blade.x, y: 4.42, z: P.blade.z + .13, h: Math.PI, w: 2.9 }, { art: 'fair', x: -6, y: 6.4, z: P.wheel.z, h: -Math.PI / 2, w: 9.4 }, { art: 'studio', x: 174.0, y: 4.3 + 3 * 3.45 + .7, z: -75, h: Math.PI / 2, w: 7.6 }];
+    // The station: white tubes under the porch, warm floodlights on the brick above it, red from the name on the roof.
+    for (i = 0; i < 9; i++) { q = P.station.z - 32 + i * 8; P.lights.push({ x: P.station.x + 2.9, y: 4.3, z: q, c: [.82, 1, .92], k: 13, r: 15 }, { x: P.station.x + 2.4, y: 6.1, z: q, c: [1, .62, .30], k: 18, r: 17, nx: -1, nz: 0 }); }
+    [-1, 1].forEach(function (s) { [[12.6, 25], [17, 19]].forEach(function (l) { P.lights.push({ x: P.station.x + 4.6, y: l[0], z: P.station.z + s * 25.5, c: [1, .70, .40], k: l[1], r: 15 }); }); P.lights.push({ x: P.station.x + 5, y: 16.4, z: P.station.z + s * 9, c: [1, .17, .17], k: 34, r: 36 }); });
+    P.boards = [{ art: 'pier', x: P.pier.x + 3.36, y: 6.62, z: P.pier.z, h: -Math.PI / 2, w: 8.0 }, { art: 'arrows', x: P.pier.x + 3.4, y: 4.4, z: P.pier.z, h: -Math.PI / 2, w: 3.6 }, { art: 'pier', x: P.blade.x, y: 5.62, z: P.blade.z - .13, h: 0, w: 5.5 }, { art: 'pier', x: P.blade.x, y: 5.62, z: P.blade.z + .13, h: Math.PI, w: 5.5 }, { art: 'arrows', x: P.blade.x, y: 4.42, z: P.blade.z - .13, h: 0, w: 2.9, flip: 1 }, { art: 'arrows', x: P.blade.x, y: 4.42, z: P.blade.z + .13, h: Math.PI, w: 2.9 }, { art: 'fair', x: -6, y: 6.4, z: P.wheel.z, h: -Math.PI / 2, w: 9.4 }, { art: 'studio', x: 174.0, y: 4.3 + 3 * 3.45 + .7, z: -75, h: Math.PI / 2, w: 7.6 }, { art: 'howrah', x: P.station.x + 1.1, y: 14.3, z: P.station.z, h: -Math.PI / 2, w: 33 }];
     P.lights.push({ x: P.wheel.x + 6, y: 12, z: P.wheel.z, c: R, k: 30, r: 40 }, { x: P.wheel.x - 6, y: 12, z: P.wheel.z, c: B, k: 24, r: 40 });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { P.lights.push({ x: P.pitch.x + s[0] * 24, y: 8.5, z: P.pitch.z + s[1] * 17, c: [.86, .95, 1], k: 34, r: 34 }); }); [-15, 0, 15].forEach(function (x) { [-8, 8].forEach(function (z) { P.lights.push({ x: P.pitch.x + x, y: 12, z: P.pitch.z + z, c: [.86, .95, 1], k: 30, r: 27 }); }); });
 
@@ -312,7 +323,9 @@
       if (b.kind === 'city') { P.rings.push({ id: b.id, path: ring(b.x0, b.x1, b.z0, b.z1, b.id === 'bw' || b.id === 'be' ? 2.4 : 3.6, 6), n: b.id[0] === 'b' ? 4 : 5 }); P.walks.push({ id: b.id, path: ring(b.x0, b.x1, b.z0, b.z1, -2.75, 1.5), n: Math.round((STREET[b.sides.s].walkers + STREET[b.sides.n].walkers + STREET[b.sides.e].walkers + STREET[b.sides.w].walkers) * .72) }); }
       if (b.kind === 'maidan') P.rings.push({ id: 'maidan', path: ring(b.x0, b.x1, b.z0, b.z1, 3.4, 7), n: 9 });
     });
-    P.walks.push({ id: 'east', path: [[173.6, -166], [173.6, 150], [173.9, 150], [173.9, -166]], n: 20 }, { id: 'north', path: [[-130, 158.6], [165, 158.6], [165, 158.9], [-130, 158.9]], n: 30 }, { id: 'south', path: [[-130, -174], [165, -174], [165, -174.3], [-130, -174.3]], n: 16 }, { id: 'strand', path: [[-140.5, -160], [-140.5, 60], [-140.9, 60], [-140.9, -160]], n: 18 }, { id: 'fair', path: ring(-34, -5, -49.4, -40.6, .6, 2), n: 16 }, { id: 'bridgeN', path: [[-290, 84.6], [-150, 84.6], [-150, 84.9], [-290, 84.9]], n: 9 }, { id: 'bridgeS', path: [[-290, 65.4], [-150, 65.4], [-150, 65.1], [-290, 65.1]], n: 9 });
+    P.walks.push({ id: 'east', path: [[173.6, -166], [173.6, 150], [173.9, 150], [173.9, -166]], n: 20 }, { id: 'north', path: [[-130, 158.6], [165, 158.6], [165, 158.9], [-130, 158.9]], n: 30 }, { id: 'south', path: [[-130, -174], [165, -174], [165, -174.3], [-130, -174.3]], n: 16 }, { id: 'strand', path: [[-140.5, -160], [-140.5, 60], [-140.9, 60], [-140.9, -160]], n: 18 }, { id: 'fair', path: ring(-34, -5, -49.4, -40.6, .6, 2), n: 16 }, { id: 'bridgeN', path: [[-290, 84.6], [-150, 84.6], [-150, 84.9], [-290, 84.9]], n: 9 }, { id: 'bridgeS', path: [[-290, 65.4], [-150, 65.4], [-150, 65.1], [-290, 65.1]], n: 9 }, { id: 'station', path: [[-337.0, 43.5], [-337.0, 106.5], [-337.9, 106.5], [-337.9, 43.5]], n: 30 }, { id: 'rank', path: [[-332, 50.4], [-307, 50.4], [-307, 51.6], [-332, 51.6]], n: 9 });
+    // Over the bridge, round the station's island and back, turning in the mouth of Strand Road.
+    P.rings.push({ id: 'bridge', path: corner([[-329.5, 71.4], [-329.5, 102.4], [-304, 102.4], [-304, 78.6], [-137, 78.6], [-133, 80.6], [-129, 75], [-133, 69.4], [-137, 71.4]], 5), n: 11 });
     var T = P.blocks.filter(function (b) { return b.id === 'c03'; })[0]; P.tram = { path: ring(T.x0, T.x1, T.z0, T.z1, 4.9, 9), n: 2 };
     P.tramRoads = [['mg', T.x0 - 4.9, T.x1 + 4.9], ['college', T.x0 - 4.9, T.x1 + 4.9], ['chow', T.z0 - 4.9, T.z1 + 4.9], ['free', T.z0 - 4.9, T.z1 + 4.9]];
     P.block = T;

@@ -55,6 +55,8 @@ function go(){
  });
  cell(CELLS.sign,1,.3125,()=>{rr(0,0,1,.3125,0,'#5a3808','l');rr(.012,.012,.976,.288,.02,'#96600f','l');own=false;text('TAXI',.5,.155,.255,'#050301',.86);k.fillStyle='#000';k.save();k.translate(.5,.155);k.scale(1,-1);k.font='800 100px Anek';k.textAlign='center';k.scale(.00255,.00255);k.fillText('TAXI',0,34);k.restore()});
  own=true;const plate=(r,s)=>cell(r,1,.285,()=>{rr(0,0,1,.285,.0,'#f2b705','o');a.strokeStyle='#1a1206';a.lineWidth=.014;a.strokeRect(.02,.02,.96,.245);text(s,.5,.142,.20,'#15110a',.88)});plate(CELLS.plate,'WB 04 1962');plate(CELLS.nose,'WB 04 1962');
+ // Other people's taxis: eight more numbers, one above the other.
+ ['WB 04 C 3817','WB 19 4406','WB 02 5871','WB 04 D 0926','WB 25 7340','WB 04 2258','WB 19 B 6113','WB 02 9047'].forEach((t,i)=>plate([1860,1598+i*56,186,53],t));
 
  /* small cars */
  C=CELLS.hatch;cell(C.side,C.l,C.h,()=>{const z=v=>v+C.l/2;rr(0,0,C.l,C.h,0,'#fff');wear(C.l,C.h,20);[1.16,-1.2].forEach(v=>disc(z(v),.295,.365,'#070708'));[.62,-.32,-1.02].forEach(v=>line([[z(v),.32],[z(v),.93]],.010,'rgba(0,0,0,.62)'));rr(z(-.22),.80,.15,.03,.012,'#222');rr(z(-.92),.80,.15,.03,.012,'#222');rr(0,0,C.l,.27,0,'#1a1a1d');

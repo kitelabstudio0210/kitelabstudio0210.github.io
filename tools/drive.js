@@ -1,17 +1,18 @@
 /* Drives the home page's city in Node, with no page and no graphics, and fails if the taxi gets lost, a passenger
-   can't be taken where they ask, or traffic can't get round a stopped taxi. Takes about twenty seconds.
+   can't be taken where they ask, or traffic can't get round a stopped taxi. Takes about twenty-five seconds.
 
-   node tools/drive.js   Run it after any change to assets/city/plan.js or sim.js. */
+   node tools/drive.js            Run it after any change to assets/city/plan.js or sim.js.
+   node tools/drive.js places     Only one part: places, riders or traffic. */
 globalThis.Plan = require('../assets/city/plan.js');
 const Sim = require('../assets/city/sim.js'), P = Plan.make(), EAST = Math.PI / 2;
 let wrong = 0;
+const only = process.argv[2], part = (name, title) => (!only || only === name) && (console.log(title), true);
 const say = (ok, what) => { if (!ok) wrong++; console.log((ok ? '  ok  ' : 'WRONG ') + what); };
 const world = opt => { const n = {}, W = Sim.create(P, Object.assign({ on: (k, d) => { n[k] = (n[k] || 0) + 1; } }, opt)); W.n = n; return W; };
 const drive = (W, most) => { let t = 0; while (W.auto && t < most) { W.step(1 / 60); t += 1 / 60; } return t; };
 const until = (W, done, most) => { for (let t = 0; t < most && !done(); t += 1 / 60) W.step(1 / 60); return done(); };
 
-console.log('The taxi finds its own way to every place on the map');
-{
+if (part('places', 'The taxi finds its own way to every place on the map')) {
   const W = world(); W.put(36, -71.6, EAST);
   for (const key of [...Object.keys(W.SPOTS), 'hue-drift']) {
     const s = W.SPOTS[key]; W.go(s.x, s.z, s.name, key); const t = drive(W, 200), off = Math.hypot(W.taxi.x - s.x, W.taxi.z - s.z);
@@ -20,8 +21,7 @@ console.log('The taxi finds its own way to every place on the map');
   say((W.n.bump || 0) < 12, 'bumps on the way round: ' + (W.n.bump || 0));
 }
 
-console.log('Six passengers are picked up, taken where they asked, and pay');
-{
+if (part('riders', 'Six passengers are picked up, taken where they asked, and pay')) {
   const W = world();
   for (let i = 0; i < 6; i++) {
     const q = W.waiting.find(w => w.story) || W.waiting[0], road = W.route(W.taxi.x, W.taxi.z, q.x, q.z, W.taxi.h), end = road[road.length - 2];
@@ -32,8 +32,7 @@ console.log('Six passengers are picked up, taken where they asked, and pay');
   }
 }
 
-console.log('Traffic goes round the taxi when it is left standing');
-for (const [name, x, z] of [['first screen, computer', 52, -71], ['first screen, phone', 39, -74], ['middle of the lane', 60, -73], ['by the kerb', 60, -70]]) {
+if (part('traffic', 'Traffic goes round the taxi when it is left standing')) for (const [name, x, z] of [['first screen, computer', 52, -71], ['first screen, phone', 39, -74], ['middle of the lane', 60, -73], ['by the kerb', 60, -70]]) {
   const W = world({ story: 0 }), seen = new Set(), past = new Set(), idle = { gas: 0, brake: 0, turn: 0, hand: false, boost: false }; let stood = 0; W.put(x, z, EAST);
   for (let i = 0; i < 30 * 90; i++) {
     W.step(1 / 30, idle);
