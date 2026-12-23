@@ -5,7 +5,7 @@
    Here x is to the right, y up and z forward. */
 (function (root) {
   'use strict';
-  var S = root.Shapes || (typeof require !== 'undefined' ? require('./shapes.js') : null), cross = S.cross, unit = S.unit, W1 = [1, 1, 1];
+  var S = root.Shapes || (typeof require !== 'undefined' ? require('./shapes.js') : null), F = root.Folk || (typeof require !== 'undefined' ? require('./folk.js') : null), cross = S.cross, unit = S.unit, W1 = [1, 1, 1];
   var TAU = Math.PI * 2, CHROME = [.60, .60, .62], RUBBER = [.022, .022, .024], BLACK = [.012, .012, .014], SEAT = [.16, .035, .03], TRIM = [.10, .085, .065], SKIN = [.30, .15, .075], HAIR = [.012, .010, .010];
 
   // Where each livery sits on the paint sheet, 2048 x 2048: [x, y, w, h].
@@ -95,20 +95,13 @@
       m.col([.02, .02, .022], 1, 0); tube(m, [s * .16, 1.045, .99], [s * .42 - .18, 1.27, .76], .008, .006, 4);
     });
     for (var i = -5; i <= 5; i++) { m.col(CHROME, 1, 2); tube(m, [i * .062, .52, 2.125 - Math.abs(i) * .006], [i * .062, .80, 2.075 - Math.abs(i) * .006], .010, .012, 5); } tube(m, [-.38, .82, 2.06], [.38, .82, 2.06], .016, .018, 8); tube(m, [-.38, .505, 2.10], [.38, .505, 2.10], .014, .016, 8); m.col(CHROME, 1, 2); tube(m, [0, 1.052, 1.30], [0, .985, 1.90], .008, .010, 6); tube(m, [0, .955, 1.93], [0, 1.000, 1.93], .008, .008, 8); [[0, .064], [.034, .022], [0, -.034], [-.034, .022]].forEach(function (a, i, k) { var b = k[(i + 1) % 4]; tube(m, [a[0], 1.036 + a[1], 1.93], [b[0], 1.036 + b[1], 1.93], .0062, .0062, 8); }); m.col([.75, .03, .05], 1, 0); m.quad([-.030, 1.056, 1.93], [0, 1.006, 1.93], [.030, 1.056, 1.93], [0, 1.096, 1.93], [0, 0, -1]); m.col(CHROME, 1, 2);
-    // Inside: two benches, the dash, the wheel, a garland on the mirror and the man who drives it.
+    // Inside: two benches, the dash, the wheel, a garland on the mirror.
     m.col([.03, .026, .022], 1, 0); m.box(-.70, .70, .40, .44, -1.3, .95); m.col(SEAT, 1, 0); m.box(-.62, .62, .44, .68, -1.20, -.70); m.box(-.55, .55, .68, 1.06, -1.30, -1.12); m.box(-.66, .66, .44, .72, -.32, .16); m.box(-.62, .62, .72, 1.12, -.42, -.26); m.col([.42, .36, .27], 1, 0); m.box(-.40, -.14, 1.09, 1.14, -.425, -.255); m.box(.14, .40, 1.09, 1.14, -.425, -.255);
     m.col([.035, .032, .03], 1, 0); m.box(-.70, .70, .80, 1.03, .66, .95); m.col([.9, .55, .15], 1, 3); m.box(.27, .42, .93, .985, .645, .66); m.col([.10, .9, .35], .5, 3); m.box(-.12, .04, .92, .99, .645, .66);
     var hub = [.34, 1.0, .50]; m.col([.03, .03, .03], 1, 0); for (i = 0; i < 16; i++) { var a = i / 16 * 6.28319, b = (i + 1) / 16 * 6.28319, R = .20, f = function (t) { return [hub[0] + Math.cos(t) * R, hub[1] + Math.sin(t) * R * .86, hub[2] + Math.sin(t) * R * .5]; }; tube(m, f(a), f(b), .012, 0, 5); } tube(m, hub, [.34, .85, .72], .02, 0, 6); tube(m, [.15, 1.0, .5], [.53, 1.0, .5], .011, 0, 5);
     m.col(CHROME, .5, 2); m.box(-.10, .10, 1.42, 1.475, .47, .485); m.col([.95, .42, .03], 1, 0); for (i = 0; i < 7; i++) { a = (i - 3) * .42; m.box(-.012 + Math.sin(a) * .055, .012 + Math.sin(a) * .055, 1.335 - Math.cos(a) * .055, 1.36 - Math.cos(a) * .055, .47, .495); }
-    seated(m, .34, .72, -.02, [.42, .43, .40], SKIN, HAIR, hub); return m;
+    return m;
   }
-  // Somebody sitting: chest, head, hair, and hands on a wheel if there is one.
-  function seated(m, x, y, z, shirt, skin, hair, hub) {
-    function ball(cx, cy, cz, rx, ry, rz, c, n) { m.col(c, 1, 0); for (var i = 0; i < n; i++) for (var j = 0; j < n + 2; j++) [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].forEach(function (q) { var a = q[0] / n * 3.14159, b = q[1] / (n + 2) * 6.28319, e = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]; put(m, [cx + e[0] * rx, cy + e[1] * ry, cz + e[2] * rz], unit([e[0] / rx, e[1] / ry, e[2] / rz]), [0, 0], 1); }); }
-    ball(x, y + .22, z - .10, .20, .33, .125, shirt, 8); ball(x, y + .43, z - .09, .205, .09, .10, shirt, 6); m.col(skin, 1, 0); tube(m, [x, y + .46, z - .08], [x, y + .60, z - .06], .05, 0, 8); ball(x, y + .665, z - .05, .083, .112, .098, skin, 9); ball(x, y + .705, z - .072, .090, .092, .098, hair, 9);
-    if (hub) [-1, 1].forEach(function (s) { var e = [x + s * .27, y + .20, z + .12], h = [hub[0] + s * .185, hub[1] + .05, hub[2] - .01]; m.col(shirt, .9, 0); tube(m, [x + s * .19, y + .40, z - .07], e, .047, 0, 8); m.col(skin, 1, 0); tube(m, e, h, .036, 0, 8); ball(h[0], h[1], h[2], .042, .042, .042, skin, 5); });
-  }
-  function rider() { var m = mesh(); seated(m, -.30, .60, -.86, [.52, .10, .16], [.36, .19, .10], HAIR); return m; }
 
   /* ---------- everything else on wheels ---------- */
   function hatch(far) {
@@ -149,35 +142,6 @@
 
   /* ---------- people ----------
      Part numbers match the walk program: 0 body, 1 2 thighs, 5 6 shins, 3 4 arms, 7 cloth pushed out by a stride (its first number says how far), 8 a red cap, 9 a balloon. Materials: 1 shirt, 2 legs, 3 skin, 4 a second cloth. */
-  function person(kind, near, brolly) {
-    var m = mesh(), g = near ? 9 : 6, sari = kind === 'sari', kurta = kind === 'kurta', hem = sari ? .06 : kurta ? .52 : .80;
-    function part(n, y, z) { m.ext((n + .2) / 255, (y || 0) / 2, (z || 0) / 2, 0); }
-    function turn(cx, cz, prof, sq, mat, c) { m.col(c || W1, 1, mat); m.lathe(cx, cz, prof, g, undefined, sq); }
-    function limb(a, b, r0, r1, mat, c) { m.col(c || W1, 1, mat); var d = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), n = near ? 7 : 4, p = unit(cross(d, [0, 0, 1])), q = cross(p, d); for (var i = 0; i < n; i++) [[a, r0, i], [a, r0, i + 1], [b, r1, i + 1], [b, r1, i]].forEach(function (k) { var t = k[2] / n * 6.28319, e = [0, 1, 2].map(function (x) { return p[x] * Math.cos(t) + q[x] * Math.sin(t); }); put(m, [k[0][0] + e[0] * k[1], k[0][1] + e[1] * k[1], k[0][2] + e[2] * k[1]], e, [0, 0], 1); }); }
-    part(0); var chest = near ? [[.160, .795], [.152, .92], [.142, 1.04], [.165, 1.20], [.182, 1.33], [.160, 1.41], [.070, 1.455], [.045, 1.47]] : [[.158, .795], [.145, 1.04], [.182, 1.32], [.055, 1.46]]; turn(0, 0, chest, .68, 1);
-    // Loose cloth that hangs from the waist, deep enough front to back for a stride.
-    function skirt(r, give) { part(7, give); m.col(W1, 1, 1); for (var j = 0; j + 1 < r.length; j++) for (var i = 0; i < g + 3; i++) { var N = g + 3, a = i / N * TAU, b = (i + 1) / N * TAU, q = function (t, k) { return [Math.cos(t) * r[k][1], r[k][0], Math.sin(t) * r[k][2]]; }; [[a, j], [b, j], [b, j + 1], [a, j + 1]].forEach(function (k) { put(m, q(k[0], k[1]), unit([Math.cos(k[0]), .12, Math.sin(k[0])]), [0, 0], 1); }); } part(0); }
-    if (sari) { part(7, .10); turn(0, 0, near ? [[.215, .05], [.200, .30], [.185, .62], [.168, .90], [.150, 1.00]] : [[.215, .05], [.185, .60], [.150, 1.0]], .72, 1); m.col(W1, 1, 4); m.lathe(0, 0, [[.219, .05], [.217, .115]], g, undefined, .72); part(0); var D = near ? 6 : 3; for (var i = 0; i < D; i++) { var f = function (t) { var x = .165 - t * .30, y = 1.0 + Math.sin(t * 1.5708) * .42; return [x, y, .125 - t * .02]; }, A = f(i / D), B = f((i + 1) / D); m.quad([A[0] + .05, A[1] - .07, A[2]], [A[0] - .05, A[1] + .07, A[2]], [B[0] - .05, B[1] + .05, B[2]], [B[0] + .05, B[1] - .07, B[2]], [0, .2, .98]); } m.quad([-.20, 1.40, -.10], [-.06, 1.44, -.10], [-.02, .62, -.155], [-.21, .66, -.155], [0, .1, -1]); }
-    else if (kurta) skirt(near ? [[.50, .200, .215], [.66, .182, .178], [.86, .154, .108]] : [[.50, .200, .215], [.86, .154, .108]], .30);
-    else if (near) skirt([[.765, .176, .136], [.90, .155, .107]], .45);
-    m.col(W1, 1, 3); m.lathe(0, 0, near ? [[.045, 1.44], [.045, 1.51], [.062, 1.53], [.078, 1.575], [.083, 1.63], [.074, 1.69], [.040, 1.735], [.001, 1.745]] : [[.05, 1.44], [.075, 1.56], [.078, 1.66], [.001, 1.745]], g, undefined, 1.12);
-    m.col(HAIR, 1, 0); m.lathe(0, -.014, near ? [[.080, 1.585], [.092, 1.64], [.086, 1.705], [.050, 1.755], [.001, 1.768]] : [[.088, 1.62], [.07, 1.72], [.001, 1.768]], g, undefined, 1.10); if (sari || kurta) { if (near) m.lathe(0, -.115, [[.001, 1.555], [.045, 1.585], [.050, 1.625], [.001, 1.665]], 7); else m.box(-.04, .04, 1.56, 1.65, -.15, -.07); }
-    if (near) { m.col([.018, .013, .011], 1, 0); [-1, 1].forEach(function (s) { m.box(s * .031 - .011, s * .031 + .011, 1.641, 1.656, .072, .0885); m.box(s * .033 - .017, s * .033 + .017, 1.672, 1.679, .070, .0865); }); if (kurta) m.box(-.030, .030, 1.574, 1.587, .080, .0945); m.col([.26, .07, .05], 1, 0); m.box(-.019, .019, 1.558, 1.565, .078, .0885); m.col(W1, 1, 3); m.box(-.012, .012, 1.595, 1.635, .085, .108); }
-    if (!sari) [-1, 1].forEach(function (s, i) { part(1 + i, .86, 0); limb([s * .078, .87, 0], [s * .083, .46, .004], .078, .062, 2); if (near) { m.col(W1, 1, 2); m.lathe(s * .083, .002, [[.001, .398], [.046, .42], [.062, .462], [.046, .505], [.001, .525]], 6); } part(5 + i); limb([s * .083, .47, .004], [s * .085, .075, -.004], .061, .043, kurta ? 2 : 2); m.col([.03, .022, .018], 1, 0); m.box(s * .085 - .042, s * .085 + .042, .012, .078, -.065, .165); });
-    if (brolly) {   // held in the left hand, a little forward, the way you walk into rain
-      part(0); var hand = [-.150, 1.225, .205], top = [-.095, 2.075, .110], n = near ? 8 : 6, at = function (a, r, y) { return [top[0] + Math.cos(a) * r, y, top[2] + Math.sin(a) * r]; }; if (near) { limb([-.185, 1.385, 0], [-.262, 1.150, .070], .050, .040, 1); limb([-.262, 1.150, .070], hand, .036, .028, 3); m.box(hand[0] - .03, hand[0] + .03, 1.19, 1.27, .17, .24); } m.col([.10, .10, .11], 1, 0); m.rod(hand, [top[0], top[1] + .07, top[2]], near ? .010 : .014);
-      for (var k = 0; k < n; k++) { var a0 = k / n * TAU, a1 = (k + 1) / n * TAU, am = (a0 + a1) / 2, up = [Math.cos(am) * .42, .9, Math.sin(am) * .42]; m.col(k % 2 ? W1 : [.93, .93, .93], 1, 4); m.quad(at(a0, .001, top[1]), at(a1, .001, top[1]), at(a1, .33, top[1] - .062), at(a0, .33, top[1] - .062), up); m.quad(at(a0, .33, top[1] - .062), at(a1, .33, top[1] - .062), at(a1, .57, top[1] - .205), at(a0, .57, top[1] - .205), [Math.cos(am) * .75, .66, Math.sin(am) * .75]); }
-    }
-    (brolly && near ? [1] : [-1, 1]).forEach(function (s) { var i = s > 0 ? 1 : 0; part(3 + i, 1.385, 0); var e = [s * .245, 1.10, -.01], h = [s * .255, .86, .055], up = [s * .185, 1.385, 0]; limb(up, near ? [s * .222, 1.21, -.005] : e, .053, .046, 1); if (near) limb([s * .222, 1.21, -.005], e, .036, .034, 3); limb(e, h, .034, .026, 3); if (near) { m.box(h[0] - .022, h[0] + .022, h[1] - .085, h[1] + .01, h[2] - .028, h[2] + .032); } }); if (kind === 'bag') { part(3, 1.385, 0); m.col(W1, 1, 4); m.box(-.33, -.19, .48, .80, -.08, .18); }
-    if (kind !== 'porter' && !brolly) {   // a red cap for December and a balloon on a string: folded away inside the head unless this person has one
-      part(8); m.col([.50, .012, .025], 1, 0); m.lathe(0, -.01, near ? [[.104, 1.69], [.097, 1.76], [.074, 1.83], [.046, 1.88], [.001, 1.90]] : [[.108, 1.69], [.06, 1.84], [.001, 1.92]], g, undefined, 1.08); limb([.005, 1.865, -.02], [.085, 1.845, -.135], .046, .016, 0, [.50, .012, .025]);
-      m.col([.74, .72, .68], 1, 0); m.lathe(0, -.012, [[.106, 1.655], [.122, 1.665], [.122, 1.715], [.102, 1.725]], g, undefined, 1.08); m.lathe(.09, -.145, [[.001, 1.80], [.036, 1.82], [.036, 1.855], [.001, 1.875]], 6);
-      part(9); m.col([.40, .40, .40], 1, 0); m.rod([.255, .90, .06], [.30, 2.02, -.02], .006); m.col(W1, 1, 4); m.lathe(.30, -.02, near ? [[.02, 2.0], [.17, 2.12], [.27, 2.27], [.29, 2.42], [.235, 2.57], [.12, 2.66], [.001, 2.69]] : [[.02, 2.0], [.27, 2.27], [.235, 2.57], [.001, 2.69]], g); part(0);
-    }
-    if (kind === 'porter') {   // a red cloth wound round the head, and somebody's whole holiday on top of it
-      part(0); m.col([.46, .02, .03], 1, 0); m.lathe(0, 0, [[.10, 1.70], [.125, 1.74], [.115, 1.79], [.001, 1.80]], g, undefined, 1.1); m.col(W1, 1, 4); m.box(-.34, .34, 1.80, 2.02, -.23, .23); m.col([.16, .09, .05], 1, 0); m.box(-.29, .27, 2.02, 2.20, -.20, .20); if (near) { m.col([.55, .42, .16], 1, 0); [-.18, .18].forEach(function (x) { m.box(x - .012, x + .012, 1.795, 2.205, -.236, .236); }); }
-    } return m;
-  }
   function dog() {
     var m = mesh(); function limb(a, b, r0, r1, mat) { m.col(W1, 1, mat); var d = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), p = unit(cross(d, [1, .01, 0])), q = cross(p, d); for (var i = 0; i < 7; i++) [[a, r0, i], [a, r0, i + 1], [b, r1, i + 1], [b, r1, i]].forEach(function (k) { var t = k[2] / 7 * 6.28319, e = [0, 1, 2].map(function (x) { return p[x] * Math.cos(t) + q[x] * Math.sin(t); }); put(m, [k[0][0] + e[0] * k[1], k[0][1] + e[1] * k[1], k[0][2] + e[2] * k[1]], e, [0, 0], 1); }); }
     m.ext(.2 / 255, 0, 0, 0); limb([0, .46, -.30], [0, .47, -.05], .085, .098, 1); limb([0, .47, -.05], [0, .50, .20], .098, .105, 1); limb([0, .50, .20], [0, .52, .28], .105, .05, 1); limb([0, .46, -.30], [0, .45, -.36], .085, .03, 1); limb([0, .53, .20], [0, .67, .33], .062, .052, 1); limb([0, .66, .28], [0, .67, .40], .062, .058, 1); limb([0, .66, .40], [0, .635, .52], .044, .026, 1); m.col(HAIR, 1, 0); m.box(-.014, .014, .635, .66, .515, .535); [-1, 1].forEach(function (s) { m.col(W1, .8, 1); m.quad([s * .035, .71, .30], [s * .07, .70, .30], [s * .075, .78, .285], [s * .06, .79, .285], [0, .2, 1]); }); limb([0, .50, -.35], [0, .64, -.47], .018, .010, 1);
@@ -196,12 +160,17 @@
 
   // name: [how many at once, walks or not, maker]
   var LIST = {
-    hero: [1, 0, function () { return amby(true); }], rider: [1, 0, rider], lights: [1, 0, function () { return extras('lights'); }], tied: [1, 0, function () { return extras('tied'); }], kite: [40, 0, function () { return extras('kite'); }],
+    hero: [1, 0, function () { return amby(true); }], lights: [1, 0, function () { return extras('lights'); }], tied: [1, 0, function () { return extras('tied'); }], kite: [40, 0, function () { return extras('kite'); }],
     amby: [40, 0, function () { return amby(); }], amby2: [90, 0, function () { return amby(false, true); }], hatch: [36, 0, function () { return hatch(); }], hatch2: [80, 0, function () { return hatch(true); }], auto: [24, 0, function () { return auto(); }], auto2: [50, 0, function () { return auto(true); }], bus: [8, 0, function () { return coach('bus'); }], mini: [10, 0, function () { return coach('mini'); }], tram: [6, 0, function () { return coach('tram'); }],
     fairwheel: [1, 0, fairWheel], cabin: [12, 0, cabin], coin: [60, 0, coin], ball: [1, 0, football], hour: [6, 0, function () { return hand(1.02, .11); }], minute: [6, 0, function () { return hand(1.55, .075); }],
-    man: [70, 1, function () { return person('man', true); }], man2: [240, 1, function () { return person('man'); }], porter: [16, 1, function () { return person('porter', true); }], porter2: [30, 1, function () { return person('porter'); }], bag: [40, 1, function () { return person('bag', true); }], kurta: [60, 1, function () { return person('kurta', true); }], kurta2: [160, 1, function () { return person('kurta'); }], sari: [60, 1, function () { return person('sari', true); }], sari2: [160, 1, function () { return person('sari'); }], manU: [30, 1, function () { return person('man', true, true); }], manU2: [110, 1, function () { return person('man', false, true); }], kurtaU: [24, 1, function () { return person('kurta', true, true); }], kurtaU2: [70, 1, function () { return person('kurta', false, true); }], sariU: [24, 1, function () { return person('sari', true, true); }], sariU2: [70, 1, function () { return person('sari', false, true); }], dog: [16, 1, dog]
+dog: [16, 1, dog]
   };
+  // People come in three sizes of detail: 1 to look in the eye, plain across the street, 2 down the road. U: with an umbrella up.
+  [['man', 30, 70, 240], ['kurta', 24, 60, 160], ['sari', 24, 60, 160], ['miss', 20, 50, 130], ['bag', 14, 40, 90], ['porter', 8, 16, 40], ['manU', 14, 30, 110], ['kurtaU', 12, 24, 70], ['sariU', 12, 24, 70], ['missU', 12, 24, 70]].forEach(function (k) { var u = k[0].slice(-1) === 'U', kind = u ? k[0].slice(0, -1) : k[0]; ['1', '', '2'].forEach(function (e, i) { LIST[k[0] + e] = [k[1 + i], 1, function () { return F.person(kind, 2 - i, u); }]; }); });
+  ['cap', 'balloon', 'shawl'].forEach(function (k) { LIST[k] = [60, 1, function () { return F.extra(k, 1); }]; LIST[k + '2'] = [160, 1, function () { return F.extra(k, 0); }]; });
+  // The close ones are made once the street is up and running.
+  var LATER = Object.keys(LIST).filter(function (k) { return /^(man|kurta|sari|miss|bag|porter)U?1$/.test(k); });
   function make(name) { var l = LIST[name], m = l[2](); return { mover: name, buf: m.buf.slice(0, m.n * S.STRIDE), n: m.n, max: l[0], walk: !!l[1] }; }
-  root.Movers = { CELLS: CELLS, SIZE: SIZE, LIST: LIST, make: make, mesh: mesh, put: put, tube: tube, spot: spot };
+  root.Movers = { CELLS: CELLS, SIZE: SIZE, LIST: LIST, LATER: LATER, make: make, mesh: mesh, put: put, tube: tube, spot: spot };
 })(typeof self !== 'undefined' ? self : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Movers;

@@ -74,11 +74,11 @@
     P = Plan.make(PARTY); S = Stage.create(canvas, { plan: P, touch }); if (!S || S.soft && load('kl-soft') !== '1') throw new Error('No fast WebGL 2 here');
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); save('kl-level', Math.min(3, level + 1)); flat(); }); canvas.addEventListener('webglcontextrestored', () => { back = true; again(); });
     if (load('kl-level') === undefined) level = guess(S.chip);
-    await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(Object.keys(Movers.LIST).map(k => () => Movers.make(k)), r => S.add(r))]);
+    await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(Object.keys(Movers.LIST).filter(k => !Movers.LATER.includes(k)).map(k => () => Movers.make(k)), r => S.add(r))]);
     S.gates(Panels); while (!S.ready()) await wait(24); if (still) return;
     W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); V.eve = Plan.eve(WHEN); V.bang = () => play('rocket', { v: .12 }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
-    V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (seat) { fit().then(ok => { if (ok && seat) V.sit(true); }); } else setTimeout(fit, 2500); if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
+    V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (seat) { fit().then(ok => { if (ok && seat) V.sit(true); }); } else setTimeout(fit, 2500); inTurn(Movers.LATER.map(k => () => Movers.make(k)), r => { if (!still) S.add(r); }); if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
   }
   // Phones take the graphics chip away from pages in the background. Once it is given back the street starts afresh, but never twice in a minute.
   let back = false; function again() { if (!back || open || document.hidden) return; try { const t = Date.now(); if (t - (+sessionStorage.getItem('kl-again') || 0) < 6e4) return; sessionStorage.setItem('kl-again', t); } catch (e) { return; } location.reload(); }
