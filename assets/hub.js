@@ -206,6 +206,9 @@
     else if (what === 'stop') { play('near'); since = 0; } else if (what === 'latch') play('latch'); else if (what === 'slam') play('door'); else if (what === 'stuck') { since = 0; aside = touch ? 'Pull your thumb down to reverse' : 'Down arrow or S to reverse'; asideT = 4; }
     else if (what === 'ride') { said = performance.now(); bye = since = rest = 0; rides++; seatMark(); if (paidDriver) { W.stop(); self(); if (rides === 1 && !W.story && !calm && !seat && Math.abs(W.taxi.z - P.title.z) < 6 && W.taxi.x < P.title.x) V.film(.9, 2.7); } }
     else if (what === 'mine') paidDriver = false;
+    else if (what === 'says') { if (!calm && $('says').animate) $('says').animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    // The taxi is driving itself past something worth a picture: one look from low down in the road.
+    else if (what === 'sight') { if (mode === 'drive' && paidDriver && !calm && !seat && !document.hidden) V.film(.01, 2.6, d[3]); }
     else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; V.lastFare = d.pay; bye = 6; rest = 0; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
     else if (what === 'near') { near(d); if (d && mode === 'drive') play('near'); }
   }
@@ -231,16 +234,17 @@
     if (!stood || W.auto || W.hold || f && f.state === 'board') rest = 0; else if ((rest += dt) > (f ? 13 : W.near ? 11 : 7)) { rest = 0; if (!f || !calm) onward(); }
     if (tick % 3 === 0) mini(); if (tick % 6) return; since += dt * 6;
     const riding = f && f.state === 'ride', here = !!W.near && (!f || f.state === 'off' || riding && !W.auto && Math.abs(T.v) < 5); if ($('here').hidden === here) { $('here').hidden = !here; if (here) rest = 0; } if (here) onword();
-    if (f && (riding || f.state === 'board')) { r.hidden = false; put('who', f.who); put('where', where(f.to) + (riding ? ', ' + Math.max(10, Math.round((f.left || f.far) / 10) * 10) + ' m' : '')); put('says', f.ask); put('fare', rupees(riding ? f.meter : 30)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = !riding || touch && !!W.auto; r.classList.toggle('told', riding && f.t > 6.5); r.classList.remove('bye'); }
+    if (f && (riding || f.state === 'board')) { r.hidden = false; put('who', f.who); put('where', where(f.to) + (riding ? ', ' + Math.max(10, Math.round((f.left || f.far) / 10) * 10) + ' m' : '')); put('says', riding ? f.now : f.ask); put('fare', rupees(riding ? f.meter : 30)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = !riding || touch && !!W.auto; r.classList.toggle('told', riding && f.t > 6.5 && f.t - f.nowT > 5.5); r.classList.remove('bye'); }
     else if (bye > 0 && wasFare) { r.hidden = false; r.classList.remove('told'); r.classList.add('bye'); put('who', wasFare.who); put('where', ''); put('says', wasFare.bye); put('fare', rupees(wasFare.pay + wasFare.tip)); $('auto').hidden = true; } else r.hidden = true;
     advise(dt, T, f, riding, here);
     // In the driver's seat the dashboard is the picture, so what there is to say goes on the passenger's card.
-    const card = !r.hidden && body.classList.contains('inside') && !r.classList.contains('bye'); put('hint', card ? '' : words); if (card && words) { r.classList.remove('told'); put('says', words); }
+    const card = !r.hidden && body.classList.contains('inside') && !r.classList.contains('bye'); put('hint', card ? '' : words); if (card && words && !(riding && f.said.length && f.t - f.nowT < 5)) { r.classList.remove('told'); put('says', words); }
   }
   // What to do next, each thing said once.
   function advise(dt, T, f, riding, here) {
     if (asideT > 0 && !here) { tell(aside); return; } const b = W.ball;
     if (W.auto) { if (!riding) tell((W.auto.name ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) + '. ' : '') + TAKE); else if (tip('take', TAKE, learned < 1) || tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat')) || tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) return; else tell(''); return; }
+    if (riding && W.kerbed) { tell('Stop on the road and ' + f.who + ' gets out'); return; }
     if (here || f && !riding) { tell(''); return; }
     const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? going ? 'Slide to steer, pull down to brake' : 'Hold anywhere to go' : going ? 'Left and right arrows steer, down brakes' : 'Hold the up arrow to go'); return; }
     const sn = Math.sin(T.h), cs = Math.cos(T.h); if (learned > 1 && tip('horn', touch ? 'A quick tap sounds the horn' : 'H sounds the horn', T.v > 2 && !load('kl-horn') && W.cars.some(c => { const x = c.x - T.x, z = c.z - T.z, k = x * sn + z * cs; return k > 3 && k < 17 && Math.abs(x * cs - z * sn) < 1.7; }))) return;

@@ -54,7 +54,7 @@ body:not([data-mode=title]) .title{opacity:0;visibility:hidden;transform:transla
 .hud{animation:hud .5s 1.25s backwards}   /* the first passenger gets in before anything covers the street */
 @keyframes hud{from{opacity:0}}
 body[data-mode=title] .hud{visibility:hidden}
-body.film :is(.mini,.rider,.purse){opacity:0;visibility:hidden}.mini,.rider,.purse{transition:opacity .3s,visibility .3s}
+body.film :is(.mini,.rider,.purse,.hint){opacity:0;visibility:hidden}.mini,.rider,.purse,.hint{transition:opacity .3s,visibility .3s}
 .purse{position:fixed;left:var(--side);top:max(14px,env(safe-area-inset-top));font-weight:700;font-size:20px;line-height:1.1;text-shadow:0 1px 3px var(--night),0 0 14px var(--night)}
 .purse #cash{display:block;font-weight:800;font-size:clamp(34px,4.4vw,46px);line-height:1;color:var(--plate);font-variant-numeric:tabular-nums;transform-origin:0 60%}
 .purse #cash.up{animation:up .3s}

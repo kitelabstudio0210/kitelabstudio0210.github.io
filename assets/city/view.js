@@ -56,9 +56,9 @@
       if (W.shake > 0 && !V.calm) { var j = W.shake * W.shake; o.x += Math.sin(time * 47) * j * .22; o.y += Math.sin(time * 61 + 2) * j * .16; o.roll += Math.sin(time * 53 + 1) * j * .035; }
     }
     // One look at the taxi as it comes past, low down and from the middle of the road, the way a film would show it. Starts after `after` seconds; none at all ends it.
-    var reel = null; V.filming = function () { return !!(reel && reel.on); }; V.film = function (after, secs) { if (!after) { if (reel && reel.on) { move = 1; } reel = null; return; } reel = { t: -after, secs: secs, on: false }; };
+    var reel = null; V.filming = function () { return !!(reel && reel.on); }; V.film = function (after, secs, tip) { if (!after) { if (reel && reel.on) { move = 1; } reel = null; return; } reel = { t: -after, secs: secs, on: false, tip: tip || 0 }; };
     function filmCam(o, dt) {
-      var k = reel.t / reel.secs, s = Math.sin(T.h), c = Math.cos(T.h), tall = shape < .82, x = 2.75, z = mix(8.6, 3.4, k), at; if (!reel.spot) reel.spot = [T.x + c * x + s * z, T.z - s * x + c * z]; at = [T.x + c * x + s * z, T.z - s * x + c * z]; o.x = at[0]; o.z = at[1]; o.y = .62 + .20 * k; var dx = T.x + s * .25 - o.x, dz = T.z + c * .25 - o.z, d = Math.hypot(dx, dz); o.yaw = Math.atan2(dx, dz); o.pitch = Math.atan2(1.12 - o.y, d); o.roll = 0; o.tan = tall ? .60 : .40;
+      var k = reel.t / reel.secs, s = Math.sin(T.h), c = Math.cos(T.h), tall = shape < .82, x = 2.75, z = mix(8.6, 3.4, k), at; if (!reel.spot) reel.spot = [T.x + c * x + s * z, T.z - s * x + c * z]; at = [T.x + c * x + s * z, T.z - s * x + c * z]; o.x = at[0]; o.z = at[1]; o.y = .62 + .20 * k; var dx = T.x + s * .25 - o.x, dz = T.z + c * .25 - o.z, d = Math.hypot(dx, dz); o.yaw = Math.atan2(dx, dz); o.pitch = Math.atan2(1.12 - o.y, d) + reel.tip; o.roll = 0; o.tan = (tall ? .60 : .40) + reel.tip * .55;
     }
     function mapCam(o) { var tall = shape < 1, half = tall ? 172 : 196, tan = .36, h = Math.min(tall ? 1010 : 620, half / (tan * shape)), tilt = tall ? 1.36 : 1.18; o.yaw = 0; o.pitch = -tilt; o.roll = 0; o.tan = tan; o.y = h; o.x = tall ? 14 : 2; o.z = (tall ? 30 : 6) - h / Math.tan(tilt); }
     // The garage view: three-quarters on, from whichever side the street leaves most room.
