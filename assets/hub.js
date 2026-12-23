@@ -58,8 +58,9 @@
 
   /* ---------- getting the street ready ---------- */
   const ART = [['sheet', 'uSheet', { mip: 8 }], ['rooms', 'uRooms', { mip: 1 }], ['paint', 'uPaint', { mip: 4 }], ['mask', 'uMask', { mip: 4 }], ['panels', 'uPanels', { near: 1 }]];
-  let done = 0, need = 90;
-  function step() { done++; if (wanted && !live) $('drive').style.setProperty('--done', Math.min(97, Math.round(done / need * 100)) + '%'); }
+  let done = 0, need = 110, part = 0;   // pieces of the city, and how much of the shader work is over
+  const crowd = () => Object.keys(Movers.LIST).filter(k => !Movers.LATER.includes(k)), fill = () => { if (wanted && !live) $('drive').style.setProperty('--done', Math.min(97, Math.round(done / need * 76 + part * 21)) + '%'); };
+  function step() { done++; fill(); }
   async function picture(n) { const i = new Image(); i.decoding = 'async'; i.src = BASE + 'city/' + n + '.webp' + STAMP; await i.decode(); try { return await createImageBitmap(i, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { return i; } }
   async function inTurn(jobs, each) { let t = performance.now(); for (const j of jobs) { each(j()); step(); if (performance.now() - t > 14) { await wait(0); t = performance.now(); } } }
   function street() {   // built away from the page if the browser lets us, otherwise here, a little at a time
@@ -67,15 +68,15 @@
     return new Promise((ok, no) => {
       let w, got = 0; try { w = new Worker(BASE + 'city/build.js' + STAMP); } catch (e) { here().then(ok, no); return; }
       const fail = e => { if (e && e.preventDefault) e.preventDefault(); w.terminate(); if (got) no(new Error('The builder stopped')); else here().then(ok, no); };
-      w.onerror = fail; w.onmessage = e => { const r = e.data; if (r.error) { console.warn(r.error); fail(); return; } got++; need = Math.max(need, r.of + 36); S.add(r); step(); if (r.done === r.of) { w.terminate(); ok(); } }; w.postMessage(PARTY);
+      w.onerror = fail; w.onmessage = e => { const r = e.data; if (r.error) { console.warn(r.error); fail(); return; } got++; need = r.of + ART.length + crowd().length; S.add(r); step(); if (r.done === r.of) { w.terminate(); ok(); } }; w.postMessage(PARTY);
     });
   }
   async function boot() {
     P = Plan.make(PARTY); S = Stage.create(canvas, { plan: P, touch }); if (!S || S.soft && load('kl-soft') !== '1') throw new Error('No fast WebGL 2 here');
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); save('kl-level', Math.min(3, level + 1)); flat(); }); canvas.addEventListener('webglcontextrestored', () => { back = true; again(); });
     if (load('kl-level') === undefined) level = guess(S.chip);
-    await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(Object.keys(Movers.LIST).filter(k => !Movers.LATER.includes(k)).map(k => () => Movers.make(k)), r => S.add(r))]);
-    S.gates(Panels); while (!S.ready()) await wait(24); if (still) return;
+    await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(crowd().map(k => () => Movers.make(k)), r => S.add(r))]);
+    S.gates(Panels); while (!S.ready()) { part = S.ready.part; fill(); await wait(24); } if (still) return;
     W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); V.eve = Plan.eve(WHEN); V.bang = () => play('rocket', { v: .12 }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
     V.title = 1; if (!busy()) run(true); $('poster').classList.add('gone'); lit = calm ? -1 : 0; if (seat) { fit().then(ok => { if (ok && seat) V.sit(true); }); } else setTimeout(fit, 2500); inTurn(Movers.LATER.map(k => () => Movers.make(k)), r => { if (!still) S.add(r); }); if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
@@ -154,7 +155,7 @@
   // off: the first passenger, who is standing by the taxi, gets in and it pulls away by itself until somebody steers.
   function begin(off) {
     if (still) { enter('last-fare'); return; } wake(); if (load('kl-sound') == null) save('kl-sound', '1');
-    if (!live) { if (!wanted) { wanted = true; const b = $('drive'); b.setAttribute('aria-busy', 'true'); b.textContent = 'Warming up'; step(); } return; } if (mode !== 'title') return;
+    if (!live) { if (!wanted) { wanted = true; const b = $('drive'); b.setAttribute('aria-busy', 'true'); b.textContent = 'Warming up'; fill(); } return; } if (mode !== 'title') return;
     lit = -1; V.title = 1; V.surge = 0; W.quiet(); setMode('drive'); V.look('drive', 1.5); canvas.focus({ preventScroll: true }); const m = board(); if (m) toast(m, 4200); $('drive').textContent = 'Start the taxi'; rest = 0; if (W.fare) return; paidDriver = !!off && !calm; W.stop(); W.come(true);
   }
   $('drive').addEventListener('click', () => begin(true));
@@ -260,7 +261,7 @@
   /* ---------- the map from above ---------- */
   let signs = [], you = null;
   function placards() {
-    signs = W.PLACES.map(p => { const e = document.createElement('button'), G = GAMES[p.key]; e.type = 'button'; e.className = 'sign'; e.innerHTML = (G ? G.name : p.name) + '<small>' + (G ? p.spot : 'and garage') + '</small><span class="row"></span>'; e.setAttribute('aria-label', 'Let the taxi drive to ' + (G ? G.name + ', ' + short(p.spot) : 'the studio')); e.addEventListener('click', () => { W.go(p.at[0], p.at[1], p.spot, p.key); map(false); }); $('signs').append(e); return { key: p.key, e, x: p.sign[0], z: p.sign[2], y: 12, row: e.querySelector('.row') }; });
+    signs = W.PLACES.map(p => { const e = document.createElement('button'), G = GAMES[p.key]; e.type = 'button'; e.className = 'sign'; e.innerHTML = (G ? G.name : p.name) + ' <small>' + (G ? p.spot : 'and garage') + '</small><span class="row"></span>'; e.setAttribute('aria-label', (G ? G.name + ' ' + p.spot : p.name + ' and garage') + ', drive there'); e.addEventListener('click', () => { W.go(p.at[0], p.at[1], p.spot, p.key); map(false); }); $('signs').append(e); return { key: p.key, e, x: p.sign[0], z: p.sign[2], y: 12, row: e.querySelector('.row') }; });
     you = document.createElement('span'); you.className = 'sign you'; you.textContent = 'You'; $('signs').append(you); signs.push({ key: '', e: you, y: 3, row: you, me: true });
   }
   // Each sign stands on a pole over its place. Where two would overlap, the one further back gets a longer pole.

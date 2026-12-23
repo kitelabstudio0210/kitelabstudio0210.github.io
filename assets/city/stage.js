@@ -23,7 +23,7 @@
       var n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS), i; gl.useProgram(q.p); for (i = 0; i < n; i++) { var u = gl.getActiveUniform(q.p, i).name, l = gl.getUniformLocation(q.p, u); if (!l) continue; q.u[u] = l; if (UNITS[u] !== undefined) gl.uniform1i(l, UNITS[u]); }
       var b = gl.getUniformBlockIndex(q.p, 'Frame'); if (b !== gl.INVALID_INDEX) gl.uniformBlockBinding(q.p, b, 0); q.ok = true;
     }
-    function ready() { return Object.keys(prog).every(function (k) { var q = prog[k]; if (q.ok) return true; if (par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false; finish(q, k); return true; }); }
+    function ready() { var all = Object.keys(prog), n = all.filter(function (k) { var q = prog[k]; if (q.ok) return true; if (par && !gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR)) return false; finish(q, k); return true; }).length; ready.part = n / all.length; return n === all.length; }
 
     /* ---------- buffers ---------- */
     function buffer(data, use) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, use || gl.STATIC_DRAW); return b; }

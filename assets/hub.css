@@ -199,4 +199,7 @@ body:not([data-mode=drive]) #snap{display:none}
   #card[open]{display:grid;grid-template:auto 1fr/1fr auto;gap:0 24px;min-height:100dvh;border-radius:0;width:100vw}#card .bar{grid-area:1/2;align-items:start}#card h2{width:min-content}#shot{grid-area:1/1/3;align-self:center;max-height:calc(100dvh - 36px)}#card .do{grid-area:2/2;flex-direction:column;align-self:end;margin:0}
   .toast{top:22%}.here{bottom:14px;left:calc(var(--side) + 122px);right:max(16px,env(safe-area-inset-right));flex-wrap:nowrap;gap:6px 14px}.go small{display:none}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;left:calc(var(--side) + 86px);right:calc(var(--side) + 192px);transform:none;margin:0 auto;width:fit-content;max-width:none;font-size:17px;padding:8px 14px 6px}
 }
+/* The smallest phones: the line under the name lies over the lit Park Street sign, so the ground behind it is darker; upright, the camera button makes room for the money. */
+@media (max-width:760px) and (max-height:500px) and (orientation:landscape){.title{right:max(18px,env(safe-area-inset-right));width:20.6rem}.title::before{width:100vw;height:100vh;background:radial-gradient(ellipse 60% 44% at 74% 84%,rgb(11 7 20/.95),rgb(11 7 20/.90) 70%,rgb(11 7 20/.35) 88%,transparent)}}
+@media (max-width:345px){#snap{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
