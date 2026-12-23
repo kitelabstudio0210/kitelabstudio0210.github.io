@@ -218,7 +218,7 @@ vec3 c=a*l*vA*(glass?.35:1.);c+=env*mix(.045+.62*fr,.10+.80*fr,m.r)*(1.-low*.7)*
 float amber=step(.45,t.g/max(t.r,.01))*step(t.b,.12)*step(.4,t.r);c+=t*m.g*(t.r>t.g*2.2?vG.x:mix(vG.y,vG.y*.35,amb_(amber)))*3.4;o=vec4(haze(c,vP),1.);return;}
 if(vM==4.){if(uPass<1.5&&uPass>.5)discard;vec3 r=reflect(-V,n);float fr=pow(1.-max(dot(n,V),0.),4.5);o=vec4(sheen(r,.5)*(.10+.85*fr),.35+.5*fr);return;}
 if(uPass>1.5&&uPass<2.5)discard;
-if(vM==2.){vec3 r=reflect(-V,n);float dirt=texture(uNoise,vL.xz*.7).g;o=vec4(haze(sheen(r,.8+1.2*dirt)*.80*vC*1.5*vA+vC*l*.22,vP),1.);return;}
+if(vM==2.){vec3 r=reflect(-V,n);float dirt=texture(uNoise,vL.xz*.7).g;o=vec4(haze(sheen(r,.8+1.2*dirt)*(1.-.74*smoothstep(-.02,.55,-r.y))*.80*vC*1.5*vA+vC*l*.22,vP),1.);return;}
 if(vM==3.){o=vec4(haze(vC*3.6*vG.y,vP),1.);return;}
 if(vM==5.){o=vec4(haze(vC*3.4*vG.x,vP),1.);return;}
 vec3 c=vC*l*vA+sheen(reflect(-V,n),3.)*.03;o=vec4(haze(c,vP),1.);}`.replace('mix(vG.y,vG.y*.35,amb_(amber))', 'mix(vG.y,vG.y*.35,amber)');

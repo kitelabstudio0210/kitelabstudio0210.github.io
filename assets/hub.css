@@ -93,7 +93,7 @@ body[data-mode=title] .corner{opacity:0;visibility:hidden}
 .onward small{display:block;font-weight:600;font-size:16px;color:var(--soft);margin-top:8px}
 .rider .who span:empty{display:none}
 .go small{font-weight:700;font-size:16px;line-height:1.1;text-align:left;border-left:2px solid var(--ink);padding-left:14px}
-.toast{position:fixed;left:calc(var(--side) + clamp(118px,11vw,160px));top:max(16px,calc(env(safe-area-inset-top) + 2px));transform:translateX(-12px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - var(--side) - 560px);font-weight:800;font-size:clamp(24px,2.6vw,36px);line-height:1.05;color:var(--plate);text-shadow:0 0 3px var(--night),0 0 10px var(--night),0 0 26px var(--night);transition:opacity .25s,transform .25s;z-index:5;text-wrap:balance}
+.toast{position:fixed;left:calc(var(--side) + clamp(118px,11vw,160px));top:max(16px,calc(env(safe-area-inset-top) + 2px));transform:translateX(-12px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - var(--side) - 560px);padding:10px 16px 7px;background:rgb(11 7 20/.9);border-radius:5px;font-weight:800;font-size:clamp(21px,2vw,30px);line-height:1.1;color:var(--plate);transition:opacity .25s,transform .25s;z-index:5;text-wrap:balance}
 .toast.on{opacity:1;transform:none}
 .talk{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 .talk b{position:absolute;left:0;top:0;font-weight:700;font-size:17px;line-height:1;padding:7px 9px 4px;background:var(--white);color:var(--ink);border-radius:4px;white-space:nowrap;will-change:transform}
@@ -192,7 +192,7 @@ body:not([data-mode=drive]) #snap{display:none}
   .rider #auto{grid-area:2/1;margin:0;padding:7px 0}
   .rider.told .says,.rider:not(.told) #auto{display:none}
   .hint{left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 112px)}
-  .toast{left:16px;right:16px;top:25%;width:auto;max-width:none;text-align:center;font-size:clamp(26px,7.4vw,44px);transform:translateY(-12px)}
+  .toast{left:0;right:0;top:24%;margin-inline:auto;max-width:calc(100vw - 32px);text-align:center;font-size:clamp(23px,6.4vw,36px);transform:translateY(-12px)}
   .here{left:calc(var(--side) + 112px);right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
   .go{white-space:normal;padding-inline:10px}.onward{text-align:center;white-space:normal}
   /* From the driver's seat the mirror needs the top of the screen. */
@@ -207,8 +207,10 @@ body:not([data-mode=drive]) #snap{display:none}
   .mini{width:104px;height:104px;bottom:14px}
   .rider{top:calc(max(16px,env(safe-area-inset-top)) + 58px);bottom:auto;width:15.6rem;padding:9px 9px 7px 13px;gap:0 10px}.rider .who{font-size:19px;gap:1px 8px}.rider .who span{font-size:17px}.rider .meter{font-size:25px;padding:9px 8px 4px;min-width:2.6em}.rider .says{font-size:17px;line-height:1.24;margin-top:5px}.rider.told .says,.rider:not(.told) #auto{display:none}
   #card[open]{display:grid;grid-template:auto 1fr/1fr auto;gap:0 24px;min-height:100dvh;border-radius:0;width:100vw}#card .bar{grid-area:1/2;align-items:start}#card h2{width:min-content}#shot{grid-area:1/1/3;align-self:center;max-height:calc(100dvh - 36px)}#card .do{grid-area:2/2;flex-direction:column;align-self:end;margin:0}
-  .toast{left:calc(var(--side) + 92px);top:max(18px,env(safe-area-inset-top));max-width:calc(100vw - 480px);font-size:21px}.here{bottom:14px;left:calc(var(--side) + 122px);right:max(16px,env(safe-area-inset-right));flex-wrap:nowrap;gap:6px 14px}.go small{display:none}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;left:calc(var(--side) + 86px);right:calc(var(--side) + 192px);transform:none;margin:0 auto;width:fit-content;max-width:none;font-size:17px;padding:8px 14px 6px}
+  .toast{left:calc(var(--side) + 86px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 474px);padding:8px 14px 6px;font-size:20px}.here{bottom:14px;left:calc(var(--side) + 122px);right:max(16px,env(safe-area-inset-right));flex-wrap:nowrap;gap:6px 14px}.go small{display:none}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;left:calc(var(--side) + 86px);right:calc(var(--side) + 192px);transform:none;margin:0 auto;width:fit-content;max-width:none;font-size:17px;padding:8px 14px 6px}
 }
+/* Wider sideways phones show more of the street, so the words keep clear of the road sign beside them. */
+@media (max-height:500px) and (orientation:landscape) and (min-width:761px){.title{width:20.6rem}}
 /* On the smallest phones the camera button and the picture on the seat's button make room for the money. */
 @media (max-width:345px){#snap,.fresh .seat svg,.fresh.inside .seat svg+svg{display:none}.fresh .seat{padding-inline:7px}.fresh .seat span{padding-right:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
