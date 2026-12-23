@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   var worker = typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope;
-  if (worker) importScripts('plan.js', 'shapes.js', 'houses.js', 'street.js', 'marks.js');
+  if (worker) importScripts.apply(null, ['plan', 'shapes', 'houses', 'street', 'marks'].map(function (f) { return f + '.js' + root.location.search; }));
   var CELL = 60, X0 = -360, Z0 = -200, NX = 10, NZ = 7;
 
   /* ---------- light on corners ---------- */

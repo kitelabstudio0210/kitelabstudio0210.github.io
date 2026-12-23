@@ -7,8 +7,12 @@ colors:
   white: "#ffffff"
   soft: "#d5cde4"
   plate: "#ffc21a"
+  plate-pressed: "#b98500"
   ink: "#17120a"
   enamel: "#1238a8"
+  meter-lamp: "#ff5138"
+  meter-face: "#050308"
+  shade: "rgb(6 3 12 / .72)"
 typography:
   all: { fontFamily: "Anek Bangla", fontWeight: "500 to 800", width: 87.5 }
 ---
@@ -16,24 +20,36 @@ typography:
 # Design
 
 ## Overview
-The site is a game. The home page is a small Kolkata at night, seen from above, that the visitor drives a yellow taxi around. Games open where they are parked in the city. Chosen on 22 December 2026 after the owner said the earlier dark version was "more of a product display website" and asked for "strictly gaming oriented". Don't bring back a scrolling home page or the flowing-colour background.
+The site is a game. The home page puts you behind a yellow Ambassador taxi on Park Street, on a wet festival night, with the studio's name lit in bulbs over the road. You drive; people at the kerb ask to be taken to the games. The owner asked for "strictly gaming oriented" on 22 December 2026 and, a day later, for the site to go "as far as it can possibly go"; until then the same city was seen from above. Don't bring back a scrolling home page or the flowing-colour background. The view from above now belongs to the map only.
 
 ## Home page
-- `assets/city/kit.js`: shapes shared with Last Fare (cars, signs, the Memorial, the festival gate). `assets/city/city.js`: the city, driving, traffic, coins and drawing. `assets/hub.js`: signs, score, garage, menus, sound and game frames. `assets/hub.css`: everything the page looks like.
-- Places: Last Fare at the festival gate on the avenue, Hue Drift at the fairground wheel, Arrow Bay on the river pier, Bhokatta! on the kite house roof, the studio under a kite made of bulbs.
-- Stars: three a game, twelve in all. Two light Howrah Bridge, four the Memorial, eight put lights in every street, twelve set off fireworks. Limits are at the top of `hub.js`.
-- Coins are ₹5, back every day. A new star pays ₹100. Money buys taxi extras at the studio.
-- `All games` always reaches every game without driving. It is also what the page shows without JavaScript. Without WebGL 2 the city becomes a picture and the menu still works.
-- The picture steps down through five quality levels when frames run slow. Phones never go below 1.5 drawn pixels per screen pixel: reflections and rain go first. If no level is fast enough it returns to the sharpest that was as fast as any, so a phone saving power stays sharp and a slow one is not left at its slowest level. Last Fare follows the same rule here; keep it when its build is replaced.
+- `index.html` holds every word and button. `assets/hub.js` runs the page: starting up, passengers' lines, the meter, money, stars, map, studio, menus, picture quality and the frames games open in. `assets/hub.css` is everything flat.
+- `assets/city/` is the city, one job a file. Metres; x east, z north, headings clockwise from north; traffic keeps left.
+  - `plan.js` where everything stands. `sim.js` how it behaves: driving, traffic, trams, people, passengers, finding the way. Neither touches the page, so `node tools/drive.js` can drive the whole city.
+  - `shapes.js`, `houses.js`, `street.js`, `marks.js` turn the plan into triangles with the light already worked out on every corner. `build.js` runs them in a worker, nearest streets first.
+  - `movers.js` the taxi, traffic, trams, people, dogs, kites. `view.js` where the camera stands and what goes in each frame. `stage.js` the WebGL 2 renderer. `look.js` its shaders. `sound.js` makes every sound with Web Audio.
+- Pictures in `assets/city/` are drawn by the pages in `_art/`: `sheet` shop signs and posters, `rooms` what is behind windows, `paint` and `mask` vehicle paintwork, `panels` the gates of festival lights. `python3 _art/make.py` redraws them, `node _art/poster.js` retakes the opening stills and the sharing picture, `python3 _art/preview.py <folder>` makes a copy that runs from any address.
+- Run `python3 tools/stamp.py` before committing a change to `assets/hub.*` or `assets/city/`. It puts one code on every file so nobody gets half of an old page.
+- Places: Hue Drift at the big wheel on the Maidan, Arrow Bay at the pier, Bhokatta! at the kite shop on College Street, Last Fare at the taxi rank, the studio on Park Street. The first five passengers lead to these, in that order; after them passengers go anywhere.
+- Stars: three a game, twelve in all. Three send up paper lanterns, six put lit kites over the streets, twelve set off fireworks. Limits are at the top of `hub.js`. A new star pays ₹100, fares pay by distance with a tip for a quick ride, and money buys things for the taxi at the studio.
+- `Games` always reaches every game without driving. It is also what the page shows without JavaScript. Without fast WebGL 2 the street is a still picture and every game still opens.
+- Five quality levels. The first is guessed from the graphics chip, then the page watches how long frames take and settles where they are quick enough. Phones never go below 1.5 drawn pixels per screen pixel: reflections, rain and distance go first. Last Fare follows the same rule here; keep it when its build is replaced.
+
+## How the street should look
+- Everything is lit by something you can see: lamps, shop fronts, festival bulbs, headlights, the moon on grass. The road is wet, so every light is there twice.
+- Kolkata by its own things: Ambassadors, trams, hand-pulled rickshaws, louvred shutters and balconies, phuchka and tea stalls, paan shops, Howrah Bridge, the Victoria Memorial, street kites. If something could be any city, it is wrong.
+- Signs are hand-painted in Bengali and English. Invented shops only, no real brands.
+- People have faces, clothes that move and somewhere to go. Check them close up, not just from the taxi.
 
 ## Signs and plates
 - Yellow plate with black type and a double edge, after Kolkata's commercial number plates: the main action, one a screen where possible.
 - Blue enamel with a white line, after the city's street signs: names of places. Nothing else is blue.
-- White-outlined squares: small tools (horn, sound, close).
+- White-outlined squares: small tools (sound, close).
+- The fare shows in red lamps on black, like a taxi meter. That red is used nowhere else except the brake.
 - Panels are flat, dark and unbordered.
 
 ## Type
-Anek Bangla throughout, heavy and tight for names, 500 for reading. 16px or larger, apart from star rows. Sentence case. The file holds Latin, ₹, arrows and only a few Bengali letters.
+Anek Bangla throughout, heavy and tight for names, 500 for reading. 16px or larger; 15px only for star rows and on very short screens. Sentence case. `anek-bangla-hud.woff2` holds Latin, ₹, arrows and only a few Bengali letters.
 
 ## Other pages
 Game pages, privacy, terms and 404 use `assets/site.css` with the same signs and plates. Game pages come from `tools/gamepages.py`.

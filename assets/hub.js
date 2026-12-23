@@ -3,7 +3,7 @@
    Everything won is kept in this browser's localStorage and nowhere else. */
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id), body = document.body, BASE = new URL('.', document.currentScript.src).href;
+  const $ = id => document.getElementById(id), body = document.body, HERE = new URL(document.currentScript.src), BASE = new URL('.', HERE).href, STAMP = HERE.search;   // tools/stamp.py puts the same code on every file
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
   const json = (k, d) => { try { return JSON.parse(load(k, '')) || d; } catch (e) { return d; } }, rupees = n => '₹' + n.toLocaleString('en-IN'), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -59,12 +59,12 @@
   const ART = [['sheet', 'uSheet', { mip: 8 }], ['rooms', 'uRooms', { mip: 1 }], ['paint', 'uPaint', { mip: 4 }], ['mask', 'uMask', { mip: 4 }], ['panels', 'uPanels', { near: 1 }]];
   let done = 0, need = 90;
   function step() { done++; if (wanted && !live) $('drive').style.setProperty('--done', Math.min(97, Math.round(done / need * 100)) + '%'); }
-  async function picture(n) { const i = new Image(); i.decoding = 'async'; i.src = BASE + 'city/' + n + '.webp'; await i.decode(); try { return await createImageBitmap(i, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { return i; } }
+  async function picture(n) { const i = new Image(); i.decoding = 'async'; i.src = BASE + 'city/' + n + '.webp' + STAMP; await i.decode(); try { return await createImageBitmap(i, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { return i; } }
   async function inTurn(jobs, each) { let t = performance.now(); for (const j of jobs) { each(j()); step(); if (performance.now() - t > 14) { await wait(0); t = performance.now(); } } }
   function street() {   // built away from the page if the browser lets us, otherwise here, a little at a time
-    const here = async () => { for (const f of ['houses', 'street', 'marks', 'build']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'city/' + f + '.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); await inTurn(Build.jobs(P), r => S.add(r)); };
+    const here = async () => { for (const f of ['houses', 'street', 'marks', 'build']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'city/' + f + '.js' + STAMP; s.onload = ok; s.onerror = no; document.head.append(s); }); await inTurn(Build.jobs(P), r => S.add(r)); };
     return new Promise((ok, no) => {
-      let w, got = 0; try { w = new Worker(BASE + 'city/build.js'); } catch (e) { here().then(ok, no); return; }
+      let w, got = 0; try { w = new Worker(BASE + 'city/build.js' + STAMP); } catch (e) { here().then(ok, no); return; }
       const fail = e => { if (e && e.preventDefault) e.preventDefault(); w.terminate(); if (got) no(new Error('The builder stopped')); else here().then(ok, no); };
       w.onerror = fail; w.onmessage = e => { const r = e.data; if (r.error) { console.warn(r.error); fail(); return; } got++; need = Math.max(need, r.of + 36); S.add(r); step(); if (r.done === r.of) { w.terminate(); ok(); } }; w.postMessage(0);
     });
