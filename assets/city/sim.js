@@ -59,6 +59,8 @@
     /* ---------- the taxi ---------- */
     var T = { x: Plan.START ? Plan.START.x : 36, z: -69.7, h: Math.PI / 2, v: 0, s: 0, w: 0, steer: 0, y: 0, vy: 0, pitch: 0, roll: 0, vp: 0, vr: 0, wheel: 0, brake: 0, boost: 1, slip: 0, gas: 0, rough: 0, still: 0, air: 0 };
     var W = { t: 0, taxi: T, SPOTS: SPOTS, PLACES: PLACES, RIDERS: RIDERS, near: null, auto: null, dist: 0, shake: 0 };
+    // How far the front wheels will turn: all the way at walking pace, less and less the faster you go.
+    function lockAt(v) { v = Math.abs(v); return mix(.62, .082, Math.pow(cl(v / 24, 0, 1), .62) * cl(v / 7, 0, 1)); }
     function step(I, dt) {
       var fx = Math.sin(T.h), fz = Math.cos(T.h), g = grass(T.x, T.z), top = (I.boost && T.boost > .02 ? 28 : 19.5) * (g ? .62 : 1), acc = 0, v = T.v;
       if (I.gas > 0) acc = v < -.2 ? 16 * I.gas : (I.boost && T.boost > .02 ? 13 : 8.6) * I.gas * Math.max(0, 1 - Math.pow(Math.max(0, v) / top, 2.2));
@@ -66,7 +68,7 @@
       T.boost = cl(T.boost + (I.boost && I.gas > 0 && v > 2 ? -.34 : .11) * dt, 0, 1); T.gas += (I.gas - T.gas) * Math.min(1, dt * 8);
       v += acc * dt; v -= v * (I.gas > 0 ? .06 : .42) * dt; if (g) v -= v * .55 * dt; if (v > top) v -= (v - top) * 1.6 * dt; if (!I.gas && !I.brake && Math.abs(v) < .25) v = 0;
       // The front wheels: less lock the faster you go, quick to straighten.
-      var lock = mix(.62, .082, Math.pow(cl(Math.abs(v) / 24, 0, 1), .62)) * (I.hand ? 1.35 : 1), want = cl(I.turn, -1, 1) * lock, rate = Math.abs(want) < Math.abs(T.steer) || want * T.steer < 0 ? 11 : 6.2; T.steer += (want - T.steer) * Math.min(1, dt * rate);
+      var lock = lockAt(v) * (I.hand ? 1.35 : 1), want = cl(I.turn, -1, 1) * lock, rate = Math.abs(want) < Math.abs(T.steer) || want * T.steer < 0 ? 11 : 6.2; T.steer += (want - T.steer) * Math.min(1, dt * rate);
       var spin = v / BASE * Math.tan(T.steer), most = (I.hand ? 21 : 13.5) / Math.max(3, Math.abs(v)); spin = cl(spin, -most, most) * (I.hand && Math.abs(v) > 5 ? 1.45 : 1); T.w += (spin - T.w) * Math.min(1, dt * (I.hand ? 5.5 : 11)); T.h += T.w * dt;
       // What the body was doing before it turned is still what it wants to do: that is the slide.
       var s = T.s, a = T.w * dt, ca = Math.cos(a), sa = Math.sin(a), nv = v * ca + s * sa, ns = s * ca - v * sa, grip = I.hand ? 1.5 : g ? 3.6 : Math.abs(ns) > 3.2 ? 4.4 : 8.2, lost = ns * (1 - Math.exp(-grip * dt)); T.s = ns - lost; T.v = nv + Math.sign(nv || 1) * Math.abs(lost) * .30; T.slip = Math.abs(T.s);
@@ -203,7 +205,7 @@
       // Keep to the left of each street, and round the corners.
       var legs = []; for (i = 0; i + 1 < pts.length; i++) { var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < .5) continue; dx /= L; dz /= L; var o = b[2].hw * .46; legs.push({ ax: a[0] - dz * o, az: a[1] + dx * o, bx: b[0] - dz * o, bz: b[1] + dx * o, dx: dx, dz: dz, L: L }); }
       var out = [], len = legs.length; for (i = 0; i < len; i++) {
-        var g = legs[i], q = legs[i + 1], start = i && legs[i - 1].cut || 0; g.cut = 0; if (!i) out.push([g.ax, g.az]); if (!q) { out.push([g.bx, g.bz]); break; } var c = g.dx * q.dz - g.dz * q.dx; if (Math.abs(c) < .2) { if (g.dx * q.dx + g.dz * q.dz > 0) continue; out.push([g.bx, g.bz]); continue; }
+        var g = legs[i], q = legs[i + 1], start = i && legs[i - 1].cut || 0; g.cut = 0; if (!i) out.push([g.ax, g.az]); if (!q) { out.push([g.bx, g.bz]); break; } var c = g.dx * q.dz - g.dz * q.dx; if (Math.abs(c) < .2) { if (g.dx * q.dx + g.dz * q.dz > 0) continue; out.push([g.bx, g.bz], [q.ax, q.az]); continue; }
         // Where the two lanes cross.
         var u = ((q.ax - g.ax) * q.dz - (q.az - g.az) * q.dx) / c, X = g.ax + g.dx * u, Z = g.az + g.dz * u, k0 = Math.min(7.5, u * .45, g.L * .45), k1 = Math.min(7.5, q.L * .4), s0 = [X - g.dx * k0, Z - g.dz * k0], s1 = [X + q.dx * k1, Z + q.dz * k1]; for (var j = 0; j <= 5; j++) { var t = j / 5, w = 1 - t; out.push([w * w * s0[0] + 2 * w * t * X + t * t * s1[0], w * w * s0[1] + 2 * w * t * Z + t * t * s1[1]]); }
       }
@@ -216,19 +218,26 @@
     function go(x, z, name, key) { W.auto = { x: x, z: z, name: name || '', key: key, line: route(T.x, T.z, x, z, T.h), k: 0, stuck: 0, back: 0 }; return W.auto; }
     // Is there room for the nose (1) or the tail (-1) to move on by m metres?
     function clear(way, m) { var s = Math.sin(T.h) * way, c = Math.cos(T.h) * way; for (var o = 1.4; o <= 1.5 + m; o += .5) for (var e = -.34; e < .4; e += .68) { var x = T.x + s * o + c * e, z = T.z + c * o - s * e; if (!free(x, z, .72)) return false; } return !parked.concat(cars, trams).some(function (k) { var dx = k.x - T.x, dz = k.z - T.z; if (dx * dx + dz * dz > 90) return false; var ks = Math.sin(k.h), kc = Math.cos(k.h); return [1.6, 1.6 + m].some(function (o) { var px = T.x + s * o - k.x, pz = T.z + c * o - k.z; return Math.abs(px * ks + pz * kc) < k.l / 2 + .8 && Math.abs(px * kc - pz * ks) < k.wd / 2 + .8; }); }); }
+    // Parked cars ahead: how far to the first one truly in the way, and how far to bear right (or left, if less than nothing) to pass the rest without scraping.
+    function skirt() {
+      var gap = 99, bear = 0, s = Math.sin(T.h), k = Math.cos(T.h); parked.forEach(function (c) {
+        var dx = c.x - T.x, dz = c.z - T.z, f = dx * s + dz * k; if (f < -2 || f > 16) return; var r = dx * k - dz * s, a = Math.abs(Math.sin(c.h - T.h)), need = .87 + c.wd / 2 * (1 - a) + c.l / 2 * a, over = need + .5 - Math.abs(r); if (over <= 0) return;
+        if (f > 0) bear = Math.abs(over) > Math.abs(bear) ? (r > 0 ? -over : over) : bear; if (Math.abs(r) < need + .03 && f > 0) gap = Math.min(gap, f - 1.15 - (a > .7 ? 1.1 : c.l / 2));
+      }); return [gap, cl(bear * 1.5, -1.6, 1.6)];
+    }
     function roomy(e) { var n = 0; for (var o = 2; o < 11; o += 1) { if (!free(T.x + Math.cos(T.h) * e * o, T.z - Math.sin(T.h) * e * o, .8)) break; n++; } return n; }
     function pilot(dt) {
       var a = W.auto, l = a.line, p = along(l, a.k, T.x, T.z), I = { gas: 0, brake: 0, turn: 0, hand: false, boost: false }, end = Math.hypot(a.x - T.x, a.z - T.z); a.k = p[0]; if (end < 3.4 || a.k >= l.length - 2 && end < 6) { if (Math.abs(T.v) < .6) { W.auto = null; emit('there', a); return I; } I.brake = 1; return I; }
       if (p[1] > 14 && !a.back) { a.line = route(T.x, T.z, a.x, a.z, T.h); a.k = 0; }
-      var far = 4.2 + Math.abs(T.v) * .52, i = a.k, d = 0; while (i + 1 < l.length && d < far) { d += Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]); i++; } var g = l[i], ang = turn(Math.atan2(g[0] - T.x, g[1] - T.z) - T.h), dist = Math.max(2, Math.hypot(g[0] - T.x, g[1] - T.z)), steer = Math.atan(2 * BASE * Math.sin(ang) / dist);
+      var far = 4.2 + Math.abs(T.v) * .52, i = a.k, d = 0; while (i + 1 < l.length && d < far) { d += Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]); i++; } var past = skirt(), gx = l[i][0] + Math.cos(T.h) * past[1], gz = l[i][1] - Math.sin(T.h) * past[1], ang = turn(Math.atan2(gx - T.x, gz - T.z) - T.h), dist = Math.max(2, Math.hypot(gx - T.x, gz - T.z)), steer = Math.atan(2 * BASE * Math.sin(ang) / dist);
       // Facing the wrong way: turn on the spot, forwards and backwards, as a driver does in a lane.
       if (Math.abs(ang) > (a.way ? .8 : 1.05)) {
         if (!a.way) { a.way = Math.abs(ang) > 2 ? roomy(1) >= roomy(-1) - 2 ? 1 : -1 : Math.sign(ang); a.rev = 0; } steer = a.way * .7;
         if (Math.abs(T.v) < 4.6) { if (!a.rev && !clear(1, .5 + Math.abs(T.v) * .45)) { a.rev = 1; a.gone = 0; } else if (a.rev && ((a.gone += Math.abs(T.v) * dt) > 4.4 || !clear(-1, .45 + Math.abs(T.v) * .4))) a.rev = 0; if (a.rev) { if (T.v > .3) { I.brake = 1; I.turn = 0; return I; } I.brake = T.v > -2.4 ? .7 : 0; I.turn = -a.way; return I; } if (T.v < -.3) { I.gas = 1; I.turn = 0; return I; } }
-      } else a.way = a.rev = 0; var lock = mix(.62, .082, Math.pow(cl(Math.abs(T.v) / 24, 0, 1), .62)); I.turn = cl(steer / lock * 1.15, -1, 1);
+      } else a.way = a.rev = 0; var lock = lockAt(T.v); I.turn = cl(steer / lock * 1.15, -1, 1);
       var bend = 0, h0 = null; for (var j = a.k, q = 0; j + 1 < l.length && q < 27; j++) { var h1 = Math.atan2(l[j + 1][0] - l[j][0], l[j + 1][1] - l[j][1]); if (h0 !== null) bend = Math.max(bend, Math.abs(turn(h1 - h0))); h0 = h1; q += Math.hypot(l[j + 1][0] - l[j][0], l[j + 1][1] - l[j][1]); } var left = end + Math.max(0, (l.length - 1 - a.k) * 3.4 - end) * .5, want = Math.min(bend > .5 ? 5.6 : bend > .18 ? 7 : 16.5, Math.sqrt(2 * 6 * Math.max(.2, left - 2.4)), Math.abs(ang) > .8 ? 3.4 : Math.abs(ang) > .5 ? 4.4 : Math.abs(ang) > .26 ? 6.4 : 99);
       var on = l[Math.min(l.length - 1, a.k + 1)], was = l[Math.max(0, Math.min(l.length - 1, a.k + 1) - 1)], skew = Math.abs(turn(Math.atan2(on[0] - was[0], on[1] - was[1]) - T.h)); if (skew > .4) want = Math.min(want, 5.4);
-      T.l = 4.3; T.wd = 1.74; var block = 99; cars.concat(trams).forEach(function (c) { block = Math.min(block, room(T, c, c.l)); }); parked.forEach(function (c) { block = Math.min(block, room(T, c, c.l) + 1); }); a.bold = Math.max(0, (a.bold || 0) - dt); if (a.bold > 0) block = Math.max(block, 6); if (block < 21) want = Math.min(want, Math.max(0, (block - 1.6) * .87));
+      T.l = 4.3; T.wd = 1.74; var block = 99; cars.concat(trams).forEach(function (c) { block = Math.min(block, room(T, c, c.l)); }); block = Math.min(block, past[0]); a.bold = Math.max(0, (a.bold || 0) - dt); if (a.bold > 0) block = Math.max(block, 6); if (block < 21) want = Math.min(want, Math.max(0, (block - 1.6) * .87));
       if (Math.abs(T.v) < .5) a.stuck += want > 1 ? dt : dt * .34; else a.stuck = Math.max(0, a.stuck - dt); if (a.stuck > 1.4) { a.stuck = 0; a.back = 1.2; a.tries = (a.tries || 0) + 1; if (want <= 1) { a.bold = 4; emit('horn', { x: T.x, z: T.z, kind: 'me' }); } if (a.tries > 1) W.ghost = 3; } if (a.back > 0) { a.back -= dt; I.brake = 1; I.turn = -Math.sign(ang || 1) * .9; return I; }
       var dv = want - T.v; if (dv > .2) I.gas = cl(dv * .5, .12, .95); else if (dv < -.8) I.brake = cl(-dv * .16, .1, 1); return I;
     }
@@ -254,6 +263,10 @@
       if (Math.hypot(f.x - T.x, f.z - T.z) > 11) { var best = null, D = by(STEP[0], STEP[1]); (close ? [4.5, 3, 2] : [9, 7.5, 6, 4.5, 3, 2]).some(function (r) { return [-1.9, -2.3, -1.5, -2.7, -1.1].some(function (a) { var x = STEP[0] + Math.sin(a) * r, z = STEP[1] + Math.cos(a) * r, p = by(x, z), ok = x < -1.2; for (var t = 0; ok && t < 1; t += .34 / r) { var u = D[0] + (p[0] - D[0]) * t, v = D[1] + (p[1] - D[1]) * t; ok = free(u, v, .24) && !parked.concat(cars).some(function (c) { return Math.hypot(c.x - u, c.z - v) < c.l * .5 + .3; }); } if (ok) best = p; return ok; }); }); best = best || by(STEP[0] - .8, STEP[1]); f.x = best[0]; f.z = best[1]; f.y = height(f.x, f.z); }
       board(f); if (!close) f.ran = true; return f;
     };
+    // Puts the taxi in the lane by a place, pointing the way a ride to somewhere else begins.
+    W.face = function (x, z, to) { var l = route(x, z, to.x, to.z), a = l[0], b = l[Math.min(3, l.length - 1)]; W.put(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])); };
+    // Whoever was half in or half out goes back to the pavement.
+    W.clear = function () { var f = W.fare; if (!f || f.state === 'ride') return; f.sit = f.lean = 0; if (f.state === 'board') { f.state = ''; f.y = height(f.x, f.z); W.waiting.push(f); } W.fare = null; T.door = T.want = T.load = 0; W.hold = false; call(); };
     // Who that will be, without sending for them yet.
     W.next = function () { return W.waiting.filter(function (q) { return q.story; })[0] || (W.fare ? null : W.waiting[0]) || null; };
     function board(f) { W.fare = f; f.state = 'board'; f.t = f.in = 0; f.still = false; f.sit = f.lean = 0; W.hail = null; emit('stop', f); }
@@ -283,6 +296,7 @@
 
     /* ---------- coins in the street ---------- */
     var coins = [], id = 0; P.roads.forEach(function (q) { if (q.id === 'lane') return; q.stops.forEach(function (n, i) { var m = q.stops[i + 1]; if (!m) return; var a = q.v ? n.z : n.x, b = q.v ? m.z : m.x, L = b - a; if (L < 40) return; var s = (id % 2 ? 1 : -1) * (q.v ? -1 : 1), o = q.hw * .46 * s, at = a + L * (.34 + .3 * rand()); for (var j = 0; j < 5; j++) coins.push({ i: id++, x: q.v ? q.at + o : at + j * 3.2, z: q.v ? at + j * 3.2 : q.at + o, got: 0 }); }); });
+    coins = coins.filter(function (c) { return Math.hypot(c.x - P.title.x + 11.3, c.z - P.title.z - 2.5) > 7; });   // none under the taxi before you have set off
     function collect() { for (var i = 0; i < coins.length; i++) { var c = coins[i]; if (c.got) continue; var dx = c.x - T.x, dz = c.z - T.z; if (dx * dx + dz * dz < 5.4) { c.got = W.t || .01; emit('coin', c); } } }
 
     /* ---------- a hand on the wheel ---------- */

@@ -31,13 +31,13 @@ document.documentElement.className='js';
 
 <main class="title" id="title">
   <h1>Kite Lab Games</h1>
-  <p class="lead">You drive. Your passengers know where the games are.</p>
+  <p class="lead">Drive a Kolkata taxi. Find four free games.</p>
   <noscript><p class="lead">Four free games from a small studio in Kolkata.</p></noscript>
   <div class="do">
     <button class="plate big" type="button" id="drive">Start the taxi</button>
     <button class="plain" type="button" data-open="menu">See the games</button>
   </div>
-  <p class="by">Made by Rohan in Kolkata, who also builds websites for small businesses. <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></p>
+  <p class="by">Made by Rohan in Kolkata, who also builds websites for small businesses. Want one? <a href="mailto:hello@kitelabgames.com">hello@kitelabgames.com</a></p>
 </main>
 
 <div class="hud" id="hud" hidden>
@@ -50,7 +50,7 @@ document.documentElement.className='js';
     <button class="plain small" type="button" id="auto">Drive for me</button>
   </section>
   <p class="hint" id="hint"></p>
-  <button class="plate big go" type="button" id="go" hidden></button>
+  <div class="here" id="here" hidden><button class="plate big go" type="button" id="go"></button><button class="plain onward" type="button" id="on"></button></div>
   <p class="onmap">Pick a place and the taxi drives itself there.</p>
   <button class="plate big back" type="button" id="back">Back to the taxi</button>
 </div>
@@ -72,7 +72,7 @@ document.documentElement.className='js';
     <li><a href="/games/kites/play.html" data-game="kites"><img src="/assets/img/game-kites.jpg" alt="" width="480" height="600" loading="lazy"><b>Bhokatta!</b><span class="what">Cut every kite string in thirty seconds.</span><span class="got" data-got></span></a></li>
   </ul>
   <div class="next"><p id="nextup">Win stars in the games to change the city.</p><button class="plain" type="button" id="share">Share my scores</button></div>
-  <p class="keys">Arrow keys or WASD to drive, Space for the handbrake, Shift to go faster, H for the horn, M for the map, P for a postcard, R to get back on the road.</p>
+  <p class="keys">Arrow keys or WASD to drive, Space for the handbrake, Shift to go faster, H for the horn, M for the map, P for a postcard, C to sit in the driver’s seat, T to let the taxi drive, R to get back on the road.</p>
   <nav class="also" aria-label="More"><button type="button" data-open="studio">The studio and garage</button><a href="/games/last-fare/">About Last Fare</a><a href="/games/arrow-bay/">About Arrow Bay</a><a href="/games/hue-drift/">About Hue Drift</a><a href="/work/">Client work</a></nav>
 </dialog>
 

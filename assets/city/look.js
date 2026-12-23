@@ -314,17 +314,17 @@ if(her){c=mix(c,vec3(.50,.015,.03),ink(length(vec2(q.x,q.y-.0465))-.0043));c=mix
 if(has(8.)){vec2 g=vec2(X-.0318,q.y-.0190);float r=length(g*vec2(1.,1.12));c=mix(c,c*.86+vec3(.02),ink(r-.0205));c+=vE*.10*ink(abs(g.x*.7+g.y-.004)-.0018)*ink(r-.018);c=mix(c,vec3(.016,.012,.010),ink(min(abs(r-.0205)-.0013,max(X-.0125,abs(q.y-.0245)-.0012))));}
 }else if(has(8.))c=mix(c,vec3(.016,.012,.010),ink(max(abs(q.y-.0235)-.0015,a-1.5)));
 float line;if(her){line=.072-11.8*X*X;line=mix(line,-.054,smoothstep(1.45,1.95,a));}
-else{line=.0745+(has(16.)?.010*smoothstep(.5,.85,a):0.);line=mix(line,-.006,smoothstep(.92,1.14,a));line=mix(line,.026,smoothstep(1.30,1.44,a));line=mix(line,-.058,smoothstep(1.72,2.04,a));line=mix(line,-.074,smoothstep(2.2,3.,a));}
-float hair=clamp(.5+(q.y-line+(strand-.5)*.0036)/max(px,.0026),0.,1.);if(q.y<-.10)hair=0.;
+else{float part=.24*(dice(4.3)>.5?1.:-1.);line=.0700+(has(16.)?.018:.011)*smoothstep(.20,.62,a)-.007*exp(-pow((q.x*9.-part*3.)/.35,2.));line=mix(line,-.006,smoothstep(.92,1.14,a));line=mix(line,.026,smoothstep(1.30,1.44,a));line=mix(line,-.058,smoothstep(1.72,2.04,a));line=mix(line,-.074,smoothstep(2.2,3.,a));}
+float hair=clamp(.5+(q.y-line+(strand-.5)*(her?.0036:.0105))/max(px,her?.0026:.0040),0.,1.);if(q.y<-.10)hair=0.;
 if(her&&q.z>-.045){float s=abs(q.x);hair*=1.-.75*ink(s-.0011);if(dice(3.1)<.6)mane=mix(mane,vec3(.46,.02,.02),ink(s-.0028)*step(.030,q.z));}
-c=mix(c,mane,hair);shine=mix(26.,14.,hair);gloss=mix(.10,.55,hair);
+c=mix(c,mane,hair);shine=mix(26.,14.,hair);gloss=mix(.10,.12+.34*strand,hair);
 if(has(32.)){float w=(length(vec2(q.x/.052,(q.y+.006)/.070))-1.)*.055,k=q.z<.01?1.:1.-ink(w);vec3 y=vCd*(.72+.28*sin(atan(q.x,q.z)*64.)*smoothstep(.004,.0012,px))*(1.-.35*ink(abs(w-.006)-.0025));c=mix(c,y,k);gloss*=1.-k;}
 return c;}
 void main(){vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);px=max(length(fwidth(vO))*.62,.00012);float X=abs(vO.x),a=atan(vO.x,vO.z),h=0.,shine=20.,gloss=.03,ao=vA,s=dice(5.3);vec3 c=vC;bool front=vO.z>0.;
 int m=int(vM);
 if(m==5||m==6)c=face(m==6,shine,gloss);
 else if(m==3){c=vCs;gloss=.10;}
-else if(m==7){float t=fuzz(vec2(a*2.4,vO.y*.8+vO.x));c=(has(16.)?vec3(.36,.35,.34):vec3(.020,.015,.012))*(.55+.9*t);gloss=.6;shine=14.;h=.004*t;if(vO.z<-.128&&dice(9.7)<.6){float r=length(vO.xy-vec2(0.,1.612)),w=atan(vO.x,vO.y-1.612);c=mix(c,vec3(.74,.72,.62)*(.75+.25*sin(w*22.)),ink(abs(r-.034)-.0065-.0015*sin(w*22.)));}}
+else if(m==7){float t=fuzz(vec2(a*2.4,vO.y*.8+vO.x));c=(has(16.)?vec3(.36,.35,.34):vec3(.020,.015,.012))*(.55+.9*t);gloss=.12+.36*t;shine=14.;h=.006*t;if(vO.z<-.128&&dice(9.7)<.6){float r=length(vO.xy-vec2(0.,1.612)),w=atan(vO.x,vO.y-1.612);c=mix(c,vec3(.74,.72,.62)*(.75+.25*sin(w*22.)),ink(abs(r-.034)-.0065-.0015*sin(w*22.)));}}
 else if(m==4){float t=fuzz(vec2(a*.4+vO.x*2.,vO.y*.5));c=vCd*(.86+.28*t);h=.010*t+.003*sin(vO.x*190.+t*9.);}
 else{   // cloth, and how it hangs
 float t=fuzz(vec2(a*.30+vO.y*.35,vO.y*.44));h=.013*t;
@@ -339,7 +339,7 @@ c=mix(c,vCd,ink(vU.x-edge));c=mix(c,ZARI,ink(min(abs(vU.x-edge+.006)-.0024,abs(v
 float pl=vO.x/(.42+.85*(1.03-vO.y));if(skirt){float k=front?smoothstep(.17,.09,abs(pl)):0.;h+=.013*abs(sin(pl*78.))*k*smoothstep(1.02,.9,vO.y)+.007*sin(a*7.+vO.y*13.)*(1.-k);}else h+=.006*abs(sin(vU.x*95.));gloss=.16;shine=9.;}
 else if(m==11){c=vCd;if(s>.5)c=woven(c,vec2(a*.22,vO.y),.62);float d=vO.x-(vO.y-1.10)*.32-.02;c=mix(c,c*.42,ink(vU.x-.030));c=mix(c,c*2.2,ink(abs(vU.x-.040)-.004));if(front){c=mix(c,c*.42,ink(max(-d,d-.026)));c*=1.-.7*ink(abs(d)-.0016);}h+=.012*sin(a*6.+vO.y*9.+t*5.);}
 if(m==10||m==13||m==14||m==15){   // sleeves end somewhere, and the arm goes on
-float cut=m==13?1.185:m==15?1.030:m==14||dice(4.7)<.68?.888:1.168;if(m==10)c=woven(vCa,vec2(vO.z,vO.y),s);if(m==13)c=vCd;h+=.006*sin(vO.y*88.+vO.z*30.)*exp(-pow((vO.y-1.12)/.09,2.));c*=1.-.5*ink(abs(vO.y-cut-.012)-.0010);if(m==13)c=mix(c,ZARI,ink(abs(vO.y-cut-.006)-.0035));
+float cut=m==13?1.185:m==15?1.030:m==14||dice(4.7)<.68?.888:1.168;if(m==10)c=woven(vCa,vec2(atan(vO.z+.01,X-.215)*.052,vO.y),s);if(m==13)c=vCd;h+=.006*sin(vO.y*88.+vO.z*30.)*exp(-pow((vO.y-1.12)/.09,2.));c*=1.-.5*ink(abs(vO.y-cut-.012)-.0010);if(m==13)c=mix(c,ZARI,ink(abs(vO.y-cut-.006)-.0035));
 float bare=ink(vO.y-cut);vec3 k=vCs;if(m==13||m==15){if(dice(6.1)<.75){float y=vO.y;k=mix(k,vec3(.48,.02,.03),ink(min(abs(y-.902)-.0032,abs(y-.930)-.0032)));k=mix(k,vec3(.72,.70,.64),ink(abs(y-.916)-.0055));k=mix(k,ZARI*1.4,ink(abs(y-.940)-.0025));}}else if(vO.x<0.&&dice(8.3)<.5)k=mix(k,vec3(.02,.018,.018),ink(abs(vO.y-.906)-.0095));c=mix(c,k,bare);h*=1.-bare;gloss=mix(gloss,.10,bare);ao*=1.-.45*bare*smoothstep(cut-.03,cut,vO.y);}
 }
 if(h!=0.){float k=smoothstep(.022,.004,px);h*=k;vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,n),r2=cross(n,dx);float d=dot(dx,r1);n=normalize(abs(d)*n-sign(d)*(dFdx(h)*r1+dFdy(h)*r2)+n*1e-9);}

@@ -109,7 +109,7 @@
     })();
     // Gates of lights. table: name -> [x, y, w, h] in bulbs on the panel sheet; m: metres per bulb.
     function gates(table) {
-      P.panels.forEach(function (p) { var t = table[p.art]; if (t) panel(p.art, p.x, p.y, p.z, p.v ? 0 : Math.PI / 2, t, (p.half * 2 - (p.wide || 0)) / t[2], .5); });
+      P.panels.forEach(function (p) { var t = table[p.art]; if (t) panel(p.art, p.x, p.y, p.z, p.v ? 0 : Math.PI / 2, t, (p.half * 2 - (p.wide || 0)) / t[2], .5); if (p.art === 'fare' && table.park) panel('park', p.x, p.y, p.z, Math.PI / 2, table.park, p.half * 2 / table.park[2], .5); });
       (P.boards || []).forEach(function (b) { var t = table[b.art]; if (t) panel(b.art, b.x, b.y, b.z, b.h, t, b.w / t[2], 0, true, b.flip); });
     }
     // h: the heading of somebody looking at its face.
@@ -140,7 +140,7 @@
     function city(v, far, near, pass, f) {
       var p = planes(v.m), list = cells.filter(function (c) { var b = c.box, dx = Math.max(b[0] - v.e[0], 0, v.e[0] - b[3]), dz = Math.max(b[2] - v.e[2], 0, v.e[2] - b[5]); c.d = Math.hypot(dx, dz, f.above > .5 ? v.e[1] * .6 : 0); return c.d < far && !(c.hid && !(f.above > .5)) && seen(p, b); }).sort(function (a, b) { return a.d - b.d; });
       STATIC.forEach(function (s) { var fine = s[1].charAt(s[1].length - 1) === 'F'; if (fine && !near) return; if (pass === 2 && (s[1] === 'leaf' || s[1] === 'glass')) return; var by = prog[s[0]], close = pass === 0 && !(f.above > .5) && prog[s[0] + 'N'], now = by; gl.useProgram(by.p); if (s[1] === 'sheetF' || s[1] === 'leaf') { if (pass === 0 && T.ms) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); } list.forEach(function (c) { if (!c.k[s[1]] || fine && c.d > near) return; if (close) { var want = c.d < 6 ? close : by; if (want !== now) gl.useProgram((now = want).p); } elements(c.k[s[1]]); }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); });
-      if (panels.length) { gl.useProgram(prog.panel.p); var net = pass === 0 && T.ms ? .55 : 0; if (net) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); panels.forEach(function (q) { var lit = q.name === 'title' ? f.title : q.name === 'studio' ? f.studio : 1; if (q.name === 'studio' && lit <= 0 || !seen(p, q.box)) return; gl.uniform4f(prog.panel.u.uShow, lit, q.name === 'title' ? f.titleGlow : 1, net, 0); gl.bindVertexArray(q.v); gl.drawArrays(gl.TRIANGLES, 0, q.n); calls++; }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
+      if (panels.length) { gl.useProgram(prog.panel.p); var net = pass === 0 && T.ms ? .55 : 0; if (net) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); panels.forEach(function (q) { var lit = q.name === 'title' ? f.title : q.name === 'studio' ? f.studio : q.name === 'fare' ? f.rank * 2 - 1 : q.name === 'park' ? 1 - f.rank * 2 : 1; if (lit <= 0 && q.name !== 'title' || !seen(p, q.box)) return; gl.uniform4f(prog.panel.u.uShow, lit, q.name === 'title' ? f.titleGlow : 1, net, 0); gl.bindVertexArray(q.v); gl.drawArrays(gl.TRIANGLES, 0, q.n); calls++; }); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
       return list;
     }
     var open = 0; function moving(pass, hero) {   // pass 0: everything solid; 1: bodies seen through; 2: their glass
