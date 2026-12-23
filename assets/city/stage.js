@@ -110,8 +110,8 @@
     }
     // h: the heading of somebody looking at its face.
     function panel(name, x, y, z, h, t, m, gap, one) {
-      var w = t[2] * m / 2, hh = t[3] * m, d = []; (one ? [0] : [0, 1]).forEach(function (back) { var a = h + back * Math.PI, rx = Math.cos(a), rz = -Math.sin(a), ox = x - Math.sin(a) * gap, oz = z - Math.cos(a) * gap; [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]].forEach(function (c) { d.push(ox + rx * w * c[0], y + hh * c[1], oz + rz * w * c[0], (c[0] * .5 + .5) * t[2], c[1] * t[3], t[0], t[1], t[2], t[3]); }); });
-      var v = gl.createVertexArray(); gl.bindVertexArray(v); buffer(new Float32Array(d)); attr(0, 3, gl.FLOAT, false, 36, 0); attr(1, 2, gl.FLOAT, false, 36, 12); attr(2, 4, gl.FLOAT, false, 36, 20); gl.bindVertexArray(null); panels.push({ v: v, n: d.length / 9, name: name, x: x, z: z, box: [x - w - 1, y, z - w - 1, x + w + 1, y + hh, z + w + 1] });
+      var w = t[2] * m / 2, hh = t[3] * m, d = []; (one ? [0] : [0, 1]).forEach(function (back) { var a = h + back * Math.PI, rx = Math.cos(a), rz = -Math.sin(a), ox = x - Math.sin(a) * gap, oz = z - Math.cos(a) * gap; [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]].forEach(function (c) { d.push(ox + rx * w * c[0], y + hh * c[1], oz + rz * w * c[0], (c[0] * .5 + .5) * t[2], c[1] * t[3], t[0], t[1], t[2], t[3], -Math.sin(a), -Math.cos(a)); }); });
+      var v = gl.createVertexArray(); gl.bindVertexArray(v); buffer(new Float32Array(d)); attr(0, 3, gl.FLOAT, false, 44, 0); attr(1, 2, gl.FLOAT, false, 44, 12); attr(2, 4, gl.FLOAT, false, 44, 20); attr(3, 2, gl.FLOAT, false, 44, 36); gl.bindVertexArray(null); panels.push({ v: v, n: d.length / 11, name: name, x: x, z: z, box: [x - w - 1, y, z - w - 1, x + w + 1, y + hh, z + w + 1] });
     }
 
     /* ---------- drawing ---------- */

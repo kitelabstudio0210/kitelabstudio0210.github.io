@@ -166,7 +166,7 @@ c+=lamps(clamp(q,vec2(-300.,-190.),vec2(-150.,170.)))*.02;float moon=pow(max(dot
 
   /* ---------- gates of lights ----------
      The shape of each picture is a distance field; the bulbs are drawn here, so they stay round at any size. */
-  var V_PANEL = HEAD + FRAME + 'layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aX;out vec3 vP;out vec2 vU;flat out vec4 vX;void main(){vP=aP;vU=aU;vX=aX;gl_Position=uVP*vec4(aP,1.);}';
+  var V_PANEL = HEAD + FRAME + 'layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aX;layout(location=3)in vec2 aF;out vec3 vP;out vec2 vU;flat out vec4 vX;void main(){vP=aP;vU=aU;vX=aX;gl_Position=dot(uCam.xz-aP.xz,aF)>0.?uVP*vec4(aP,1.):vec4(2.,2.,2.,1.);}';
   // aU: bulbs across and up. aX: picture (x, y, w, h) on the panel sheet, in bulbs.
   var F_PANEL = HEAD + FRAME + LIGHT + `in vec3 vP;in vec2 vU;flat in vec4 vX;out vec4 o;uniform sampler2D uPanels;uniform vec4 uShow;
 void main(){vec2 g=floor(vU),f=fract(vU)-.5;ivec2 at=ivec2(vX.xy+vec2(g.x,vX.w-1.-g.y));vec4 t=texelFetch(uPanels,at,0);if(t.a<.02&&t.r+t.g+t.b<.01)discard;float px=fwidth(vU.x),T=uCam.w;
@@ -192,11 +192,12 @@ void main(){vec3 n=normalize(vN),V=normalize(uCam.xyz-vP);float d=length(uCam.xy
 vec3 l0=lamps(vP.xz+n.xz*1.4),g=vec3(lamps(vP.xz+vec2(1.5,0.)).g-lamps(vP.xz-vec2(1.5,0.)).g,0.,lamps(vP.xz+vec2(0.,1.5)).g-lamps(vP.xz-vec2(0.,1.5)).g);float side=.80+.55*clamp(dot(n,g)/(length(g)+.02),-1.,1.)*min(length(g)*4.,1.);
 vec3 l=(l0*.95+air(vP.xz)*.22)*(.38+.62*max(n.y*.7+.45,0.))*side+uAmb.rgb*(1.+.5*n.y)+beams(vP+n*.2,n)*.55;
 if(vM==1.){vec3 t=texture(uPaint,vU).rgb,m=texture(uMask,vU).rgb;t*=t;bool glass=m.r>.5;if(uPass>1.5&&!glass)discard;if(uPass>.5&&uPass<1.5&&glass)discard;
-float dirt=texture(uNoise,vL.zy*vec2(.35,.5)+vL.x*.2).r;vec3 a=t*mix(vT,vec3(1.),max(m.g,max(m.b,m.r)));float low=smoothstep(.75,.25,vL.y)*(.5+.6*dirt)*vG.w;a=mix(a,vec3(.055,.045,.036),low*.7);
+vec3 gn=cross(dFdx(vP),dFdy(vP));if(dot(gn,V)<0.)gn=-gn;if(uPass>.5&&uPass<1.5&&dot(gn,vN)<0.){o=vec4(haze(vec3(.13,.11,.085)*(l*.55+vec3(.006)),vP),1.);return;}
+float dirt=texture(uNoise,vL.zy*vec2(.35,.5)+vL.x*.2).r;float chr=smoothstep(.55,.85,m.b);vec3 a=t*mix(vT,vec3(1.),max(m.g,max(smoothstep(.1,.25,m.b),m.r)));float low=smoothstep(.75,.25,vL.y)*(.5+.6*dirt)*vG.w;a=mix(a,vec3(.055,.045,.036),low*.7);
 vec2 bq=vec2(abs(n.x)>.7?vL.z:vL.x,abs(n.y)>.75?vL.z:vL.y)*34.,bi=floor(bq);float bh=h1(bi);vec2 bo=fract(bq)-.5-(vec2(bh,fract(bh*7.3))-.5)*.5;float bl=length(bo),bz=.10+.22*fract(bh*13.),bead=step(bh,.40)*step(bl,bz)*smoothstep(12.,5.,d)*uAmb.w;vec3 nb=normalize(n+vec3(bo.x,bo.y,bo.x)*bead*2.);
-vec3 r=reflect(-V,nb);float fr=pow(1.-max(dot(nb,V),0.),4.5);vec3 env=sheen(r,glass?.6:m.b>.5?1.:1.4+1.6*low);
+vec3 r=reflect(-V,nb);float fr=pow(1.-max(dot(nb,V),0.),4.5);vec3 env=sheen(r,glass?.6:chr>.5?1.:1.4+1.6*low);
 if(uPass>1.5){vec3 c=env*(.10+.85*fr)+vec3(.004);o=vec4(haze(c,vP),.42+.5*fr);return;}
-vec3 c=a*l*vA*(glass?.35:1.);c+=env*mix(.045+.62*fr,.10+.80*fr,m.r)*(1.-low*.7)*vA;c+=env*m.b*.75;
+vec3 c=a*l*vA*(glass?.35:1.);c+=env*mix(.045+.62*fr,.10+.80*fr,m.r)*(1.-low*.7)*vA;c+=env*chr*.75;
 float amber=step(.45,t.g/max(t.r,.01))*step(t.b,.12)*step(.4,t.r);c+=t*m.g*(t.r>t.g*2.2?vG.x:mix(vG.y,vG.y*.35,amb_(amber)))*3.4;o=vec4(haze(c,vP),1.);return;}
 if(vM==4.){if(uPass<1.5&&uPass>.5)discard;vec3 r=reflect(-V,n);float fr=pow(1.-max(dot(n,V),0.),4.5);o=vec4(sheen(r,.5)*(.10+.85*fr),.35+.5*fr);return;}
 if(uPass>1.5)discard;
