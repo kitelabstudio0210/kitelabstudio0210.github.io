@@ -29,7 +29,7 @@
       head.on += ((V.mode === 'title' && V.title < .3 ? 0 : 1) - head.on) * Math.min(1, dt * 3); spin(5, D[0], D[1], D[2], (-132 + 264 * cl(Math.abs(T.v) * 3.6 / 120, 0, 1) * head.on) * Math.PI / 180); spin(6, D[0], D[1], D[2], (-58 + 84 * head.on) * Math.PI / 180); spin(7, D[0], D[1], D[2], (-58 + 52 * head.on) * Math.PI / 180);
       // Hanging things swing as the car speeds up, brakes and bends.
       var h = head.swing, d = Math.min(dt, .033), ax = cl(head.a / 9.8, -.9, .9), az = cl(-T.w * T.v / 9.8, -.9, .9), step = Math.max(1, Math.round(dt / d)); for (i = 0; i < step; i++) { h[1] += ((ax - h[0]) * 46 - h[1] * 1.5) * d; h[0] += h[1] * d; h[3] += ((az - h[2]) * 46 - h[3] * 1.5) * d; h[2] += h[3] * d; head.vb += ((cl(T.vy * .3, -.3, .3) - head.bob) * 210 - head.vb * 5) * d; head.bob += head.vb * d; } var idle = V.calm ? 0 : Math.sin(time * 2.1) * .018; spin(4, h[0] + idle, 0, h[2] + idle * .7, 1); spin(10, head.bob * .5 + (V.calm ? 0 : Math.sin(time * 7) * .012 * Math.min(1, Math.abs(T.v) / 6)), 0, 0, 1);
-      var wet = !P.party && !above; head.wipe += ((wet ? 1 : 0) - head.wipe) * Math.min(1, dt); var sweep = wet ? 1.80 * (.5 - .5 * Math.cos(time / 1.7 * TAU)) : 0; spin(8, 0, -.717, -.696, sweep); spin(9, 0, -.717, -.696, sweep);
+      var wet = !P.party && !above; head.wipe += ((wet ? 1 : 0) - head.wipe) * Math.min(1, dt); var sweep = wet ? 1.80 * (.5 - .5 * Math.cos(time / 1.7 * TAU)) : 0; spin(8, 0, -.717, -.696, sweep); spin(9, 0, -.717, -.696, sweep); V.wipe = wet ? Math.floor(time / .85) : 0;
       var f = W.fare, m = String(f ? f.state === 'ride' ? f.meter : 0 : V.lastFare || 0); if (m !== head.meter) { head.meter = m; for (i = 0; i < 5; i++) { j = m.length - (5 - i); q.dig[i] = i === 4 - m.length ? 10 : j >= 0 ? +m.charAt(j) : 12.4; } }
       q.dials = head.on; q.radio += ((V.radio ? 1 : .0) * head.on - q.radio) * Math.min(1, dt * 4); q.meter = head.on * (f && f.state === 'ride' ? 1 : .55);
       // The three strongest lamps, each as strong as it stands above the fourth, so none of them pops in or out.
@@ -37,7 +37,7 @@
       for (i = 0; i < 3; i++) { var o = q.lamps[i]; if (!near4[i]) { o.c[0] = o.c[1] = o.c[2] = 0; continue; } l = pick4[i]; w = (near4[i] - near4[3]) * 3.4; lx = l.x - T.x; lz = l.z - T.z; o.p[0] = lx * c - lz * s; o.p[1] = l.y - T.y; o.p[2] = lx * s + lz * c; for (j = 0; j < 3; j++) o.c[j] = l.c[j] * w; }
     }
     // on: sit in the driver's seat; off: back behind the taxi.
-    V.sit = function (on, now) { if (V.seat === !!on) return; V.seat = !!on; if (V.mode !== 'drive' || now) return; from = { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, roll: cam.roll, tan: cam.tan, above: 0, car: [T.x, T.z, T.h] }; move = 0; moveT = V.calm ? .01 : on ? .75 : .9; if (!on) { chase.yaw = T.h; chase.far = 2.8; } };
+    V.sit = function (on, now) { if (V.seat === !!on) return; V.seat = !!on; reel = null; if (V.mode !== 'drive' || now) return; from = { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, roll: cam.roll, tan: cam.tan, above: 0, car: [T.x, T.z, T.h] }; move = 0; moveT = V.calm ? .01 : on ? .75 : .9; if (!on) { chase.yaw = T.h; chase.far = 2.8; } };
 
     /* ---------- where the camera stands ---------- */
     function lay(asp) { // the first picture, fitted to the shape of the screen: the sign, the taxi under it
@@ -64,7 +64,7 @@
       var tan = shape < .82 ? .60 : .44, want = Math.max(5.4, 2.15 / (tan * Math.min(shape, 1.2))); if (V.spin === undefined) { V.swing = 0; var best = 0; [.55, -.55, Math.PI - .55, Math.PI + .55, 1.1, -1.1].forEach(function (a) { var r = space(T.h + a, want); if (r > best + .4) { best = r; V.spin = T.h + a; } }); }
       V.swing += dt; var a = V.spin + (V.calm ? 0 : Math.sin(V.swing * .33) * .20), d = Math.max(3.4, Math.min(want, space(a, want))), s = Math.sin(a), c = Math.cos(a); V.off = V.off === undefined ? d : V.off + (d - V.off) * Math.min(1, dt * 4); o.x = T.x - s * V.off; o.z = T.z - c * V.off; o.y = 1.15 + V.off * .09; o.yaw = a; o.pitch = -Math.atan2(o.y - .78, V.off); o.roll = 0; o.tan = tan;
     }
-    V.look = function (mode, secs) { if (mode === V.mode) return; if (mode === 'car') V.spin = V.off = undefined; from = { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, roll: cam.roll, tan: cam.tan, above: above }; V.mode = mode; move = 0; moveT = V.calm ? .01 : secs || 1.3; if (mode === 'drive') { if (from.above) chase.yaw = T.h; } };
+    V.look = function (mode, secs) { if (mode === V.mode) return; reel = null; if (mode === 'car') V.spin = V.off = undefined; from = { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, roll: cam.roll, tan: cam.tan, above: above }; V.mode = mode; move = 0; moveT = V.calm ? .01 : secs || 1.3; if (mode === 'drive') { if (from.above) chase.yaw = T.h; } };
     var above = 0, goal = {};
     function aim(dt) {
       if (V.mode === 'title') titleCam(goal); else if (V.mode === 'map') mapCam(goal); else if (V.mode === 'car') carCam(goal, dt); else if (V.seat && V.mode === 'drive') seatCam(goal, dt); else { if (reel && V.mode === 'drive') { reel.t += dt; if (!reel.on && reel.t >= 0) { reel.on = true; move = 1; } if (reel.t > reel.secs) reel = null; } chaseCam(goal, dt); if (reel && reel.on) filmCam(goal, dt); } above = V.mode === 'map' && move > .35 || V.mode !== 'map' && from && from.above && move < .5 ? 1 : 0;

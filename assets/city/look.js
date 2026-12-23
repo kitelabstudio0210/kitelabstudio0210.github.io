@@ -233,7 +233,7 @@ vec3 spin(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s
 void main(){vec3 p=aP,n=aN.xyz;int part=int(aX.x*255.+.5);vU=aU;if(part==11)vU.x+=uDig[int(aX.y*255.+.5)]*80./1024.;else if(part>0){vec3 r=uRot[part];float a=length(r);if(a>1e-4){r/=a;a*=aX.y;p=uPiv[part]+spin(p-uPiv[part],r,a);n=spin(n,r,a);}}
 p.x+=aX.z*uFit.y;p.y+=uFit.x*smoothstep(1.2,1.5,p.y);vL=p;vN=n;vA=aN.w;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vec2 w=uCar.xy+vec2(p.x*uCar.z+p.z*uCar.w,p.z*uCar.z-p.x*uCar.w);w=(w-uMap.xy)*uMap.zw;vE=textureLod(uLight,w,1.).rgb*.5+textureLod(uLight,w,4.).rgb*.5;gl_Position=uCab*vec4(p,1.);}`;
   var F_CAB = HEAD + FRAME + LIGHT + `
-in vec3 vL,vN,vC,vE;in vec2 vU;in float vA;flat in float vM;out vec4 o;uniform sampler2D uDash,uRear,uPaint;uniform vec3 uEye;uniform vec4 uCar,uFit,uLamp[3],uTint[3],uWarm;   // uWarm: dials, radio, meter, wipers
+in vec3 vL,vN,vC,vE;in vec2 vU;in float vA;flat in float vM;out vec4 o;uniform sampler2D uDash,uRear,uPaint,uMirror;uniform vec3 uEye;uniform vec4 uCar,uFit,uLamp[3],uTint[3],uWarm;   // uFit.w: how high up the picture the horizon lies. uWarm: dials, radio, meter, wipers
 vec3 abroad(vec3 d){return vec3(d.x*uCar.z+d.z*uCar.w,d.y,d.z*uCar.z-d.x*uCar.w);}
 float slot(float v,float a,float b,float w){return smoothstep(a-w,a+w,v)*smoothstep(b+w,b-w,v);}
 float through(vec3 p,vec3 l){if(abs(p.x)>.77)return 1.;float w=0.,H=.50+uFit.x,k=dot(vec2(.717,.696),l.yz);if(k>.03){float t=(1.428-dot(vec2(.717,.696),p.yz))/k;vec3 q=p+l*t;float v=(q.y-1.045)/H,e=.012+max(t,0.)*.05,s=mix(.665,.59,v);w=t>0.?slot(v,0.,1.,e*2.)*slot(q.x,-s,s,e):0.;}
@@ -243,7 +243,10 @@ if(vM==12.){vec3 d=-V,c=vec3(0.);float al=0.,t=6.28319/1.7;vec2 G=vec2(vL.x,vU.y
 float age=1.,fan=0.,rim=0.;for(float s=-1.;s<2.;s+=2.){vec2 q=G-vec2(s*.30,.0);float r=length(q),f=atan(q.y,-q.x)/1.80;if(r<.515&&r>.10&&f>.04&&f<1.){fan=1.;float up=acos(1.-2.*f)/6.28319,now=fract(uCam.w/1.7);age=min(age,min(fract(now-up),fract(now-1.+up)));}rim+=smoothstep(.012,.0,abs(r-.52))*step(0.,f)*step(f,1.);}
 float film=texture(uNoise,G*vec2(.8,1.)).r*.55+texture(uNoise,G*vec2(7.,6.)).b*.45;film=film*(1.-.62*fan)+rim*.35;vec3 e=sheen(abroad(d),3.);c=e*film*.035;for(int i=0;i<3;i++){vec3 q=normalize(uLamp[i].xyz-uEye);c+=uTint[i].rgb*pow(max(dot(q,d),0.),18.)*film*.012;}
 if(vU.y>.925){vec2 q=vec2(964.-clamp(vL.x*760.,-188.,188.),699.-(vU.y-.925)/.075*34.);vec3 s=texture(uPaint,q/2048.).rgb;s*=s;c=c*.2+s*(e*.45+vE*.07+.01);al=.90;}
-else if(uRes.z>.02)for(int k=0;k<2;k++){float z=k==0?46.:21.;vec2 w=G*z;float col=floor(w.x),run=k==0?0.:uCam.w*(.10+.55*h1(vec2(col,3.)))*(1.-fan*.6);w.y+=run;vec2 id=floor(w),f=fract(w)-.5;float h=h1(id+float(k)*31.),grow=smoothstep(.02,.55,fan>0.?age:1.);if(h<uRes.z*(k==0?.85:.6)*(.35+.65*grow)){vec2 q=f-(vec2(h1(id+7.),h1(id+13.))-.5)*.5;float R=(.13+.25*fract(h*17.))*(.45+.55*grow);if(k==1)q.y*=q.y>0.?.55:1.;float m=smoothstep(R,R*.72,length(q));if(m>0.){vec2 u=q/R;vec3 r=normalize(vec3(d.x-u.x*.9,d.y-u.y*1.1,d.z));vec3 g=sheen(abroad(r),.4)*(.55+.9*max(u.y,0.));c=mix(c,g+vec3(.004),m);al=max(al,m*.9);}}}
+// Every drop is a lens that stands the street on its head. That picture is there already: it is what the wet road shows.
+else if(uRes.z>.02){vec2 at=gl_FragCoord.xy/uRes.xy;for(int k=0;k<2;k++){float z=k==0?44.:19.;vec2 w=G*vec2(z,z*.70);float col=floor(w.x);w.y+=k==0?0.:uCam.w*(.08+.40*h1(vec2(col,3.)))*(1.-fan*.6);vec2 id=floor(w),f=fract(w)-.5;float h=h1(id+float(k)*31.),since=fan>0.?age:1.,most=uRes.z*(k==0?.62:.42),grow=smoothstep(.03,.50,since-h/most*.30);
+if(h<most&&grow>0.){vec2 q=f-(vec2(h1(id+7.),h1(id+13.))-.5)*.46;float R=(.12+.20*fract(h*17.))*(.5+.5*grow);if(k==1)q.y*=q.y>0.?.60:1.;float r=length(q)/R,m=smoothstep(1.,.66,r);if(m>0.){vec2 u=q/R;float low=.5-.5*u.y;vec2 v=vec2(at.x-u.x*.13,uFit.w-.012-low*low*.36),j=vec2(.011,.017);vec3 g=(texture(uMirror,v).rgb+texture(uMirror,v+j).rgb+texture(uMirror,v-j).rgb+texture(uMirror,v+vec2(j.x,-j.y)).rgb)*.25;
+g=g*(.35+1.05*smoothstep(.10,.85,low))*(1.-.55*smoothstep(.55,1.,r))+e*(.05+.30*smoothstep(.55,.95,low)*smoothstep(1.,.6,r));c=mix(c,g,m);al=max(al,m*.86);}}}}
 o=vec4(seal(c),al);return;}
 if(dot(n,V)<0.)n=-n;float wear=texture(uNoise,vL.xz*1.3+vL.y*.9).g,shine=vM==11.?60.:vM==2.?90.:vM==9.?46.:vM==1.?22.:16.;vec3 r=reflect(-V,n);
 vec3 l=vE*.15*(.34+.66*through(vL,normalize(n+vec3(0.,.25,.35))))+uAmb.rgb*.9,sp=vec3(0.);
@@ -287,7 +290,7 @@ if(part==5.||part==6.)swing(p,n,vec2(.46,0.),max(0.,part==5.?-cos(ph):cos(ph))*.
 if(part==1.||part==5.)swing(p,n,vec2(.86,0.),st*.43*amp-1.5*sit);if(part==2.||part==6.)swing(p,n,vec2(.86,0.),-st*.43*amp-1.5*sit);
 if(part==3.||part==4.){float a=(part==3.?-st:st)*.38*amp*(1.-.75*wrap)+lean*.75;if(part==4.)a=mix(a,-2.7+.35*sin(ph),up*(1.-sit));swing(p,n,j,mix(a,-mix(.62,1.20,up),sit));}
 if(upper&&part!=9.){float k=part==3.||part==4.?1.:smoothstep(.95,1.3,aP.y);spin(p,n,st*.10*amp*k);if(part==0.||part==8.)spin(p,n,(sin(t*.43+vSeed*40.)+.6*sin(t*.91+vSeed*17.))*(.10+.24*idle)*(1.-.7*up)*smoothstep(1.45,1.53,aP.y));swing(p,n,vec2(.90,0.),lean-.13*sit);}
-p.x+=sin(t*.6+vSeed*20.)*.018*min(p.y,1.4)*idle;p*=iB.x;p.y+=abs(cos(ph))*.035*amp;spin(p,n,iA.w);p+=iA.xyz;vP=p;vN=n;vec2 q=(iA.xz-uMap.xy)*uMap.zw;vE=textureLod(uLight,q,0.).rgb;gl_Position=uVP*vec4(p,1.);}`;
+p.x+=sin(t*.6+vSeed*20.)*.018*min(p.y,1.4)*idle;p*=iB.x;p.y+=abs(cos(ph))*.035*amp;spin(p,n,iA.w);p+=iA.xyz;vP=p;vN=n;vec2 q=(iA.xz-uMap.xy)*uMap.zw;vE=textureLod(uLight,q,0.).rgb*(1.-.35*min(sit,1.))+sit*vec3(.30,.225,.16);gl_Position=uVP*vec4(p,1.);}`;   // whoever sits in the taxi has the little lamp in the roof
   var F_WALK = HEAD + FRAME + LIGHT.replace('uLight,', '').replace('uniform sampler2D uNoise', 'uniform sampler2D uLight;uniform sampler2D uNoise') + `
 in vec3 vP,vN,vE,vO;in vec2 vU;in float vA;flat in vec3 vCa,vCb,vCs,vCd,vC;flat in float vM,vKit,vSeed;out vec4 o;
 float px;const vec3 ZARI=vec3(.60,.40,.07);

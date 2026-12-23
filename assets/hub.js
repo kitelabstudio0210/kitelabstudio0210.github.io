@@ -115,7 +115,7 @@
   function frame(t) {
     raf = requestAnimationFrame(frame); const ms = Math.min(400, Math.max(1, t - last)), dt = Math.min(.066, ms / 1000); last = t; tick++;
     const I = read(dt); if (I.gas || I.brake || I.hand || Math.abs(I.turn) > .3) { rest = 0; V.film(0); if (W.fare && W.fare.state === 'board') paidDriver = false; } if (lit >= 0) power(ms / 1000); V.radio = loud && sound && sound.ready; W.step(dt, I); S.draw(V.frame(dt, vw / vh)); body.classList.toggle('film', V.filming()); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
-    if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', party: P.party, rain: P.party ? 0 : .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
+    if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', cab: V.inside > .5, wipe: V.wipe, party: P.party, rain: P.party ? 0 : .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
     pace.frame(ms);
   }
   // As the street comes alive the bulbs of the name brighten once and settle.
@@ -195,7 +195,7 @@
   /* ---------- what happens on the street ---------- */
   const SHOUTS = ['Arre dada!', 'Dheere!', 'Baap re!', 'Dekhe chalao!', 'Ei je!', 'Ki holo?', 'Uff!']; let bubble = null, spoke = 0, said = 0, bye = 0, wasFare = null;
   function happen(what, d) {
-    if (what === 'coin') { d.got = W.t; day.got.push(d.i); save('kl-coins8', JSON.stringify(day)); money(5); play('coin'); if (day.got.length === 1) toast('₹5. Find all ' + W.coins.length + ' today for ₹500 more', 3400); else if (W.coins.length - day.got.length < 4 && day.got.length < W.coins.length) toast((W.coins.length - day.got.length) + ' to go today'); V.burst(d.x, .8, d.z, [1, .72, .2], 9, 2.4, .05); if (day.got.length === W.coins.length) { money(500); toast('Every coin today! +₹500. New ones tomorrow.', 4200); } return; }
+    if (what === 'coin') { d.got = W.t; day.got.push(d.i); save('kl-coins8', JSON.stringify(day)); money(5); play('coin'); if (day.got.length === 1) { aside = '₹5. Find all ' + W.coins.length + ' today for ₹500 more'; asideT = 4.2; } else if (W.coins.length - day.got.length < 4 && day.got.length < W.coins.length) toast((W.coins.length - day.got.length) + ' to go today'); V.burst(d.x, .8, d.z, [1, .72, .2], 9, 2.4, .05); if (day.got.length === W.coins.length) { money(500); toast('Every coin today! +₹500. New ones tomorrow.', 4200); } return; }
     if (what === 'horn') { if (mode === 'map') return; const h = heard(d.x, d.z, d.kind === 'me' ? 1 : .34, 70); if (sound && h[1] > .008) sound.horn(d.kind, h[0], h[1]); }
     else if (what === 'bump') { play('bump', d); V.burst(d.x, .55, d.z, d.what === 'stall' ? [[1, .5, .1], [.3, .8, .3], [1, .85, .3]] : [1, .8, .5], Math.min(22, 4 + d.force * 2 | 0), 2 + d.force * .25, .045); if (touch && navigator.vibrate) try { navigator.vibrate(Math.min(40, 8 + d.force * 3)); } catch (e) { /* not allowed */ } }
     else if (what === 'dodge') { const t = performance.now(); if (d.kind !== 'dog' && t - said > 2600 && Math.random() < .55) { said = t; const b = document.createElement('b'); b.textContent = SHOUTS[spoke++ % SHOUTS.length]; $('talk').replaceChildren(b); bubble = { b, x: d.x, z: d.z, t: 0 }; } }

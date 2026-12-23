@@ -19,7 +19,7 @@
   }, LISTS = { '': ['own', 'own', 'pause', 'purano', 'pause'], christmas: ['jingle', 'jingle', 'pause', 'silent', 'own', 'pause'], newyear: ['purano', 'pause', 'own', 'jingle', 'pause'] };
 
   function create(opt) {
-    var ac = opt && opt.context || null, out, bus, eng, hiss, wet, rain, slide, fair, radio, on = true, shut = false, noise, t0 = 0, S = { list: LISTS[''], song: 0, gear: 0, rpm: 900, beat: 0, next: 0, note: 0, far: 0, tune: 0 };
+    var ac = opt && opt.context || null, out, bus, street, eng, hiss, wet, rain, patter, slide, fair, radio, on = true, shut = false, noise, t0 = 0, S = { list: LISTS[''], song: 0, gear: 0, rpm: 900, beat: 0, next: 0, note: 0, far: 0, tune: 0 };
     function node(kind, set, to) { var n = ac['create' + kind](); for (var k in set) if (n[k] && n[k].setValueAtTime) n[k].value = set[k]; else n[k] = set[k]; if (to) n.connect(to); return n; }
     function gain(v, to) { return node('Gain', { gain: v }, to); }
     function sample(secs, fn) { var b = ac.createBuffer(1, Math.ceil(ac.sampleRate * secs), ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = fn(i / ac.sampleRate, i); return b; }
@@ -31,12 +31,15 @@
       if (ac && out) { if (ac.state !== 'running' && !shut) resume(); return true; }
       try { ac = ac || new (root.AudioContext || root.webkitAudioContext)(); } catch (e) { return false; }
       out = gain(on ? 1 : 0, ac.destination); bus = node('DynamicsCompressor', { threshold: -16, ratio: 5, attack: .004, release: .18 }, out); noise = sample(2.2, function () { return Math.random() * 2 - 1; });
+      street = { g: gain(1, bus) }; street.f = node('BiquadFilter', { type: 'lowpass', frequency: 19000, Q: .4 }, street.g);   // everything outside the taxi comes through here, so that from the driver's seat it can come through glass
       // Four cylinders, none quite the same: sixteen strokes on a loop, sped up and slowed down.
       var amp = [], R = 31; for (var i = 0; i < 16; i++) amp.push(.72 + Math.random() * .28 - (i % 4 === 2 ? .16 : 0)); var stroke = sample(16 / R, function (t) { var n = Math.floor(t * R), u = t * R - n, q = u / R; return amp[n % 16] * (Math.sin(q * 6.283 * 74) * Math.exp(-u * 3.4) * .75 + Math.sin(q * 6.283 * 173 + 1) * Math.exp(-u * 6) * .34 + (Math.random() * 2 - 1) * Math.exp(-u * 9) * .24); });
       eng = { g: gain(0, bus) }; eng.f = node('BiquadFilter', { type: 'lowpass', frequency: 420, Q: .8 }, node('BiquadFilter', { type: 'highpass', frequency: 58, Q: .7 }, eng.g)); eng.s = loop(stroke, eng.f, .86);
-      hiss = { g: gain(0, bus) }; hiss.f = node('BiquadFilter', { type: 'bandpass', frequency: 520, Q: .6 }, hiss.g); loop(noise, hiss.f); wet = gain(0, bus); loop(noise, node('BiquadFilter', { type: 'highpass', frequency: 3400 }, wet), 1.1);
-      slide = { g: gain(0, bus) }; slide.f = node('BiquadFilter', { type: 'bandpass', frequency: 1250, Q: 3.2 }, slide.g); loop(noise, slide.f, .8); rain = gain(0, bus); loop(noise, node('BiquadFilter', { type: 'highpass', frequency: 2500 }, rain), .7);
-      fair = { g: gain(0, bus) }; fair.f = node('BiquadFilter', { type: 'lowpass', frequency: 900 }, fair.g); radio = { g: gain(0, bus) }; var top = node('BiquadFilter', { type: 'lowpass', frequency: 3300 }, radio.g); radio.f = node('BiquadFilter', { type: 'highpass', frequency: 260 }, top); S.next = S.tune = ac.currentTime + .3; t0 = ac.currentTime; return true;
+      hiss = { g: gain(0, street.f) }; hiss.f = node('BiquadFilter', { type: 'bandpass', frequency: 520, Q: .6 }, hiss.g); loop(noise, hiss.f); wet = gain(0, street.f); loop(noise, node('BiquadFilter', { type: 'highpass', frequency: 3400 }, wet), 1.1);
+      slide = { g: gain(0, street.f) }; slide.f = node('BiquadFilter', { type: 'bandpass', frequency: 1250, Q: 3.2 }, slide.g); loop(noise, slide.f, .8); rain = gain(0, street.f); loop(noise, node('BiquadFilter', { type: 'highpass', frequency: 2500 }, rain), .7);
+      // Rain on the tin roof: a hundred and ten drops on a loop, no two alike.
+      var drops = []; for (i = 0; i < 110; i++) drops.push([Math.random() * 3.6, 900 + Math.random() * 1700, .25 + Math.random() * Math.random() * .75]); drops.sort(function (a, b) { return a[0] - b[0]; }); var first = 0; patter = gain(0, bus); loop(sample(3.7, function (t) { while (first < drops.length && t - drops[first][0] > .05) first++; var a = 0; for (var j = first; j < drops.length && drops[j][0] <= t; j++) { var u = t - drops[j][0]; a += Math.sin(u * 6.283 * drops[j][1]) * Math.exp(-u * 150) * drops[j][2]; } return a; }), patter, 1);
+      fair = { g: gain(0, street.f) }; fair.f = node('BiquadFilter', { type: 'lowpass', frequency: 900 }, fair.g); radio = { g: gain(0, bus) }; var top = radio.t = node('BiquadFilter', { type: 'lowpass', frequency: 3300 }, radio.g); radio.f = node('BiquadFilter', { type: 'highpass', frequency: 260 }, top); S.next = S.tune = ac.currentTime + .3; t0 = ac.currentTime; return true;
     }
 
     /* ---------- single sounds ---------- */
@@ -45,7 +48,7 @@
     }
     function puff(o) { var t = o.at || ac.currentTime, g = gain(0, o.out || bus), f = node('BiquadFilter', { type: o.type || 'bandpass', frequency: o.f, Q: o.q || .8 }, g), s = node('BufferSource', { buffer: noise }, f); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v, t + (o.a || .003)); g.gain.exponentialRampToValueAtTime(.0001, t + o.d); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + o.d); s.start(t, Math.random()); s.stop(t + o.d + .02); }
     function bell(f, d, v, at, o) { [[1, 1], [2.01, .5], [2.76, .34], [4.07, .16], [5.43, .09]].forEach(function (p) { tone({ f: f * p[0], d: d / (.6 + p[0] * .4), v: v * p[1], at: at, out: o }); }); }
-    function side(x, v) { var g = gain(v, null); if (ac.createStereoPanner) { var p = node('StereoPanner', { pan: cl(x, -1, 1) }, bus); g.connect(p); } else g.connect(bus); return g; }
+    function side(x, v) { var g = gain(v, null); if (ac.createStereoPanner) { var p = node('StereoPanner', { pan: cl(x, -1, 1) }, street.f); g.connect(p); } else g.connect(street.f); return g; }
     function toot(kind, x, v, held) {
       var h = HORNS[kind] || HORNS.hatch, t = ac.currentTime, o = side(x, v), f = node('BiquadFilter', { type: 'lowpass', frequency: kind === 'auto' ? 3800 : 2300, Q: .5 }, o); function one(at, d) { [h[0], h[1]].forEach(function (q) { if (!q) return; [-3, 4].forEach(function (c) { var g = gain(0, f), s = node('Oscillator', { type: h[3], detune: c }, g); s.frequency.value = q; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.30, at + .012); g.gain.setValueAtTime(.30, at + d - .03); g.gain.linearRampToValueAtTime(0, at + d); s.start(at); s.stop(at + d + .02); }); }); }
       if (kind === 'auto') { one(t, h[2]); one(t + .19, h[2] * 1.4); } else if (kind === 'mini' || kind === 'bus') { one(t, .16); one(t + .22, h[2]); } else one(t, held || h[2] * (.7 + Math.random() * .6));
@@ -86,7 +89,10 @@
       set(eng.s.playbackRate, S.rpm / 60 * 2 / 31, .04); set(eng.f.frequency, 300 + S.rpm * .22 + (s.gas || 0) * 380); set(eng.g.gain, live * (.13 + (s.gas || 0) * (.17 - v * .0035) + v * .001) * (S.lull > 0 ? .45 : 1), .06);
       set(hiss.g.gain, live * cl(v / 26, 0, 1) * (s.rough ? .20 : .09)); set(hiss.f.frequency, (s.rough ? 240 : 380) + v * 26); set(wet.gain, live * cl(v / 24, 0, 1) * .032); set(slide.g.gain, live * cl(((s.slip || 0) - 1.6) / 6, 0, 1) * .24, .05); set(rain.gain, (s.rain || 0) * .022, .4);
       var near = cl(1 - (s.fair === undefined ? 999 : s.fair) / 130, 0, 1); set(fair.g.gain, near * near * .5, .3); set(fair.f.frequency, 380 + near * near * 5200, .3); if (near > 0) dhak(); else S.next = ac.currentTime + .1;
-      if (s.party) S.list = LISTS[s.party]; set(radio.g.gain, live && s.radio ? .36 * (1 - near * .8) : 0, .6); if (live && s.radio) song(); else S.tune = ac.currentTime + .1;
+      if (s.party) S.list = LISTS[s.party]; set(radio.g.gain, live && s.radio ? (s.cab ? .50 : .36) * (1 - near * .8) : 0, .6); if (live && s.radio) song(); else S.tune = ac.currentTime + .1;
+      // With the windows up the street goes dull, the radio opens out, rain drums on the roof and the wipers knock at each end.
+      var shutIn = s.cab ? 1 : 0; if (S.cab !== shutIn) { S.cab = shutIn; set(street.f.frequency, shutIn ? 950 : 19000, .10); set(street.g.gain, shutIn ? .82 : 1, .10); set(radio.t.frequency, shutIn ? 5600 : 3300, .10); set(radio.f.frequency, shutIn ? 150 : 260, .10); } set(patter.gain, shutIn * (s.rain || 0) * .085, .25);
+      if (shutIn && s.wipe && s.wipe !== S.wipe) { puff({ type: 'lowpass', f: 520, to: 190, d: .30, a: .05, v: .045 }); tone({ f: 104, to: 66, d: .07, v: .075 }); } S.wipe = s.wipe;
       // Somebody is always hooting somewhere.
       S.far -= dt; if (S.far < 0 && s.city) { S.far = 2.5 + Math.random() * 6; toot(['amby', 'hatch', 'auto', 'bus'][Math.floor(Math.random() * 4)], Math.random() * 2 - 1, .016 + Math.random() * .02); }
     }
