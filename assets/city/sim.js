@@ -269,15 +269,34 @@
       var most = Math.min(3.4, Math.abs(T.v) * .30) * dt; a.off = (a.off || 0) + cl(aim - (a.off || 0), -most, most); return a.off;
     }
     // How far the taxi can follow its line, `side` metres to the right of it, before it touches somebody, and who that is.
+    // Whoever is crossing counts where they will be by the time the taxi gets there, not where they are now.
     function open(list, l, k, side) {
-      var i = Math.min(l.length - 2, k), sx, sz, n, near = list.filter(function (c) { return Math.hypot(c.x - T.x, c.z - T.z) < 23 + c.l / 2; }).map(function (c) { return [c, Math.sin(c.h), Math.cos(c.h), c.l / 2 - c.wd / 2, c.wd * .48 + WIDE + .16]; }); if (!near.length) return [99];
+      var i = Math.min(l.length - 2, k), sx, sz, n, near = list.filter(function (c) { return Math.hypot(c.x - T.x, c.z - T.z) < 23 + c.l / 2; }).map(function (c) { return [c, Math.sin(c.h), Math.cos(c.h), c.l / 2 - c.wd / 2, c.wd * .48 + WIDE + .16]; }), pace = Math.max(4, Math.abs(T.v)); if (!near.length) return [99];
       function leg() { sx = l[i + 1][0] - l[i][0]; sz = l[i + 1][1] - l[i][1]; n = Math.hypot(sx, sz) || .01; sx /= n; sz /= n; } leg();
       var u = (T.x - l[i][0]) * sx + (T.z - l[i][1]) * sz + HULL[0], r0 = (T.x - l[i][0]) * sz - (T.z - l[i][1]) * sx;
       for (var d = 0; d < 22; d += .8, u += .8) {
         while (u > n && i + 2 < l.length) { u -= n; i++; leg(); } var r = mix(r0, side, Math.min(1, d / 8)), x = l[i][0] + sx * u + sz * r, z = l[i][1] + sz * u - sx * r;
-        for (var j = 0; j < near.length; j++) { var c = near[j], dx = x - c[0].x, dz = z - c[0].z, f = dx * c[1] + dz * c[2]; if (Math.hypot(f - cl(f, -c[3], c[3]), dx * c[2] - dz * c[1]) < c[4]) return [d, c[0]]; }
+        for (var j = 0; j < near.length; j++) {
+          var c = near[j], o = c[0], crossing = o.track && o.v > 1 && Math.abs(c[1] * sz - c[2] * sx) > .6, a = crossing ? Math.floor(d / pace * 2) : 0;
+          for (var e = 0; e < (crossing ? 2 : 1); e++) { var q = crossing ? soon(o, a + e) : o, qs = crossing ? q.s : c[1], qk = crossing ? q.k : c[2], dx = x - q.x, dz = z - q.z, f = dx * qs + dz * qk; if (Math.hypot(f - cl(f, -c[3], c[3]), dx * qk - dz * qs) < c[4]) return [d, o]; }
+        }
       }
       return [99];
+    }
+    // Rolling on at walking pace with the wheel held so (-1 to 1): how many metres before the taxi touches a parked car, a post or a wall. Looks six metres ahead.
+    function creep(wheel) {
+      var x = T.x, z = T.z, h = T.h, st = T.steer, near = parked.filter(function (c) { return Math.hypot(c.x - x, c.z - z) < 11; });
+      for (var d = 0; d < 6; d += .3) {
+        st += (wheel * .6 - st) * .45; h += .3 / BASE * Math.tan(st); x += Math.sin(h) * .3; z += Math.cos(h) * .3;
+        for (var j = 0; j < 3; j++) { var hx = x + Math.sin(h) * HULL[j], hz = z + Math.cos(h) * HULL[j]; if (!free(hx, hz, WIDE) || near.some(function (c) { var s = Math.sin(c.h), k = Math.cos(c.h), dx = hx - c.x, dz = hz - c.z, f = dx * s + dz * k, e = c.l / 2 - c.wd * .45; return Math.hypot(f - cl(f, -e, e), dx * k - dz * s) < c.wd / 2 + WIDE + .05; })) return d; }
+      }
+      return 99;
+    }
+    // Where a car will be so many half seconds from now if it keeps going as it is. Worked out once a frame.
+    function soon(c, n) {
+      if (c.soonAt !== W.t) { c.soonAt = W.t; c.soon = []; } if (c.soon[n]) return c.soon[n];
+      var g = c.kind === 'tram' ? 3.9 : c.l * .30, s = c.s + c.v * n * .5; c.track.at(s + g, A); c.track.at(s - g, B); var h = Math.atan2(A[0] - B[0], A[1] - B[1]), o = c.out || 0;
+      return c.soon[n] = { x: (A[0] + B[0]) / 2 + c.ox + Math.cos(h) * o, z: (A[1] + B[1]) / 2 + c.oz - Math.sin(h) * o, s: Math.sin(h), k: Math.cos(h) };
     }
     // The few metres of road the taxi needs next: along its line, or all round it while it turns on the spot.
     function ahead(l, k, round) {
@@ -289,7 +308,7 @@
       if (p[1] > 14 && !a.back) { l = a.line = route(T.x, T.z, a.x, a.z, T.h); a.k = 0; a.best = 1e9; }
       // Held up for half a second, the taxi is let through. If it still gets no nearer, it slips past the cars around it rather than keep anybody waiting.
       a.wait = cl((a.wait || 0) + (Math.abs(T.v) < 2.6 ? dt : -dt * .5), 0, 2); a.claim = a.wait > .5 ? ahead(l, a.k, a.way) : null;
-      var rest = (l.length - 1 - a.k) * 3.5; if (!(rest > a.best - 3)) { a.best = rest; a.idle = 0; } else a.idle = (a.idle || 0) + dt * (a.way ? .5 : 1); if (a.idle > 4.4) { a.idle = 0; W.slip = 3; }
+      var rest = (l.length - 1 - a.k) * 3.5; if (!(rest > a.best - 3)) { a.best = rest; a.idle = 0; } else a.idle = (a.idle || 0) + dt * (a.way ? .5 : 1); if (a.idle > 4.4 && Math.abs(T.v) < 2.4) { a.idle = 0; W.slip = 3; }
       var far = 4.2 + Math.abs(T.v) * .52, i = a.k, d = 0; while (i + 1 < l.length && d < far) { d += Math.hypot(l[i + 1][0] - l[i][0], l[i + 1][1] - l[i][1]); i++; } var bends = curve(l, a.k), by1 = past(a, l, bends[1], dt), near = skirt(), side = near[1] + by1, gx = l[i][0] + Math.cos(T.h) * side, gz = l[i][1] - Math.sin(T.h) * side, ang = turn(Math.atan2(gx - T.x, gz - T.z) - T.h), dist = Math.max(2, Math.hypot(gx - T.x, gz - T.z)), steer = Math.atan(2 * BASE * Math.sin(ang) / dist);
       // Facing the wrong way: turn on the spot, forwards and backwards, as a driver does in a lane.
       if (Math.abs(ang) > (a.way ? .8 : 1.05)) {
@@ -298,7 +317,10 @@
       } else a.way = a.rev = 0; var lock = lockAt(T.v); I.turn = cl(steer / lock * 1.15, -1, 1);
       var left = end + Math.max(0, (l.length - 1 - a.k) * 3.4 - end) * .5, want = Math.min(bends[0], Math.sqrt(2 * 6 * Math.max(.2, left - 2.4)), Math.abs(ang) > .8 ? 3.4 : Math.abs(ang) > .5 ? 5.2 : Math.abs(ang) > .32 ? 7.2 : 99);
       var on = l[Math.min(l.length - 1, a.k + 1)], was = l[Math.max(0, Math.min(l.length - 1, a.k + 1) - 1)], skew = Math.abs(turn(Math.atan2(on[0] - was[0], on[1] - was[1]) - T.h)); if (skew > .4) want = Math.min(want, 5.4);
-      var road = W.slip > 0 || a.way ? [99] : open(cars.concat(trams), l, a.k, side), gap = a.way ? 99 : skew > .3 ? open(parked, l, a.k, side)[0] : near[0], block = Math.min(road[0], gap); a.horn = Math.max(0, (a.horn || 0) - dt); if (block < 21) want = Math.min(want, Math.max(0, (block - 1.2) * .87));
+      var road = W.slip > 0 || a.way ? [99] : open(cars.concat(trams), l, a.k, side), gap = a.way ? 99 : skew > .3 ? open(parked, l, a.k, side)[0] : near[0], block;
+      // Close to a parked car, the wheel is turned as far as it takes to squeeze by.
+      if (gap < 5 && Math.abs(T.v) < 6) { var best = creep(I.turn), as = I.turn; if (best < 6) [1, -1, .5, -.5].forEach(function (w) { var m = creep(w) - Math.abs(w - as) * .3; if (m > best) { best = m; I.turn = w; } }); gap = best > 6 ? 99 : best + 1.2; want = Math.min(want, 4.4); }
+      block = Math.min(road[0], gap); a.horn = Math.max(0, (a.horn || 0) - dt); if (block < 21) want = Math.min(want, Math.max(0, (block - 1.2) * .87));
       if (Math.abs(T.v) < .5) a.stuck += dt * (want > 1 || gap < 4 ? 1 : .8); else { a.stuck = Math.max(0, a.stuck - dt); if (T.v > 7) a.tries = 0; }
       // Somebody in the way: a blast on the horn. Two noses against each other: the taxi backs off and lets the other one out.
       if (a.stuck > .7 && road[1] && !a.horn) { a.horn = 5; emit('horn', { x: T.x, z: T.z, kind: 'me' }); }
