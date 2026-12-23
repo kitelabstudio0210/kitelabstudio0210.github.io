@@ -14,7 +14,7 @@ const server = http.createServer((q, r) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
 }).listen(0, async () => {
   fs.mkdirSync(OUT, { recursive: true }); const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const todo = SHOTS.filter(s => !ONLY || s[0] === ONLY), one = async ([name, width, height, scale, touch, day]) => {
+  const todo = SHOTS.filter(s => !ONLY || s[0].includes(ONLY)), one = async ([name, width, height, scale, touch, day]) => {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: touch, hasTouch: touch }), page = await ctx.newPage(); page.on('pageerror', e => console.log(name, e.message));
     // Best quality, software drawing allowed, and a clock that only moves when it is told to.
     await page.addInitScript(() => {

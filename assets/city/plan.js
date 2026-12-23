@@ -301,7 +301,7 @@
       [-67.65, -82.35].forEach(function (z, s) { [[25, 48.75], [48.75, 72.5], [97.5, 125], [125, 152.5]].forEach(function (e, i) { var l = { x0: e[0], x1: e[1], z: z, y: 5.15, sag: .95, hue: i * 2 + s, stars: [] }; for (var j = i === 1 ? 1 : 0; j < 5; j++) { var t = (j + .5) / 5, x = e[0] + (e[1] - e[0]) * t; l.stars.push([x, l.y - l.sag * (1 - Math.pow(2 * t - 1, 2)), (l.hue + j) % 5]); P.lights.push({ x: x, y: 3.7, z: z, c: PAPER[(l.hue + j) % 5], k: 2.2, r: 9 }); } P.strands.push(l); }); });
     }
     [[57.6, -67.0, 0, -1], [106, -83.0, 0, 1], [61, 13.2, 0, -1], [-2.4, -36.6, 1, 0], [-61, -153.4, 0, -1]].forEach(function (s) { prop('balloons', s[0], s[1], s[2], s[3], .8, .8, { caps: !!P.party }); P.lights.push({ x: s[0] + s[2] * 1.2, y: 3.2, z: s[1] + s[3] * 1.2, c: WARM, k: 1.6, r: 8 }); });
-    var PLIGHT = { title: Y, fare: Y, fish: C, peacock: G, lotus: R, train: B, kites: R, christmas: R, newyear: Y };
+    var PLIGHT = { title: Y, fare: Y, fish: C, peacock: G, lotus: R, train: B, kites: R, christmas: Y, newyear: Y };   // the greeting is in white and yellow bulbs
     P.panels.forEach(function (p) { var c = PLIGHT[p.art]; [-6, 0, 6].forEach(function (u) { [-1, 1].forEach(function (s) { P.lights.push({ x: p.x + (p.v ? u : s * 1.2), y: 8.6, z: p.z + (p.v ? s * 1.2 : u), c: c, k: p.art === 'title' ? 13 : 9, r: 26 }); }); }); [-1, 1].forEach(function (s) { var d = s * (p.half - 1.5); P.solid.push({ x: p.x + (p.v ? d : 0), z: p.z + (p.v ? 0 : d), r: .5, t: 2 }); }); });
 
     /* ---------- light from shops, signs and garlands ---------- */
