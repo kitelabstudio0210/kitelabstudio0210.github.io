@@ -15,7 +15,8 @@ function go(){
  function line(pts,w,col){a.strokeStyle=col;a.lineWidth=w;a.lineJoin='round';a.lineCap='round';a.beginPath();pts.forEach((p,i)=>i?a.lineTo(p[0],p[1]):a.moveTo(p[0],p[1]));a.stroke()}
  function text(s,x,y,size,col,max,font='Anek',w=800){a.save();a.translate(x,y);a.scale(1,-1);a.fillStyle=col;a.font=`${w} 100px ${font}`;a.textAlign='center';a.textBaseline='alphabetic';const z=size/100,m=a.measureText(s),W=m.width*z,go=c=>{if(max&&W>max)c.scale(max/W,1);c.scale(z,z);c.fillText(s,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)};if(own){k.save();k.translate(x,y);k.scale(1,-1);k.font=a.font;k.textAlign='center';k.textBaseline='alphabetic';k.fillStyle=MASK.o;go(k);k.restore()}go(a);a.restore()}
  const GL='#0a0e14',TAIL='#ff1a22',HEAD='#fff2cf',AMB='#ff8a14',CH='#e4e7eb',BLUE='#1a4aa6',SEAM='rgba(38,18,0,.80)';
- const wear=(w,h,n)=>{for(let i=0;i<n;i++){const x=R()*w,y=R()*h*.55,l=.03+R()*.14;a.strokeStyle=`rgba(40,22,8,${.05+R()*.16})`;a.lineWidth=.003+R()*.006;a.beginPath();a.moveTo(x,y);a.lineTo(x+l,y+(R()-.5)*.02);a.stroke()}};
+ // Years of narrow lanes: hairline scrapes low down, never straight dashes you could count.
+ const wear=(w,h,n)=>{for(let i=0;i<n;i++){const x=R()*w,y=.30+R()*R()*h*.36,l=.02+R()*.10,b=(R()-.5)*.03;a.strokeStyle=`rgba(40,22,8,${.04+R()*.09})`;a.lineWidth=.0012+R()*.0022;a.beginPath();a.moveTo(x,y);a.quadraticCurveTo(x+l*.5,y+b,x+l,y+(R()-.5)*.03);a.stroke()}};
 
  /* the Ambassador taxi */
  own=true;let C=CELLS.amby;const Z=z=>z+C.l/2;
@@ -24,11 +25,11 @@ function go(){
   shape(BLUE,'o',c=>{c.moveTo(.16,.60);c.lineTo(4.16,.60);c.lineTo(4.10,.672);c.lineTo(.20,.672)});line([[.17,.592],[4.15,.592]],.006,'rgba(255,255,255,.75)');line([[.20,.682],[4.10,.682]],.006,'rgba(255,255,255,.75)');
   [.66,-.14,-.94].forEach((d,i)=>{const x=Z(d);a.strokeStyle=SEAM;a.lineWidth=.013;a.beginPath();a.moveTo(x,1.02);a.lineTo(x,i===2?.80:.36);if(i===2)a.quadraticCurveTo(x+.02,.62,x+.16,.48);a.stroke()});line([[Z(-.78),.36],[Z(.66),.36]],.013,SEAM);
   [[-.10],[-.92]].forEach(d=>rr(Z(d[0])-.09,.838,.18,.05,.02,'#1a1206'));
-  [1.27,-1.21].forEach(z=>{disc(Z(z),.305,.390,'#7d4a00');disc(Z(z),.305,.382,'#ffcf4a');disc(Z(z),.305,.369,'#080706')});line([[Z(-1.05),1.0],[Z(1.05),1.0]],.016,'#f4f4f4');[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:'#eceef0';c.lineWidth=.020;c.beginPath();c.moveTo(Z(-1.2),.998);c.lineTo(Z(1.0),.998);c.stroke()});
+  [1.27,-1.21].forEach(z=>{disc(Z(z),.305,.390,'#7d4a00');disc(Z(z),.305,.382,'#ffcf4a');disc(Z(z),.305,.369,'#080706')});[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:'#eceef0';c.lineWidth=.020;c.lineCap='round';c.beginPath();c.moveTo(Z(-1.2),.998);c.lineTo(Z(.80),.998);c.stroke();c.lineCap='butt'});
   // Side windows, each with its bright bead: rear quarter, back door, front door, quarter light.
   const win=path=>{shape(GL,'g',path);[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:CH;c.lineWidth=.020;c.beginPath();path(c);c.closePath();c.stroke()})};
-  win(c=>{c.moveTo(Z(.80),1.045);c.lineTo(Z(.42),1.045);c.lineTo(Z(.42),1.425);c.quadraticCurveTo(Z(.60),1.33,Z(.80),1.045)});
-  win(c=>{c.moveTo(Z(.37),1.045);c.lineTo(Z(-.10),1.045);c.lineTo(Z(-.10),1.475);c.lineTo(Z(.20),1.475);c.quadraticCurveTo(Z(.33),1.465,Z(.37),1.44)});
+  win(c=>{c.moveTo(Z(.795),1.045);c.lineTo(Z(.42),1.045);c.lineTo(Z(.42),1.383)});
+  win(c=>{c.moveTo(Z(.37),1.045);c.lineTo(Z(-.10),1.045);c.lineTo(Z(-.10),1.475);c.lineTo(Z(.18),1.475);c.quadraticCurveTo(Z(.30),1.462,Z(.37),1.405)});
   win(c=>{c.moveTo(Z(-.18),1.045);c.lineTo(Z(-.84),1.045);c.quadraticCurveTo(Z(-.88),1.40,Z(-.70),1.465);c.lineTo(Z(-.18),1.475)});
   win(c=>{c.moveTo(Z(-.93),1.045);c.lineTo(Z(-1.20),1.045);c.quadraticCurveTo(Z(-1.12),1.30,Z(-.86),1.425)});
  });
@@ -37,7 +38,7 @@ function go(){
   const rear=c=>{c.moveTo(o-.545,1.105);c.quadraticCurveTo(o,1.045,o+.545,1.105);c.quadraticCurveTo(o+.545,1.40,o+.40,1.455);c.quadraticCurveTo(o,1.515,o-.40,1.455);c.quadraticCurveTo(o-.545,1.40,o-.545,1.105)};
   shape(GL,'g',rear);[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:'#f0f2f4';c.lineWidth=.026;c.beginPath();rear(c);c.closePath();c.stroke()});
   // A thin sun strip across the top of the back window, and the studio's name low on the glass, clear of the heads inside.
-  a.save();k.save();a.beginPath();rear(a);a.clip();k.beginPath();rear(k);k.clip();rr(o-.6,1.448,1.2,.2,0,'#a01019','o');rr(o-.6,1.440,1.2,.009,0,'#ffd36a','o');a.restore();k.restore();text('কাইট ল্যাব',o,1.150,.070,'#ffe9b0',.6,'Atma',700);
+  a.save();k.save();a.beginPath();rear(a);a.clip();k.beginPath();rear(k);k.clip();rr(o-.6,1.448,1.2,.2,0,'#a01019','o');rr(o-.6,1.440,1.2,.009,0,'#ffd36a','o');a.restore();k.restore();text('কাইট ল্যাব',o,1.150,.086,'#fff0c4',.62,'Atma',700);
   // Boot lid, badge, the words every Calcutta taxi carries.
   a.strokeStyle=SEAM;a.lineWidth=.014;a.beginPath();a.moveTo(o-.45,.50);a.quadraticCurveTo(o-.52,.90,o-.42,.985);a.lineTo(o+.42,.985);a.quadraticCurveTo(o+.52,.90,o+.45,.50);a.stroke();
   text('NO REFUSAL',o,.795,.092,BLUE,.60);[a,k].forEach((c,i)=>{c.fillStyle=i?MASK.c:CH;c.beginPath();c.roundRect(o+.27,.70,.13,.016,.008);c.fill()});text('Ambassador',o-.345,.705,.05,'#2a1c0a',.17,'Galada',400);

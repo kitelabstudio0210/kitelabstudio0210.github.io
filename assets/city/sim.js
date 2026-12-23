@@ -13,13 +13,13 @@
   var HULL = [1.32, 0, -1.32], WIDE = .84, BASE = 2.46;
 
   // Who is waiting, what they wear and what they say. to: a place, or one of SPOTS. The first five lead to the games and the studio.
-  // say: more of it on the way, at a place [x, z, how near] or once so much of the ride is done [0 to 1].
+  // say: more of it on the way, at a place [x, z, how near, what, what instead if the taxi does not pass there] or once so much of the ride is done [0 to 1, what].
   // a, b, c, d: shirt, legs, skin, second cloth. look: see dress() below.
   var FAIR = [.42, .235, .135], WHEAT = [.36, .19, .10], BROWN = [.27, .135, .068], DARK = [.19, .092, .046], CREAM = [.64, .60, .50], BLACK = [.022, .022, .028], GOLD = [.60, .42, .06];
   var RIDERS = [
     { who: 'Harun-da', kind: 'man', size: .99, a: [.60, .60, .57], b: [.09, .07, .05], c: BROWN, d: [.17, .02, .03], look: 4 + 128, to: 'last-fare', ask: 'My taxi died. Take me to the rank, I owe the city one more fare.', bye: 'Take mine out if you want. Mind the clutch.' },
     { who: 'Mishti', kind: 'miss', size: .88, a: [.60, .04, .17], b: BLACK, c: WHEAT, d: [.62, .42, .05], to: 'hue-drift', ask: 'The big wheel, please. Quick, before my mother calls.', say: [[8, -76, 16, 'There! I can see it turning from here!']], bye: 'Three rounds, then I am going home. Maybe four.' },
-    { who: 'Captain Bose', kind: 'man', size: 1.02, a: CREAM, b: [.03, .04, .09], c: BROWN, d: [.02, .035, .11], look: 16 + 4 + 128, to: 'arrow-bay', ask: 'The pier. My barge is stuck behind eleven others.', say: [[-39, -36, 9, 'Across the Maidan? Good. I never trusted roads.'], [-127, -43, 10, 'There she is, Howrah Bridge. Not one nut or bolt in her.']], bye: 'Come aboard if you like moving crates.' },
+    { who: 'Captain Bose', kind: 'man', size: 1.02, a: CREAM, b: [.03, .04, .09], c: BROWN, d: [.02, .035, .11], look: 16 + 4 + 128, to: 'arrow-bay', ask: 'The pier. My barge is stuck behind eleven others.', say: [[-39, -36, 9, 'Across the Maidan? Good. I never trusted roads.', 'By road, then. I steer eleven barges and trust none of it.'], [-127, -43, 10, 'There she is, Howrah Bridge. Not one nut or bolt in her.']], bye: 'Come aboard if you like moving crates.' },
     { who: 'Tuku', kind: 'bag', size: .76, a: [.05, .22, .52], b: [.10, .08, .055], c: BROWN, d: [.60, .20, .02], to: 'kites', ask: 'College Street! The kite shop shuts at one.', say: [[.26, 'My record is nine kites in one evening.'], [.62, 'Ten, if the pigeon counts.']], bye: 'Cut any kite you see. That is the rule.' },
     { who: 'Mr Dutta', kind: 'kurta', size: .95, a: [.50, .44, .30], b: CREAM, c: WHEAT, d: [.24, .055, .04], look: 4 + 8 + 16 + 64 + 1024, to: 'studio', ask: 'My clock shop needs a website. Rohan builds them, end of Park Street.', say: [[.24, 'My nephew made the last one. It plays music and nobody can stop it.'], [.62, 'It still says Happy New Year 2019.']], bye: 'The house with the kite on the roof. Go in, he is always up.' }
   ];
@@ -201,9 +201,16 @@
     function round2(l) { for (var n = 0; n < 2; n++) { var o = [l[0]]; for (var i = 0; i + 1 < l.length; i++) { var a = l[i], b = l[i + 1]; o.push([mix(a[0], b[0], .25), mix(a[1], b[1], .25)], [mix(a[0], b[0], .75), mix(a[1], b[1], .75)]); } o.push(l[l.length - 1]); l = o; } return l; }
     // A line of points no more than four metres apart, and how long it is.
     function lay(out) { var line = [out[0]], tot = 0; for (var i = 1; i < out.length; i++) { var m = line[line.length - 1], e = Math.hypot(out[i][0] - m[0], out[i][1] - m[1]); if (e < .8) continue; var cuts = Math.ceil(e / 4); for (var j = 1; j <= cuts; j++) line.push([m[0] + (out[i][0] - m[0]) * j / cuts, m[1] + (out[i][1] - m[1]) * j / cuts]); tot += e; } line.len = tot; return line; }
+    // From the far side of the Maidan the way through the fair counts too, if it is shorter.
     function route(x0, z0, x1, z1, h) {
-      if (lane(x0, z0) && x1 < M.x0) return lay([[x0, z0]].concat(round2(ACROSS.concat(TO)).filter(function (p) { return p[0] < x0 - 1.5; }), route(TO[2][0], TO[2][1], x1, z1)));
-      if (lane(x1, z1) && x0 < M.x0 && Math.abs(z0 - WH.z) < 70) return lay(route(x0, z0, FRO[2][0], FRO[2][1], h).concat(round2(ACROSS.concat(FRO)).reverse().filter(function (p) { return p[0] < x1 - 1.5; }), [[x1, z1]]));
+      var road = roads(x0, z0, x1, z1, h), gate = [M.x1 - 8, WH.z], way = null; if (Math.max(Math.abs(z0 - WH.z), Math.abs(z1 - WH.z)) > 150) return road;
+      if (x0 > M.x1 && x1 < M.x0) way = lay(roads(x0, z0, gate[0], gate[1], h).concat(round2(ACROSS.concat(TO)), roads(TO[2][0], TO[2][1], x1, z1)));
+      else if (x0 < M.x0 && x1 > M.x1) way = lay(roads(x0, z0, FRO[2][0], FRO[2][1], h).concat(round2(ACROSS.concat(FRO)).reverse(), roads(gate[0], gate[1], x1, z1)));
+      return way && way.len < road.len * .85 ? way : road;
+    }
+    function roads(x0, z0, x1, z1, h) {
+      if (lane(x0, z0) && x1 < M.x0) return lay([[x0, z0]].concat(round2(ACROSS.concat(TO)).filter(function (p) { return p[0] < x0 - 1.5; }), roads(TO[2][0], TO[2][1], x1, z1)));
+      if (lane(x1, z1) && x0 < M.x0 && Math.abs(z0 - WH.z) < 70) return lay(roads(x0, z0, FRO[2][0], FRO[2][1], h).concat(round2(ACROSS.concat(FRO)).reverse().filter(function (p) { return p[0] < x1 - 1.5; }), [[x1, z1]]));
       var S = onto(x0, z0), E = onto(x1, z1), pts = [[S.x, S.z, S.e.road]], i; function back(nx, nz) { if (h === undefined) return 0; var dx = nx - x0, dz = nz - z0, l = Math.hypot(dx, dz); return l > 6 && (dx * Math.sin(h) + dz * Math.cos(h)) / l < -.3 ? 46 : 0; }
       if (S.e === E.e) pts.push([E.x, E.z, E.e.road]); else {
         var D = P.nodes.map(function () { return 1e9; }), from = [], done = []; D[S.e.a.i] = S.t * S.e.d + back(S.e.a.x, S.e.a.z); D[S.e.b.i] = (1 - S.t) * S.e.d + back(S.e.b.x, S.e.b.z);
@@ -271,7 +278,10 @@
     }
 
     /* ---------- passengers ---------- */
-    var story = opt.story || 0, KERB = []; // spots on the pavement where somebody can stand and wave
+    // met: which of the five in RIDERS have had their ride. The rest come in order, but a new evening should open with a short ride,
+    // so whoever comes back after the big wheel meets Mr Dutta first: the studio is at the end of this very street.
+    var met = (opt.met || []).slice(), todo = RIDERS.map(function (R, i) { return i; }).filter(function (i) { return met.indexOf(i) < 0; }), story = met.length, KERB = []; // KERB: spots on the pavement where somebody can stand and wave
+    if (story && todo[0] > 1 && todo.indexOf(4) > 0) todo.unshift(todo.splice(todo.indexOf(4), 1)[0]);
     P.roads.forEach(function (q) { if (q.id === 'lane' || q.id === 'strand') return; for (var u = q.from + 22; u < q.to - 18; u += 9) [-1, 1].forEach(function (s) { var x = q.v ? q.at + s * (q.hw + .75) : u, z = q.v ? u : q.at + s * (q.hw + .75); if (x > -118 && P.nodes.every(function (n) { return Math.hypot(n.x - x, n.z - z) > 17; }) && free(x, z, .5) && height(x, z) > 0 && P.cars.every(function (c) { return Math.hypot(c.x - x, c.z - z) > 4.2; })) KERB.push({ x: x, z: z, h: Math.atan2(q.v ? -s : 0, q.v ? 0 : -s) }); }); });
     // Where a taxi going past makes a picture, which way it has to be heading, and how far up to tip the camera: the wheel, Howrah Bridge and the two ends of Park Street behind it.
     var SIGHTS = [[-74, -45, -Math.PI / 2, .16], [-104, 78.7, Math.PI / 2, .13], [40, -78.1, -Math.PI / 2, .16], [98, -71.9, Math.PI / 2, .13]];
@@ -279,13 +289,13 @@
     var STEP = [-1.36, -.76], SEAT = [-.30, -.80, .61];   // where they stand to get in and where they sit, in the taxi's own axes: x to the right, z forward
     function by(x, z) { var s = Math.sin(T.h), c = Math.cos(T.h); return [T.x + c * x + s * z, T.z - s * x + c * z]; }
     function ease(a, b, v) { v = cl((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
-    function wait(R, k) { var q = person(R.kind, k.x, k.z, k.h); q.y = height(k.x, k.z); q.size = R.size || 1; q.look = R.look || 0; ['a', 'b', 'c', 'd'].forEach(function (n) { q[n] = R[n] || q[n]; }); q.who = R.who; q.ask = R.ask; q.bye = R.bye; q.say = R.say; q.to = R.to; q.kerb = k; q.wave = 1; q.kit = R.kit; q.story = !!R.key; W.waiting.push(q); return q; }
+    function wait(R, k) { var q = person(R.kind, k.x, k.z, k.h); q.y = height(k.x, k.z); q.size = R.size || 1; q.look = R.look || 0; ['a', 'b', 'c', 'd'].forEach(function (n) { q[n] = R[n] || q[n]; }); q.who = R.who; q.ask = R.ask; q.bye = R.bye; q.say = R.say; q.to = R.to; q.kerb = k; q.wave = 1; q.kit = R.kit; q.story = !!R.key; q.i = R.i; W.waiting.push(q); return q; }
     function places(x, z, lo, hi) { return KERB.filter(function (k) { var d = Math.hypot(k.x - x, k.z - z); return d > lo && d < hi && W.waiting.every(function (w) { return Math.hypot(w.x - k.x, w.z - k.z) > 20; }); }); }
-    function other(k) { for (var n = 0; n < 40; n++) { var R = Object.assign({}, P.party && rand() < .5 ? pick(FEAST[P.party]) : pick(MORE)); if (!W.waiting.some(function (w) { return w.who === R.who; }) && !(W.fare && W.fare.who === R.who) && R.who !== W.lastWho) break; } var far = Object.keys(SPOTS).filter(function (s) { return Math.hypot(SPOTS[s].x - k.x, SPOTS[s].z - k.z) > 90; }); R.to = pick(far); return R; }
+    function other(k, short) { for (var n = 0; n < 40; n++) { var R = Object.assign({}, P.party && rand() < .5 ? pick(FEAST[P.party]) : pick(MORE)); if (!W.waiting.some(function (w) { return w.who === R.who; }) && !(W.fare && W.fare.who === R.who) && R.who !== W.lastWho) break; } var far = Object.keys(SPOTS).filter(function (s) { var d = Math.hypot(SPOTS[s].x - k.x, SPOTS[s].z - k.z); return d > 90 && !(short && d > 170); }); R.to = pick(far); return R; }
     // Keeps four people waiting about the city, one of them the next in the story. At the very start that one stands by the taxi.
     function call(first) {
-      if (first) { var d = by(-2.05, -1.25), R0 = story < RIDERS.length ? Object.assign({ key: 1 }, RIDERS[story]) : other({ x: T.x, z: T.z }); wait(R0, { x: d[0], z: d[1], h: T.h + .9 }).still = true; }
-      while (W.waiting.length < 4) { var led = W.waiting.some(function (w) { return w.story; }) || W.fare && W.fare.story, R, k; if (!led && story < RIDERS.length) { R = Object.assign({ key: 1 }, RIDERS[story]); var ahead = places(T.x, T.z, 30, 110); k = ahead.length ? pick(ahead) : pick(KERB); } else { var ks = places(T.x, T.z, 45, 400); if (!ks.length) return; k = pick(ks); R = other(k); } wait(R, k); }
+      if (first) { var d = by(-2.05, -1.25), R0 = todo.length ? Object.assign({ key: 1, i: todo[0] }, RIDERS[todo[0]]) : other({ x: T.x, z: T.z }, true); wait(R0, { x: d[0], z: d[1], h: T.h + .9 }).still = true; }
+      while (W.waiting.length < 4) { var led = W.waiting.some(function (w) { return w.story; }) || W.fare && W.fare.story, R, k; if (!led && todo.length) { R = Object.assign({ key: 1, i: todo[0] }, RIDERS[todo[0]]); var ahead = places(T.x, T.z, 30, 110); k = ahead.length ? pick(ahead) : pick(KERB); } else { var ks = places(T.x, T.z, 45, 400); if (!ks.length) return; k = pick(ks); R = other(k); } wait(R, k); }
     }
     // The next passenger does not wait to be found: they come over to the taxi. close: they are nearly there already.
     W.come = function (close) {
@@ -310,14 +320,14 @@
         f.t += dt; f.up = 0; if (!f.in) {
           var dx = D[0] - f.x, dz = D[1] - f.z, d = Math.hypot(dx, dz) || .001; if (Math.abs(T.v) > 3.5) { f.state = ''; f.kerb = { x: f.x, z: f.z }; W.fare = null; T.want = 0; W.waiting.push(f); return; }
           f.go = d > .2 ? 1 : .3; f.phase += dt * 8.4; f.h += turn(Math.atan2(dx, dz) - f.h) * Math.min(1, dt * 9); var k = Math.min(1, dt * 3.1 / d); f.x += dx * k; f.z += dz * k; f.y = height(f.x, f.z); if (d < 1.7 && !T.want) { T.want = 1; emit('latch', f); } if (d < .10 && T.door > .55 || f.t > 9) f.in = .001;
-        } else { f.in += dt / .86; pose(f, f.in); T.load = ease(.35, .8, f.in); if (f.in > .82 && T.want) T.want = 0; if (f.in >= 1 && T.door < .04) { f.sit = f.lean = 0; f.state = 'ride'; f.t = 0; f.spot = SPOTS[f.to]; f.line = route(T.x, T.z, f.spot.x, f.spot.z, T.h); f.k = 0; f.far = f.line.len; f.meter = 30; f.from = W.dist; f.now = f.ask; f.nowT = -4; f.said = []; f.shot = 0; emit('ride', f); } }
+        } else { f.in += dt / .86; pose(f, f.in); T.load = ease(.35, .8, f.in); if (f.in > .82 && T.want) T.want = 0; if (f.in >= 1 && T.door < .04) { f.sit = f.lean = 0; f.state = 'ride'; f.t = 0; f.spot = SPOTS[f.to]; f.line = route(T.x, T.z, f.spot.x, f.spot.z, T.h); f.k = 0; f.far = f.line.len; f.meter = 30; f.from = W.dist; f.now = f.ask; f.nowT = -4; f.said = []; f.shot = 0; f.say = (f.say || []).map(function (n, i, l) { return n.length > 2 && !f.line.some(function (p) { return Math.hypot(n[0] - p[0], n[1] - p[1]) < n[2]; }) ? [(i + 1) / (l.length + 1), n[4] || n[3]] : n; }); emit('ride', f); } }
       } else if (here === 'ride') {
         f.t += dt; f.meter = 30 + Math.floor((W.dist - f.from) * .16) + Math.floor(f.t * .5); var p = along(f.line, f.k, T.x, T.z); f.k = p[0]; if (p[1] > 16 && (f.again = (f.again || 0) + dt) > .6) { f.again = 0; f.line = route(T.x, T.z, f.spot.x, f.spot.z, T.h); f.k = 0; }
-        f.left = (f.line.length - 1 - f.k) * 3.6; (f.say || []).forEach(function (n, i) { if (f.said[i] || f.t - f.nowT < 4.2 || !(n.length > 2 ? Math.hypot(n[0] - T.x, n[1] - T.z) < n[2] : f.t > 3 && f.left < f.far * (1 - n[0]))) return; f.said[i] = true; f.now = n[n.length - 1]; f.nowT = f.t; emit('says', f); });
+        f.left = (f.line.length - 1 - f.k) * 3.6; f.say.forEach(function (n, i) { if (f.said[i] || f.t - f.nowT < 4.2 || !(n.length > 2 ? Math.hypot(n[0] - T.x, n[1] - T.z) < n[2] : f.t > 3 && f.left < f.far * (1 - n[0]))) return; f.said[i] = true; f.now = n.length > 2 ? n[3] : n[1]; f.nowT = f.t; emit('says', f); });
         // Driving itself past something worth a picture, once a ride.
         if (!f.shot && W.auto && T.v > 6) SIGHTS.forEach(function (q) { if (!f.shot && Math.hypot(q[0] - T.x, q[1] - T.z) < 5 && Math.cos(T.h - q[2]) > .94) { f.shot = 1; emit('sight', q); } });
         // Nobody gets out on a pavement or inside a shop: it has to be the road, or the fair's own lane.
-        var there = Math.hypot(f.spot.x - T.x, f.spot.z - T.z) < f.spot.r && Math.abs(T.v) < 1.6; W.kerbed = there && height(T.x, T.z) > 0 && !height(f.spot.x, f.spot.z); if (there && !W.kerbed) { var par = f.far / 9 + 9, tip = f.t < par ? 40 : f.t < par * 1.6 ? 20 : 0; f.pay = Math.round((30 + f.far * .22) / 5) * 5; f.tip = tip; f.state = 'off'; f.in = 1; W.auto = null; T.want = 1; if (f.story) story++; W.story = story; W.lastWho = f.who; emit('paid', f); }
+        var there = Math.hypot(f.spot.x - T.x, f.spot.z - T.z) < f.spot.r && Math.abs(T.v) < 1.6; W.kerbed = there && height(T.x, T.z) > 0 && !height(f.spot.x, f.spot.z); if (there && !W.kerbed) { var par = f.far / 9 + 9, tip = f.t < par ? 40 : f.t < par * 1.6 ? 20 : 0; f.pay = Math.round((30 + f.far * .22) / 5) * 5; f.tip = tip; f.state = 'off'; f.in = 1; W.auto = null; T.want = 1; if (f.story) { met.push(f.i); todo = todo.filter(function (i) { return i !== f.i; }); story = met.length; } W.story = story; W.lastWho = f.who; emit('paid', f); }
       } else if (here === 'off') {
         if (T.door > .5 && f.in > 0) { f.in = Math.max(0, f.in - dt / .74); pose(f, f.in); T.load = ease(.35, .8, f.in); if (!f.in) T.want = 0; } else if (f.in > 0) pose(f, 1);
         if (!f.in && T.door < .5) { f.sit = f.lean = 0; f.state = 'gone'; f.off = 0; f.go = 1; f.leave = 7; f.dir = T.h - Math.PI / 2 - .5; W.leaving.push(f); W.fare = null; call(); }
@@ -360,7 +370,7 @@
       for (var q = 0; q < folk.length; q++) walk(folk[q], dt); roll(dt); fares(dt); collect(); W.shake = Math.max(0, W.shake - dt * 1.7);
       var near = null; PLACES.forEach(function (p) { if (Math.hypot(p.at[0] - T.x, p.at[1] - T.z) < p.r && Math.abs(T.v) < 9) near = p; }); if (near !== W.near) { W.near = near; emit('near', near); }
     };
-    W.go = go; W.quiet = quiet; W.stop = function () { W.auto = null; }; W.route = route; W.along = along; W.call = call; W.free = free; W.height = height; W.grass = grass; W.solids = solids; W.hit = hit; W.cars = cars; W.trams = trams; W.parked = parked; W.folk = folk; W.ball = ball; W.coins = coins; W.kerb = KERB; W.story = story;
+    W.go = go; W.quiet = quiet; W.stop = function () { W.auto = null; }; W.route = route; W.along = along; W.call = call; W.free = free; W.height = height; W.grass = grass; W.solids = solids; W.hit = hit; W.cars = cars; W.trams = trams; W.parked = parked; W.folk = folk; W.ball = ball; W.coins = coins; W.kerb = KERB; W.story = story; W.met = met;
     W.put = function (x, z, h) { T.x = x; T.z = z; T.h = h; T.v = T.s = T.w = T.steer = 0; T.y = height(x, z); T.vy = T.pitch = T.roll = T.vp = T.vr = 0; W.auto = null; };
     T.y = height(T.x, T.z); call(true); return W;
   }

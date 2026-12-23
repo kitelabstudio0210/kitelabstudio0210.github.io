@@ -39,8 +39,9 @@
     }
     // on: sit in the driver's seat; off: back behind the taxi. The camera goes through the back window, and the picture is dark for the moment it does:
     // up: how long is left in the seat before it leaves, back: how long since it did.
-    var up = 0, back = 1; function behindGlass() { up = 0; back = 0; move = 1; chase.yaw = T.h; chase.far = 2.8; }
-    V.sit = function (on, now) { if (V.seat === !!on) return; V.seat = !!on; reel = null; up = 0; if (V.mode !== 'drive' || now) return; if (on) { from = { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, roll: cam.roll, tan: cam.tan, above: 0, car: [T.x, T.z, T.h] }; move = 0; moveT = V.calm ? .01 : .75; } else up = V.calm ? .001 : .15; };
+    // still: the camera was somewhere in front, so it waits where it is until the picture is black, instead of swinging past the bonnet.
+    var still = false, up = 0, back = 1; function behindGlass() { up = 0; back = 0; move = 1; chase.yaw = T.h; chase.far = 2.8; }
+    V.sit = function (on, now) { if (V.seat === !!on) return; V.seat = !!on; still = !!(reel && reel.on) || Math.abs(turn(cam.yaw - T.h)) > 1; reel = null; up = 0; if (V.mode !== 'drive' || now) return; if (on) { from = { x: cam.x, y: cam.y, z: cam.z, yaw: cam.yaw, pitch: cam.pitch, roll: cam.roll, tan: cam.tan, above: 0, car: [T.x, T.z, T.h] }; move = still ? .5 : 0; moveT = V.calm ? .01 : .75; } else up = V.calm ? .001 : .15; };
 
     /* ---------- where the camera stands ---------- */
     function lay(asp) { // the first picture, fitted to the shape of the screen: the sign, the taxi under it
@@ -73,7 +74,7 @@
       if (up > 0 && (up -= dt) <= 0) behindGlass(); else back += dt;
       if (V.mode === 'title') titleCam(goal); else if (V.mode === 'map') mapCam(goal); else if (V.mode === 'car') carCam(goal, dt); else if ((V.seat || up > 0) && V.mode === 'drive') seatCam(goal, dt); else { if (reel && V.mode === 'drive') { reel.t += dt; if (!reel.on && reel.t >= 0) { reel.on = true; move = 1; } if (reel.t > reel.secs) reel = null; } chaseCam(goal, dt); if (reel && reel.on) filmCam(goal, dt); } above = V.mode === 'map' && move > .35 || V.mode !== 'map' && from && from.above && move < .5 ? 1 : 0;
       if (move >= 1) { cam.x = goal.x; cam.y = goal.y; cam.z = goal.z; cam.yaw = goal.yaw; cam.pitch = goal.pitch; cam.roll = goal.roll; cam.tan = goal.tan; return; }
-      move = Math.min(1, move + dt / moveT); var t = ease(move); if (from.car) { var q = from.car, dh = turn(T.h - q[2]), px = from.x - q[0], pz = from.z - q[1], cs = Math.cos(dh), sn = Math.sin(dh); from.x = T.x + px * cs + pz * sn; from.z = T.z + pz * cs - px * sn; from.yaw += dh; q[0] = T.x; q[1] = T.z; q[2] = T.h; } cam.x = mix(from.x, goal.x, t); cam.y = Math.exp(mix(Math.log(from.y), Math.log(goal.y), t)); cam.z = mix(from.z, goal.z, t); cam.yaw = from.yaw + turn(goal.yaw - from.yaw) * t; cam.pitch = mix(from.pitch, goal.pitch, t); cam.roll = mix(from.roll, goal.roll, t); cam.tan = mix(from.tan, goal.tan, t);
+      move = Math.min(1, move + dt / moveT); var t = still && V.seat ? move < .68 ? 0 : 1 : ease(move); if (from.car) { var q = from.car, dh = turn(T.h - q[2]), px = from.x - q[0], pz = from.z - q[1], cs = Math.cos(dh), sn = Math.sin(dh); from.x = T.x + px * cs + pz * sn; from.z = T.z + pz * cs - px * sn; from.yaw += dh; q[0] = T.x; q[1] = T.z; q[2] = T.h; } cam.x = mix(from.x, goal.x, t); cam.y = Math.exp(mix(Math.log(from.y), Math.log(goal.y), t)); cam.z = mix(from.z, goal.z, t); cam.yaw = from.yaw + turn(goal.yaw - from.yaw) * t; cam.pitch = mix(from.pitch, goal.pitch, t); cam.roll = mix(from.roll, goal.roll, t); cam.tan = mix(from.tan, goal.tan, t);
     }
 
     /* ---------- what is in the picture ---------- */

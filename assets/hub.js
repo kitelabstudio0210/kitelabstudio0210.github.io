@@ -77,7 +77,7 @@
     if (load('kl-level') === undefined) level = guess(S.chip);
     await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(crowd().map(k => () => Movers.make(k)), r => S.add(r))]);
     S.gates(Panels); while (!S.ready()) { part = S.ready.part; fill(); await wait(24); } if (still) return;
-    W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); V.eve = Plan.eve(WHEN); V.bang = () => play('rocket', { v: .12 }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
+    W = Sim.create(P, { on: happen, calm, met: [...load('kl-met', '')].map(Number).filter(i => i < 5) }); V = View.create(S, P, W, { calm }); V.eve = Plan.eve(WHEN); V.bang = () => play('rocket', { v: .12 }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
     V.title = 1; if (!busy()) run(true); $('poster').classList.add('gone'); lit = calm ? -1 : 0; if (seat) { fit().then(ok => { if (ok && seat) V.sit(true); }); } else setTimeout(fit, 2500); inTurn(Movers.LATER.map(k => () => Movers.make(k)), r => { if (!still) S.add(r); }); if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
   }
@@ -209,7 +209,7 @@
     else if (what === 'says') { if (!calm && $('says').animate) $('says').animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
     // The taxi is driving itself past something worth a picture: one look from low down in the road.
     else if (what === 'sight') { if (mode === 'drive' && paidDriver && !calm && !seat && !document.hidden) V.film(.01, 2.6, d[3]); }
-    else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; V.lastFare = d.pay; bye = 6; rest = 0; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
+    else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; V.lastFare = d.pay; bye = 6; rest = 0; if (d.story) save('kl-met', W.met.join('')); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
     else if (what === 'near') { near(d); if (d && mode === 'drive') play('near'); }
   }
   function near(p) { const g = $('go'); if (!p) { $('here').hidden = true; return; } rest = 0; const G = GAMES[p.key]; g.innerHTML = G ? 'Play ' + G.name + (best(p.key) ? '<small>Best: ' + G.say(best(p.key)) + '</small>' : touch ? '' : '<small>or press Enter</small>') : 'Go in<small>The studio<br>and garage</small>'; onword(); }
@@ -243,13 +243,13 @@
   // What to do next, each thing said once.
   function advise(dt, T, f, riding, here) {
     if (asideT > 0 && !here) { tell(aside); return; } const b = W.ball;
-    if (W.auto) { if (!riding) tell((W.auto.name ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) + '. ' : '') + TAKE); else if (tip('take', TAKE, learned < 1) || tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat')) || tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) return; else tell(''); return; }
+    if (W.auto) { if (!riding) tell((W.auto.name ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) + '. ' : '') + TAKE); else if (tip('take', TAKE, learned < 1) || tip('seat', touch ? rides < 3 ? 'Tap Get in, top right, to sit at the wheel' : 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat')) || tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) return; else tell(''); return; }
     if (riding && W.kerbed) { tell('Stop on the road and ' + f.who + ' gets out'); return; }
     if (here || f && !riding) { tell(''); return; }
     const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? going ? 'Slide to steer, pull down to brake' : 'Hold anywhere to go' : going ? 'Left and right arrows steer, down brakes' : 'Hold the up arrow to go'); return; }
     const sn = Math.sin(T.h), cs = Math.cos(T.h); if (learned > 1 && tip('horn', touch ? 'A quick tap sounds the horn' : 'H sounds the horn', T.v > 2 && !load('kl-horn') && W.cars.some(c => { const x = c.x - T.x, z = c.z - T.z, k = x * sn + z * cs; return k > 3 && k < 17 && Math.abs(x * cs - z * sn) < 1.7; }))) return;
     if (!f) { if (W.hail && Math.abs(T.v) >= 1.4) tell('Stop here for ' + W.hail.who); else if (d < 85 && learned < 2) tell('Stop beside ' + q.who + ', under the gold kite'); else if (learned < 2 || since < 7) tell(q ? 'Look for the gold kite. ' + q.who + ' needs a taxi.' : 'Look for a kite. Somebody always needs a taxi.'); else if (!tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) tell(''); }
-    else if (learned < 3) { if (learned < 2) { learned = 2; since = 0; } tell(since < 7 ? 'Follow the lights on the road' : ''); if (since > 7) { learned = 3; save('kl-learned', 3); } } else if (!tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat'))) tell('');
+    else if (learned < 3) { if (learned < 2) { learned = 2; since = 0; } tell(since < 7 ? 'Follow the lights on the road' : ''); if (since > 7) { learned = 3; save('kl-learned', 3); } } else if (!tip('seat', touch ? rides < 3 ? 'Tap Get in, top right, to sit at the wheel' : 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat'))) tell('');
   }
   const short = n => n.replace(/^The /, 'the ');
 
