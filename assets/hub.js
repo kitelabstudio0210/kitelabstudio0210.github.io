@@ -20,7 +20,7 @@
   const best = id => Math.max(0, +load(GAMES[id].key, 0) || 0), starsOf = id => GAMES[id].at.filter(n => best(id) >= n).length, total = () => Object.keys(GAMES).reduce((n, id) => n + starsOf(id), 0);
   const row = n => [0, 1, 2].map(i => '<i class="st' + (i < n ? '' : ' no') + '" aria-hidden="true"></i>').join('');
   const now = new Date(), today = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-  const PARTY = Plan.season(Date.parse(new URLSearchParams(location.search).get('day') || '') || Date.now());   // Christmas and New Year on Park Street. Add ?day=2027-03-01 to see any other day
+  const WHEN = Date.parse(new URLSearchParams(location.search).get('day') || '') || Date.now(), PARTY = Plan.season(WHEN);   // Christmas and New Year on Park Street. Add ?day=2027-03-01 to see any other day
   let cash = Math.max(0, +load('kl-cash', 0) || 0), day = json('kl-coins8', {}), own = json('kl-garage', { own: {}, on: {} }), mode = 'title', open = null;
   let P, S, W, V, live = false, still = false, wanted = false;
   if (day.d !== today) day = { d: today, got: [] }; if (!own.own) own = { own: {}, on: {} };
@@ -76,7 +76,7 @@
     if (load('kl-level') === undefined) level = guess(S.chip);
     await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(Object.keys(Movers.LIST).map(k => () => Movers.make(k)), r => S.add(r))]);
     S.gates(Panels); while (!S.ready()) await wait(24); if (still) return;
-    W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
+    W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); V.eve = Plan.eve(WHEN); V.bang = () => play('rocket', { v: .12 }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
     V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (wanted) { $('drive').removeAttribute('aria-busy'); begin(true); }
   }
@@ -134,7 +134,7 @@
     if (open || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return; const onpage = e.target === body || e.target === canvas;
     if (KEYS[e.code] && (KEYS[e.code] !== 'h' || onpage)) { if (still) return; e.preventDefault(); if (mode === 'title' && 'hn'.indexOf(KEYS[e.code]) < 0) begin(); if (mode === 'map') return; held[e.code] = 1; }
     else if (e.key === 'Enter' && onpage) { e.preventDefault(); if (mode === 'title') begin(true); else if (mode === 'drive') arrive(); }
-    else if (e.repeat) return; else if (e.code === 'KeyH') honk(); else if (e.code === 'KeyM' && (mode === 'drive' || mode === 'map')) map(mode !== 'map'); else if (e.code === 'KeyR' && mode === 'drive') reset(); else if (e.code === 'KeyT' && mode === 'drive') self();
+    else if (e.repeat) return; else if (e.code === 'KeyH') honk(); else if (e.code === 'KeyM' && (mode === 'drive' || mode === 'map')) map(mode !== 'map'); else if (e.code === 'KeyR' && mode === 'drive') reset(); else if (e.code === 'KeyT' && mode === 'drive') self(); else if (e.code === 'KeyP') postcard();
   });
   addEventListener('keyup', e => { delete held[e.code]; }); addEventListener('blur', drop);
   function thumb() { const t = $('thumb'); if (!finger || finger.mouse || !finger.go) { t.classList.remove('on'); return; } const x = Math.max(-60, Math.min(60, (finger.x - finger.x0) * .6)), y = Math.max(-14, Math.min(58, finger.y - finger.y0)); t.classList.add('on'); t.classList.toggle('brake', finger.y - finger.y0 > 58); t.style.transform = 'translate(' + finger.x0 + 'px,' + finger.y0 + 'px)'; t.firstElementChild.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
@@ -157,6 +157,30 @@
   }
   $('drive').addEventListener('click', () => begin(true));
   function reset() { const T = W.taxi, l = W.route(T.x, T.z, T.x + Math.sin(T.h) * 30, T.z + Math.cos(T.h) * 30, T.h), a = l[0], b = l[Math.min(2, l.length - 1)]; W.put(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1])); V.settle(); if (W.fare && W.fare.line) W.fare.line = W.route(T.x, T.z, W.fare.spot.x, W.fare.spot.z, T.h), W.fare.k = 0; }
+
+  /* ---------- a postcard ---------- */
+  // The street as you see it, drawn again at postcard size, with a street sign for the place and the site's name on a number plate.
+  const STREETS = { park: 'Park Street', chow: 'Chowringhee', lindsay: 'Lindsay Street', mg: 'M.G. Road', college: 'College Street', strand: 'Strand Road', free: 'Free School Street', loudon: 'Loudon Street', south: 'A.J.C. Bose Road', lane: 'College Street' };
+  const SIGHTS = { 'hue-drift': 'The Maidan', 'arrow-bay': 'The Hooghly', memorial: 'The Victoria Memorial', market: 'New Market', monument: 'The Monument', studio: 'Kite Lab Games' }; let shot = null;
+  function whereabouts() {
+    const { x, z } = W.taxi; if (x < -292) return 'Howrah Station'; if (x < -146) return 'Howrah Bridge'; if (Math.abs(x + 61) < 15 && z < -36 && z > -112) return 'The Victoria Memorial'; const s = Object.keys(SIGHTS).find(k => Math.hypot(W.SPOTS[k].x - x, W.SPOTS[k].z - z) < 17); if (s) return SIGHTS[s];
+    let best = 7, name = 'The Maidan'; P.roads.forEach(r => { const u = r.v ? z : x, d = Math.abs((r.v ? x : z) - r.at) - r.hw; if (u > r.from - 12 && u < r.to + 12 && d < best) { best = d; name = STREETS[r.id]; } }); return name;
+  }
+  function postcard() {
+    if (!live || mode !== 'drive' || open || document.querySelector('dialog[open]')) return; drop(); wake(); play('snap'); const wide = vw > vh, w = wide ? 1620 : 1080, h = wide ? 1080 : 1350, name = whereabouts();
+    canvas.width = w; canvas.height = h; S.resize(w, h, LV[Math.min(level, 1)]); S.draw(V.frame(0, w / h)); const c = document.createElement('canvas'), g = c.getContext('2d'), font = (px, wt) => { g.font = wt + ' ' + px + 'px Anek, sans-serif'; }; c.width = w; c.height = h; g.drawImage(canvas, 0, 0); size.q = null; size(); S.draw(V.frame(0, vw / vh));
+    const hail = { christmas: 'Merry Christmas from', newyear: 'Happy New Year from' }[P.party] || 'Greetings from', big = name + ', Kolkata', site = 'kitelabgames.com', m = 40; g.textBaseline = 'alphabetic';
+    const board = (x, y, bw, bh, face, line) => { g.fillStyle = face; g.beginPath(); g.roundRect(x, y, bw, bh, 9); g.fill(); g.strokeStyle = line; g.lineWidth = 4; g.beginPath(); g.roundRect(x + 8, y + 8, bw - 16, bh - 16, 4); g.stroke(); };
+    font(50, 800); const wb = g.measureText(big).width; font(29, 600); const ws = Math.max(wb, g.measureText(hail).width) + 64; font(40, 800); const wp = g.measureText(site).width + 58;
+    board(m, h - m - 134, ws, 134, '#1238a8', '#fff'); g.fillStyle = '#fff'; font(29, 600); g.fillText(hail, m + 32, h - m - 84); font(50, 800); g.fillText(big, m + 32, h - m - 32);
+    const px = w - m - wp, py = ws + wp + m * 3 > w ? m : h - m - 78; board(px, py, wp, 78, '#ffc21a', '#17120a'); g.fillStyle = '#17120a'; font(40, 800); g.fillText(site, px + 29, py + 53);
+    c.toBlob(b => {
+      if (!b) return; if (shot) URL.revokeObjectURL(shot.url); shot = { url: URL.createObjectURL(b), file: new File([b], 'kite-lab-postcard.jpg', { type: 'image/jpeg' }), name }; const i = $('shot'); i.src = shot.url; i.width = w; i.height = h; i.alt = 'Your taxi. ' + hail + ' ' + big + '.'; $('keep').href = shot.url;
+      $('send').hidden = !(navigator.canShare && navigator.canShare({ files: [shot.file] })); $('keep').className = $('send').hidden ? 'plate big' : 'plain'; show('card');
+    }, 'image/jpeg', .9);
+  }
+  $('snap').addEventListener('click', postcard);
+  $('send').addEventListener('click', async () => { try { await navigator.share({ files: [shot.file], text: 'I drove a taxi through Kolkata at night. Your turn: https://kitelabgames.com/' }); } catch (e) { if (e.name !== 'AbortError') { $('send').hidden = true; $('keep').className = 'plate big'; } } });
 
   /* ---------- what happens on the street ---------- */
   const SHOUTS = ['Arre dada!', 'Dheere!', 'Baap re!', 'Dekhe chalao!', 'Ei je!', 'Ki holo?', 'Uff!']; let bubble = null, spoke = 0, said = 0, bye = 0, wasFare = null;

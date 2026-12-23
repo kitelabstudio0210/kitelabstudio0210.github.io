@@ -38,7 +38,7 @@
     cells.map(function (c, i) { var x = X0 + (i % NX + .5) * CELL, z = Z0 + (Math.floor(i / NX) + .5) * CELL; return { c: c, i: i, d: Math.hypot(x - 80, (z + 75) * 1.25) }; }).sort(function (a, b) { return a.d - b.d; }).forEach(function (e) {
       if (!e.c.length) return; out.push(function () {
         var q = new S.Piece(), r = { cell: e.i, kinds: {}, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }, bx = r.box; e.c.forEach(function (f) { f(q); });
-        S.KINDS.forEach(function (k) { var m = q[k]; if (!m.n) return; lamps.bake(m); for (var j = 0; j < m.n; j++) for (var a = 0; a < 3; a++) { var v = m.f[j * 9 + a]; if (v < bx[a]) bx[a] = v; if (v > bx[a + 3]) bx[a + 3] = v; } r.kinds[k] = { buf: m.buf.slice(0, m.n * S.STRIDE), n: m.n }; });
+        S.KINDS.forEach(function (k) { var m = q[k]; if (!m.n) return; lamps.bake(m); for (var j = 0, more = k === 'leaf' ? 1.6 : 0; j < m.n; j++) for (var a = 0; a < 3; a++) { var v = m.f[j * 9 + a]; if (v - more < bx[a]) bx[a] = v - more; if (v + more > bx[a + 3]) bx[a + 3] = v + more; } r.kinds[k] = { buf: m.buf.slice(0, m.n * S.STRIDE), n: m.n }; });
         r.glow = new Float32Array(q.glow); r.glowF = new Float32Array(q.glowF); return r;
       });
     });

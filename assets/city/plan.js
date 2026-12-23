@@ -90,7 +90,8 @@
 
   var PAPER = [[1, .12, .08], [1, .62, .14], [.26, .86, .40], [1, .84, .62], [.30, .52, 1]];   // paper lanterns, lit from inside
   // Park Street dresses up for Christmas and again for the New Year, by the date in Kolkata: 'christmas', 'newyear' or ''.
-  function season(ms) { var d = new Date(ms + 198e5), n = d.getUTCMonth() * 100 + 100 + d.getUTCDate(); return n >= 1214 && n <= 1226 ? 'christmas' : n > 1226 || n <= 105 ? 'newyear' : ''; }
+  function date(ms) { var d = new Date(ms + 198e5); return d.getUTCMonth() * 100 + 100 + d.getUTCDate(); }
+  function season(ms) { var n = date(ms); return n >= 1214 && n <= 1226 ? 'christmas' : n > 1226 || n <= 105 ? 'newyear' : ''; }
 
   function make(party) {
     var rand = rng(1911), r = function (a, b) { return a + (b - a) * rand(); }, pick = function (l) { return l[Math.floor(rand() * l.length)]; };
@@ -214,7 +215,8 @@
     function globe(x, z) { P.lamps.push({ x: x, z: z, nx: 0, nz: 1, kind: 'globe', c: [1, .74, .42] }); P.solid.push({ x: x, z: z, r: .16, t: 2 }); P.lights.push({ x: x, y: 4.2, z: z, c: [1, .70, .38], k: 17, r: 23 }); }
     // Fronts that must stay in plain sight of the road: the studio, the kite shop, the market, the pier.
     var SIGHT = [[156, 190, -92, -58], [38, 66, 138, 168], [46, 88, 6, 22], [-147, -136, -46, 10]];
-    function tree(x, z, h, w) { if (SIGHT.some(function (q) { return x > q[0] && x < q[1] && z > q[2] && z < q[3]; })) return; P.trees.push({ x: bx(x), z: bx(z), h: h, r: w, seed: rand() }); P.solid.push({ x: x, z: z, r: .3, t: 2 }); }
+    var MIX = { strand: [.42, 0], loudon: [0, .5], south: [.2, .3], chow: [.2, 0], maidan: [.10, .05] };   // how many are palms, how many debdaru; the rest are rain trees
+    function tree(x, z, h, w, where) { if (SIGHT.some(function (q) { return x > q[0] && x < q[1] && z > q[2] && z < q[3]; })) return; var s = rand(), m = MIX[where] || [0, 0]; P.trees.push({ x: bx(x), z: bx(z), h: h, r: w, seed: s, kind: s < m[0] ? 'palm' : s < m[0] + m[1] ? 'tall' : 'rain' }); P.solid.push({ x: x, z: z, r: .3, t: 2 }); }
     // kind of thing, where, which way it faces, and how much room it takes up
     function prop(kind, x, z, nx, nz, w, d, o) { var p = { kind: kind, x: bx(x), z: bx(z), nx: nx, nz: nz, w: w, d: d, seed: rand() }; if (o) for (var k in o) p[k] = o[k]; P.props.push(p); if (d) { var ax = Math.abs(nz) * w / 2 + Math.abs(nx) * d / 2, az = Math.abs(nx) * w / 2 + Math.abs(nz) * d / 2; P.solid.push({ x0: x - ax, x1: x + ax, z0: z - az, z1: z + az, t: 3 }); } return p; }
     var LEAFY = { chow: 1, strand: 1, college: .5, loudon: 1, south: .8, free: .25 };
@@ -229,7 +231,7 @@
       for (u = u0 + 8; u < u1 - 9; u += 2.9) {
         var phase = ((u - u0 - 6) % step + step) % step; if (phase < 1.7 || phase > step - 1.7) continue; p = at(u, .9);
         if (b.kind !== 'river' && rand() < STALLS[name] && !near(p[0], p[1], 6)) { var kind = pick(STALL[name]), wide = kind === 'books' ? 2.7 : 2.1; p = at(u, 1.0); prop('stall', p[0], p[1], -n[0], -n[1], wide, 1.25, { sells: kind, ware: WARES[kind], tint: Math.floor(rand() * 6) }); P.lights.push({ x: p[0] - n[0] * .7, y: 2.1, z: p[1] - n[1] * .7, c: WARM, k: 2.6, r: 8 }); u += wide - 1.6; }
-        else if (rand() < (LEAFY[name] || 0) * .16) { p = at(u, .8); if (!near(p[0], p[1], 5)) tree(p[0], p[1], r(6.5, 9), r(2.6, 3.8)); }
+        else if (rand() < (LEAFY[name] || 0) * .16) { p = at(u, .8); if (!near(p[0], p[1], 5)) tree(p[0], p[1], r(6.5, 9), r(2.6, 3.8), name); }
         else if (rand() < .05) { p = at(u, .7); prop(pick(['box', 'pump', 'post', 'bin']), p[0], p[1], n[0], n[1], .7, .6); }
       }
       if (b.kind !== 'river') for (u = u0 + 12; u < u1 - 12; u += 6.2) { p = at(u, -1.15); if (rand() < CARS[name] && !near(p[0], p[1], 9)) { P.cars.push({ x: bx(p[0]), z: bx(p[1]), h: Math.atan2(horizontal ? -n[1] : 0, horizontal ? 0 : n[0]) , kind: pick(['amby', 'amby', 'hatch', 'hatch', 'auto', 'amby']), tint: Math.floor(rand() * 8), seed: rand() }); } }
@@ -250,7 +252,10 @@
     // Lamps along the Maidan's paths: up from the Memorial's water, and over from the river to the wheel.
     [-78, -62, -30, -14, 36, 50].forEach(function (z, i) { globe(i % 2 ? -56.6 : -65.4, z); }); [-114, -99, -84, -69].forEach(function (x, i) { globe(x, i % 2 ? -42.6 : -47.4); });
     function clearing(x, z) { return Math.abs(x + 61) < 6 && z < 62 || x < -60 && Math.abs(z + 45) < 4.6 || Math.abs(x + 61) < 36 && z < -86 || Math.hypot(x + 44, z + 45) < 24 || (x > -44 && Math.abs(z + 45) < 6.5) || Math.abs(x + 76) < 27 && Math.abs(z - 14) < 20 || Math.hypot(x + 22, z - 44) < 12; }
-    for (var i = 0, q; i < 400 && P.trees.length < 230; i++) { var tx = r(-119, -3), tz = r(-154, 63), edge = Math.min(tx + 123, 1 - tx, tz + 158, 67 - tz); if (clearing(tx, tz) || (edge > 9 && rand() < .72) || P.trees.some(function (t) { return Math.hypot(t.x - tx, t.z - tz) < 6.4; })) continue; tree(tx, tz, r(7.5, 11), r(3.6, 5.2)); }
+    for (var i = 0, q; i < 400 && P.trees.length < 230; i++) { var tx = r(-119, -3), tz = r(-154, 63), edge = Math.min(tx + 123, 1 - tx, tz + 158, 67 - tz); if (clearing(tx, tz) || (edge > 9 && rand() < .72) || P.trees.some(function (t) { return Math.hypot(t.x - tx, t.z - tz) < 6.4; })) continue; tree(tx, tz, r(7.5, 11), r(3.6, 5.2), 'maidan'); }
+    // Broad crowns would hide the Memorial, so palms line the walk up to it.
+    var inWay = function (t) { return Math.abs(t.x + 61) < 31 && t.z > -95 && t.z < -52; }; P.trees = P.trees.filter(function (t) { return !inWay(t); }); P.solid = P.solid.filter(function (t) { return !(t.t === 2 && t.r === .3 && inWay(t)); });
+    [-55, -64.5, -74, -83.5].forEach(function (z, i) { [-1, 1].forEach(function (s) { var x = -61 + s * 9.6; P.trees.push({ x: x, z: z, h: 9.4 + (i * 3 + s + 1) % 4 * .32, r: 3, seed: .11 + i * .13 + s * .05, kind: 'palm' }); P.solid.push({ x: x, z: z, r: .3, t: 2 }); }); });
     // The fair around the wheel: striped stalls either side of the way in.
     for (i = 0; i < 5; i++) [-1, 1].forEach(function (s) { prop('fair', -31.5 + i * 6.2, -45 + s * 7.6, 0, -s, 3.4, 2.4, { tint: i * 2 + (s > 0 ? 1 : 0), ware: (i * 3 + (s > 0 ? 2 : 0)) % 8 }); P.lights.push({ x: -31.5 + i * 6.2, y: 2.4, z: -45 + s * 5.8, c: [WARM, R, Y, G, C][(i + (s > 0 ? 2 : 0)) % 5], k: 6, r: 11 }); });
 
@@ -343,6 +348,6 @@
     return P;
   }
 
-  root.Plan = { make: make, season: season, PAPER: PAPER, rng: rng, SHEET: SHEET, STREET: STREET, ROADS: ROADS, ROAD: ROAD, PLACES: PLACES, UPLIGHT: UPLIGHT, BOARDLIGHT: BOARDLIGHT, SHOPLIGHT: SHOPLIGHT, HUE: [R, Y, G, B], PAVE: PAVE, DEEP: DEEP };
+  root.Plan = { make: make, season: season, eve: function (ms) { var n = date(ms); return n === 1231 || n === 101; }, PAPER: PAPER, rng: rng, SHEET: SHEET, STREET: STREET, ROADS: ROADS, ROAD: ROAD, PLACES: PLACES, UPLIGHT: UPLIGHT, BOARDLIGHT: BOARDLIGHT, SHOPLIGHT: SHOPLIGHT, HUE: [R, Y, G, B], PAVE: PAVE, DEEP: DEEP };
 })(typeof self !== 'undefined' ? self : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.Plan;

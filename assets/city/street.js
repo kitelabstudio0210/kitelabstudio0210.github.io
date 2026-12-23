@@ -50,15 +50,38 @@
       T.col([.05, .07, .07], 1, 0).lathe(0, 0, [[.17, 0], [.17, .3], [.10, .42], [.06, .8], [.055, 3.35], [.12, 3.45]], 7, .75); T.col(l.c, 1, 3).ext(.9).lathe(0, 0, [[.10, 3.45], [.23, 3.62], [.25, 3.78], [.16, 3.98], [0, 4.05]], 8); T.mat(0).ext(0); q.bulb(0, 3.78, 0, 1.0, l.c, 1.05);
     } else { T.lathe(0, 0, [[.12, 0], [.12, .9], [.07, 1.0], [.05, 7.3]], 7, .7); F.col(green, 1, 0).rod([0, 7.2, 0], [0, 7.5, 1.7], .032); T.col(green, 1, 0).box(-.16, .16, 7.42, 7.56, 1.2, 1.95, 'b'); T.col(l.c, 1, 3).ext(1); T.box(-.13, .13, 7.38, 7.42, 1.25, 1.9, 't'); T.mat(0).ext(0); q.bulb(0, 7.36, 1.58, 1.75, l.c, 1.25); }
   }
+  // Three trees every Kolkata street knows: the rain tree that forks low and spreads wide, the narrow debdaru, and the royal palm.
+  var BARK = [.105, .078, .058];
   function tree(q, t) {
-    var R = Plan.rng(t.seed * 1e6 | 0), F = q.thing, L = q.leaf, i, r = t.r, h = t.h; q.at(t.x, .1, t.z, 1, 0); F.col([.075, .055, .042], 1, 0); var lean = [R() * .8 - .4, R() * .8 - .4]; F.lathe(0, 0, [[.34, 0], [.22, .6], [.19, h * .3]], 7, .6); F.rod([0, h * .28, 0], [lean[0], h * .72, lean[1]], .14); var ends = []; for (i = 0; i < 5; i++) { var a = i * 1.257 + R() * .8, e1 = [Math.cos(a) * r * .55, h * (.80 + R() * .22), Math.sin(a) * r * .55], m1 = [e1[0] * .42, h * (.50 + R() * .08), e1[2] * .42]; ends.push(e1); q.thingF.col([.075, .055, .042], 1, 0).rod([lean[0] * .3, h * (.30 + R() * .10), lean[1] * .3], m1, .075); q.thingF.rod(m1, e1, .045); }
-    // Whitewashed foot, the way the city paints its trees.
-    F.col([.62, .60, .55], 1, 0).lathe(0, 0, [[.36, .02], [.27, .42], [.235, .9]], 7, .6);
-    for (i = 0; i < 20; i++) {
-      a = R() * 6.28; var d = Math.sqrt(R()) * r * .85, y = h + (R() * .74 - .34) * r * (1.15 - d / r * .55), x = lean[0] + Math.cos(a) * d, z = lean[1] + Math.sin(a) * d, s = 1.05 + R() * .85, t1 = R() * 3.14, tilt = (R() - .5) * 1.1, dx = Math.cos(t1) * s, dz = Math.sin(t1) * s, ux = -Math.sin(t1) * Math.sin(tilt) * s, uz = Math.cos(t1) * Math.sin(tilt) * s, uy = Math.cos(tilt) * s, n, u, v, low; if (i < 10) { var en = ends[i % 5]; x = en[0] + (R() - .5) * 1.5; z = en[2] + (R() - .5) * 1.5; y = en[1] + (i < 5 ? .3 : -.5) + (R() - .5) * .6; } n = S.unit([(x - lean[0]) / r, (y - h) / r + .25, (z - lean[1]) / r]), u = R(), v = R(), low = .45 + .55 * Math.min(1, Math.max(0, (y - h) / r + .55)); L.col([1, 1, 1]).mat(0).ext(R());
-      // The card's own corners travel in the extras so its edge can fray.
-      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (k) { L.ext(L.e[0] / 255, (k[0] + 1) / 2, (k[1] + 1) / 2, 0); L.v(x + dx * k[0] + ux * k[1], y + uy * k[1], z + dz * k[0] + uz * k[1], n[0], n[1], n[2], u + k[0] * .17, v + k[1] * .17, low); });
+    var R = Plan.rng(t.seed * 1e6 | 0), T = q.thing, F = q.thingF, L = q.leaf, r = t.r, h = t.h, i, j, a, c, s, d; q.at(t.x, .1, t.z, 1, 0);
+    // A clump of leaves. All four corners stand in one place and open out towards whoever is looking (WIND in look.js). ext: tone, which corner, size.
+    function clump(x, y, z, size, n, low, tall) { var u = R() * 7, v = R() * 7, tone = R(), w = size * .28; L.col([1, 1, 1]).mat(0); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (k) { var m = S.unit([n[0], n[1] + k[1] * 1.3 - .8, n[2]]); L.ext(tone, k[0], k[1], size / 2.55); L.v(x, y, z, m[0], m[1], m[2], u + k[0] * w * (tall || 1), v + k[1] * w, low); }); }
+    // The foot is painted white with a band of red earth, the way the city marks its trees.
+    function foot(r0) { T.col([.60, .58, .53], 1, 0).lathe(0, 0, [[r0 * 1.5 + .02, .01], [r0 * 1.12 + .02, .34], [r0 + .02, .82]], 8, .6); T.col([.30, .075, .035], 1, 0).lathe(0, 0, [[r0 + .021, .82], [r0 * .96 + .02, 1.02]], 8); T.col(BARK, 1, 0); }
+    if (t.kind === 'palm') {
+      h *= 1.32; T.col([.30, .285, .26], 1, 0).lathe(0, 0, [[.36, 0], [.25, .4], [.19, 1.6], [.225, h * .5], [.165, h * .9], [.15, h]], 9, .8); T.col([.10, .19, .055], 1, 0).lathe(0, 0, [[.17, h - .02], [.155, h + .7], [.07, h + 1.35]], 8); foot(.24);
+      for (i = 0; i < 15; i++) {
+        a = i * 2.4 + R() * .5; c = Math.cos(a); s = Math.sin(a); var up = i / 14, len = 2.9 + R() * .7, rise = .4 + up * 2.3, fall = 2.5 + (1 - up) * 1.2 + R() * .5, at = function (k) { return [c * len * k * (1 - .14 * k * (1 - up)), h + 1.1 + rise * k - fall * k * k, s * len * k]; }, wide = [.10, .52, .60, .06], P = [0, .36, .72, 1].map(at), n = S.unit([c * .5, -.75, s * .5]);
+        L.col([1, 1, 1]).mat(1).ext(R()); for (j = 0; j < 3; j++) [-1, 1].forEach(function (e) { var A = P[j], B = P[j + 1], w0 = wide[j], w1 = wide[j + 1], u0 = j / 3 * len, u1 = (j + 1) / 3 * len; L.v(A[0], A[1], A[2], n[0], n[1], n[2], u0, 0, 1); L.v(B[0], B[1], B[2], n[0], n[1], n[2], u1, 0, 1); L.v(B[0] - s * w1 * e, B[1] - w1 * .62, B[2] + c * w1 * e, n[0], n[1], n[2], u1, 1, .8); L.v(A[0] - s * w0 * e, A[1] - w0 * .62, A[2] + c * w0 * e, n[0], n[1], n[2], u0, 1, .8); });
+      }
+      return;
     }
+    if (t.kind === 'tall') {
+      h *= 1.28; T.col(BARK, 1, 0).lathe(0, 0, [[.26, 0], [.17, .5], [.12, h * .5], [.03, h]], 7, .7); foot(.16);
+      for (i = 0; i < 24; i++) { d = i / 23; a = i * 2.4 + R(); var wd = Math.min(1, .55 + d * 2.2) * (1.12 - .92 * d * d); clump(Math.cos(a) * .52 * wd, 1.9 + (h - 1.7) * d, Math.sin(a) * .52 * wd, .50 + .72 * wd, [Math.cos(a) * .9, .05, Math.sin(a) * .9], .74 + .26 * d, 1.9); }
+      return;
+    }
+    var lean = [(R() - .5) * .9, (R() - .5) * .9], fork = h * (.31 + R() * .07), arms = r > 4 ? 6 : 5, core = [lean[0], h - r * .42, lean[1]], leaf = function (x, y, z, size, low) { clump(x, y, z, size, S.unit([x - core[0], (y - core[1]) * 1.15, z - core[2]]), low); };
+    T.col(BARK, 1, 0).lathe(0, 0, [[.48, 0], [.30, .4], [.235, 1.3], [.21, fork]], 8, .7); T.rod([0, fork - .25, 0], [lean[0] * .8, h + r * .05, lean[1] * .8], .12, .8, .035); foot(.27);
+    for (i = 0; i < arms; i++) {
+      a = i / arms * 6.283 + R() * .7; c = Math.cos(a); s = Math.sin(a); var out = r * (.60 + R() * .20), end = [lean[0] + c * out, h - r * .06 + R() * r * .22, lean[1] + s * out], bend = [c * out * (.52 + R() * .16), fork + (h - fork) * (.40 + R() * .18), s * out * (.52 + R() * .16)], from = [0, fork - .3, 0], thick = .135, mid;
+      for (j = 1; j < 4; j++) { var k = j / 3, to = [0, 1, 2].map(function (e) { return (1 - k) * (1 - k) * [0, fork - .3, 0][e] + 2 * k * (1 - k) * bend[e] + k * k * end[e]; }); T.rod(from, to, thick, .8, thick * .68); thick *= .68; from = to; if (j === 2) mid = to; }
+      var b = a + (R() < .5 ? -1 : 1) * (.45 + R() * .3), twig = [lean[0] + Math.cos(b) * out * .78, h + r * (.16 + R() * .16), lean[1] + Math.sin(b) * out * .78]; F.col(BARK, 1, 0).rod(mid, twig, .055, .8, .02);
+      leaf(end[0], end[1], end[2], r * (.32 + R() * .07), .82); leaf(twig[0], twig[1], twig[2], r * (.31 + R() * .07), .95);
+    }
+    // The crown: a wide shallow dome, a little flat underneath where the lamps reach it.
+    for (i = 0; i < 13; i++) { a = i * 2.4 + R(); d = Math.sqrt((i + .4) / 13) * .84; leaf(lean[0] + Math.cos(a) * d * r, h + r * (.40 * (1 - d * d) + (R() - .5) * .16), lean[1] + Math.sin(a) * d * r, r * (.29 + R() * .09), 1); }
+    for (i = 0; i < 5; i++) { a = i * 1.257 + R(); d = .22 + R() * .34; leaf(lean[0] + Math.cos(a) * d * r, h - r * (.10 + R() * .08), lean[1] + Math.sin(a) * d * r, r * (.25 + R() * .08), .74); }
   }
 
   /* ---------- stalls, carts and pavement clutter ---------- */

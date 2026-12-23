@@ -48,10 +48,10 @@
       if (skip.indexOf('t') < 0) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], [x0, z0, x1, z1], 1, 1);
       if (skip.indexOf('b') < 0) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], [x0, z0, x1, z1], s0 * .8, s0 * .8);
     },
-    // A square rod from a to b, t thick either side.
-    rod: function (a, b, t, s) {
-      var d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, up = Math.abs(d[1]) > .9 * l ? [1, 0, 0] : [0, 1, 0], p = unit(cross(d, up)), q = unit(cross(p, d)), c = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
-      for (var i = 0; i < 4; i++) { var e = c[i], g = c[(i + 1) % 4], A = [0, 1, 2].map(function (k) { return (p[k] * e[0] + q[k] * e[1]) * t; }), B = [0, 1, 2].map(function (k) { return (p[k] * g[0] + q[k] * g[1]) * t; }), n = unit([A[0] + B[0], A[1] + B[1], A[2] + B[2]]); this.quad(add(a, A), add(a, B), add(b, B), add(b, A), n, [0, 0, t * 2, l], s); }
+    // A square rod from a to b, t thick either side; e: how thick at b, if it tapers.
+    rod: function (a, b, t, s, e) {
+      var d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]) || 1, up = Math.abs(d[1]) > .9 * l ? [1, 0, 0] : [0, 1, 0], p = unit(cross(d, up)), q = unit(cross(p, d)), c = [[1, 1], [1, -1], [-1, -1], [-1, 1]], thin = e === undefined ? 1 : e / t, less = function (v) { return thin === 1 ? v : [v[0] * thin, v[1] * thin, v[2] * thin]; };
+      for (var i = 0; i < 4; i++) { var h = c[i], g = c[(i + 1) % 4], A = [0, 1, 2].map(function (k) { return (p[k] * h[0] + q[k] * h[1]) * t; }), B = [0, 1, 2].map(function (k) { return (p[k] * g[0] + q[k] * g[1]) * t; }), n = unit([A[0] + B[0], A[1] + B[1], A[2] + B[2]]); this.quad(add(a, A), add(a, B), add(b, less(B)), add(b, less(A)), n, [0, 0, t * 2, l], s); }
     },
     // A round shape about an upright axis. prof: [radius, height] from the bottom up.
     lathe: function (x, z, prof, seg, s0, squash) {

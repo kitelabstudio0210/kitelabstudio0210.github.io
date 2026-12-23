@@ -32,6 +32,7 @@ flat out vec4 vX;
 void main(){vec3 p=aP;
 #ifdef WIND
 float t=uCam.w;p.xz+=vec2(sin(t*1.3+p.x*.4+p.y*.7),cos(t*1.1+p.z*.5+p.y*.6))*.045*smoothstep(3.,9.,p.y);
+if(aX.w>0.){vec3 d=normalize(p-uCam.xyz),r=normalize(vec3(d.z,0.,-d.x)+1e-4);p+=(r*(aX.y*2.-1.)+cross(d,r)*(aX.z*2.-1.))*aX.w*2.55;}
 #endif
 #ifdef CLOTH
 if(aX.y>0.&&aX.z>.5)p+=aN.xyz*sin(uCam.w*1.9+aX.y*40.+p.x*1.3+p.z*1.3)*.07*(1.-aU.y+.2);
@@ -124,11 +125,12 @@ o=vec4(haze(c,vP),1.);}`;
   /* ---------- leaves ---------- */
   var F_LEAF = HEAD + FRAME + LIGHT + IN + `
 float lf(vec2 g,float s,inout float id){vec2 c=floor(g);float h=h1(c+s),b=fract(h*57.31);vec2 f=fract(g)-.5-(vec2(b,fract(h*131.7))-.5)*.42;float a=h*6.283,p=cos(a),q=sin(a);f=vec2(f.x*p-f.y*q,f.x*q+f.y*p);float k=.40-length(vec2(f.x,f.y*(2.0+abs(f.x)*2.2)));if(k>0.)id=b;return k;}
-void main(){float e=length(vX.yz-.5)*2.;float l=texture(uNoise,vU*1.15).r*.72+texture(uNoise,vU*3.1).g*.28,m=l-(.30+.46*e*e*step(.001,vX.y+vX.z));vec2 g=vU*30.;float fw=max(length(dFdx(g)),length(dFdy(g))),id=.5,k=m;
+void main(){float e=length(vX.yz-.5)*2.;float l=texture(uNoise,vU*1.15).r*.72+texture(uNoise,vU*3.1).g*.28,m=l-(.30+.46*e*e);vec2 g=vU*46.;float fw=max(length(dFdx(g)),length(dFdy(g))),id=.5,k=m;
 // Close to, every leaf; further off, the clumps they make.
 if(fw<.62&&m>-.10){float n=max(lf(g,3.,id),max(lf(g*1.13+vec2(.37,.61),9.,id),lf(mat2(.8,.6,-.6,.8)*g*.93+.2,17.,id)));k=mix(min(n,m*3.+.10),m,smoothstep(.36,.62,fw));}
+if(vM==1.){float s=vU.x*7.-vU.y*1.5,y=vU.y,z=smoothstep(.25,.9,fwidth(s));k=max(mix(.40-.34*y*y-abs(fract(s)-.5),.30-.5*y,z),.07-y);id=.4+.4*h1(vec2(floor(s),vX.x*90.));l=.5;}
 float w=fwidth(k)+.02,t=clamp(k/w+.5,0.,1.);if(t<.15)discard;vec3 n=normalize(vN);
-vec3 a=mix(vec3(.013,.036,.012),vec3(.075,.130,.030),clamp(smoothstep(.30,.80,l)*.55+(id-.5)*.75+.12,0.,1.));a=mix(a,vec3(.13,.11,.02),step(.93,id)*.6);vec3 c=a*vA*(vE*1.5+air(vP.xz)*.45+beams(vP,n)+uAmb.rgb*1.5+vec3(.030,.040,.056)*max(n.y,0.));o=vec4(haze(c,vP),t);}`;
+vec3 a=mix(vec3(.020,.052,.014),vec3(.115,.190,.036),clamp(smoothstep(.30,.80,l)*.55+(id-.5)*.75+.12,0.,1.));a=mix(a,vec3(.19,.16,.03),step(.93,id)*.6);vec3 c=a*vA*(vE*2.5+air(vP.xz)*.62+beams(vP,n)+uAmb.rgb*1.5+vec3(.052,.070,.100)*max(n.y,0.));o=vec4(haze(c,vP),t);}`;
 
   /* ---------- the ground, soaked ---------- */
   var F_GROUND = HEAD + FRAME + LIGHT + IN + `

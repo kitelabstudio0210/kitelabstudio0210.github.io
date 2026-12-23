@@ -13,7 +13,7 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--white);outline-offset:3px}
 #city{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;background:var(--night)}
 /* Without JavaScript the page is a picture of the street and a plain list of the games. */
-.flat #city,.flat .hud,.flat .corner,.flat .frame,.flat .do,.flat #drive,.flat [data-open],.flat [data-shut],.flat #share,.flat .garage,.flat .thumb,.flat .keys,.flat .title>.lead,.flat .next{display:none}
+.flat #city,.flat .hud,.flat .corner,.flat .frame,.flat .do,.flat #drive,.flat [data-open],.flat [data-shut],.flat #share,.flat .garage,.flat #card,.flat .thumb,.flat .keys,.flat .title>.lead,.flat .next{display:none}
 
 /* Commercial number plate: every main action. */
 .plate{background:var(--plate);color:var(--ink);border:2px solid var(--ink);box-shadow:0 0 0 3px var(--plate);border-radius:5px;font-weight:800;font-size:20px;line-height:1;padding:12px 14px 9px;min-height:44px;white-space:nowrap}
@@ -129,6 +129,12 @@ h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
 .also{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:14px}
 .also a,.also button{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(213 205 228/.45)}
 .also a:hover,.also button:hover{color:var(--white);text-decoration-color:var(--plate)}
+/* A postcard to send */
+#card{width:min(900px,100vw)}
+#shot{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 250px);margin:0 auto;border-radius:3px}
+#card[open] #shot{animation:develop .5s ease-out}@keyframes develop{from{filter:brightness(2.6) saturate(.4)}}
+#card .do{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center;margin-top:22px}#card .do .plate{text-decoration:none}
+body:not([data-mode=drive]) #snap{display:none}
 /* The studio opens beside the taxi, so what you buy shows on it straight away. */
 .sheet{margin:0 0 0 auto;width:min(480px,100vw);height:100dvh;border-radius:0;padding:24px 26px}
 .sheet::backdrop{background:none}
@@ -158,6 +164,7 @@ h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
   dialog{border-radius:0;min-height:100dvh}
   .sheet{margin:auto 0 0;width:100vw;min-height:0;height:auto;max-height:64dvh;border-radius:8px 8px 0 0;padding:18px 20px max(20px,env(safe-area-inset-bottom))}
   .corner{gap:9px}.corner .plate{font-size:18px;padding-inline:10px}
+  #card{margin:auto 0 0;min-height:0;border-radius:8px 8px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
   .sign{font-size:18px;padding-inline:9px}.sign small{font-size:15px}
   .onmap{top:auto;bottom:calc(max(30px,env(safe-area-inset-bottom)) + 84px);max-width:calc(100vw - 40px)}
 }
@@ -175,6 +182,7 @@ h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
 @media (max-height:500px) and (orientation:landscape){
   .title{bottom:max(12px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));width:21.5rem}.title::before{width:62vw;height:78vh}.title .lead{font-size:20px}.title .do{margin-top:10px;gap:8px 14px}.title .by{margin-top:8px;font-size:15px}.title .by a{font-size:16px;padding:3px 0 5px}.plate.big{font-size:21px}#drive{min-width:8.2em}.title .plain{font-size:18px}
   .mini{width:104px;height:104px;bottom:14px}.rider{bottom:14px;width:min(20rem,38vw);padding:9px 12px 6px}.rider .says{font-size:17px}.rider .who{font-size:18px}.rider .meter{font-size:26px}
+  #card[open]{display:grid;grid-template:auto 1fr/1fr auto;gap:0 24px;min-height:100dvh;border-radius:0;width:100vw}#card .bar{grid-area:1/2;align-items:start}#card h2{width:min-content}#shot{grid-area:1/1/3;align-self:center;max-height:calc(100dvh - 36px)}#card .do{grid-area:2/2;flex-direction:column;align-self:end;margin:0}
   .toast{top:22%}.go{bottom:14px}.rider:not([hidden])~.go{left:41%}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;font-size:17px;padding:8px 14px 6px;max-width:calc(100vw - 330px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
