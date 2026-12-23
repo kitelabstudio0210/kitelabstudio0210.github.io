@@ -230,8 +230,8 @@ layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in v
 // uCar: where the taxi stands and which way it points (cosine, sine). uFit: how much higher the roof is on tall screens, how far loose things move over, melted away.
 uniform mat4 uCab;uniform vec4 uCar,uFit;uniform vec3 uPiv[12],uRot[12];uniform float uDig[5];uniform sampler2D uLight;out vec3 vL,vN,vC,vE;out vec2 vU;out float vA;flat out float vM;
 vec3 spin(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s+k*dot(k,p)*(1.-c);}
-void main(){vec3 p=aP,n=aN.xyz;int part=int(aX.x*255.+.5);vU=aU;if(part==11)vU.x+=uDig[int(aX.y*255.+.5)]*80./1024.;else if(part>0){vec3 r=uRot[part];float a=length(r);if(a>1e-4){r/=a;a*=aX.y;p=uPiv[part]+spin(p-uPiv[part],r,a);n=spin(n,r,a);}}
-p.x+=aX.z*uFit.y;p.y+=uFit.x*smoothstep(1.2,1.5,p.y);vL=p;vN=n;vA=aN.w;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vec2 w=uCar.xy+vec2(p.x*uCar.z+p.z*uCar.w,p.z*uCar.z-p.x*uCar.w);w=(w-uMap.xy)*uMap.zw;vE=textureLod(uLight,w,1.).rgb*.5+textureLod(uLight,w,4.).rgb*.5;gl_Position=uCab*vec4(p,1.);}`;
+void main(){vec3 p=aP,n=aN.xyz;int part=int(aX.x*255.+.5),only=int(aX.w*255.+.5);if(only==(uFit.x>0.?1:2)){gl_Position=vec4(2.,2.,2.,1.);return;}vU=aU;if(part==11)vU.x+=uDig[int(aX.y*255.+.5)]*80./1024.;else if(part>0){vec3 r=uRot[part];float a=length(r);if(a>1e-4){r/=a;a*=aX.y;p=uPiv[part]+spin(p-uPiv[part],r,a);n=spin(n,r,a);}}
+p.x+=aX.z*uFit.y;p.y+=uFit.x*(part==4?1.:smoothstep(1.2,1.5,p.y));vL=p;vN=n;vA=aN.w;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vec2 w=uCar.xy+vec2(p.x*uCar.z+p.z*uCar.w,p.z*uCar.z-p.x*uCar.w);w=(w-uMap.xy)*uMap.zw;vE=textureLod(uLight,w,1.).rgb*.5+textureLod(uLight,w,4.).rgb*.5;gl_Position=uCab*vec4(p,1.);}`;
   var F_CAB = HEAD + FRAME + LIGHT + `
 in vec3 vL,vN,vC,vE;in vec2 vU;in float vA;flat in float vM;out vec4 o;uniform sampler2D uDash,uRear,uPaint,uMirror;uniform vec3 uEye;uniform vec4 uCar,uFit,uLamp[3],uTint[3],uWarm;   // uFit.w: how high up the picture the horizon lies. uWarm: dials, radio, meter, wipers
 vec3 abroad(vec3 d){return vec3(d.x*uCar.z+d.z*uCar.w,d.y,d.z*uCar.z-d.x*uCar.w);}
@@ -251,7 +251,7 @@ o=vec4(seal(c),al);return;}
 if(dot(n,V)<0.)n=-n;float wear=texture(uNoise,vL.xz*1.3+vL.y*.9).g,shine=vM==11.?60.:vM==2.?90.:vM==9.?46.:vM==1.?22.:16.;vec3 r=reflect(-V,n);
 vec3 l=vE*.15*(.34+.66*through(vL,normalize(n+vec3(0.,.25,.35))))+uAmb.rgb*.9,sp=vec3(0.);
 for(int i=0;i<3;i++){vec3 d=normalize(uLamp[i].xyz-vL);float k=dot(n,d)*.88+.12;if(k<=0.)continue;float w=through(vL+n*.006,d);l+=uTint[i].rgb*w*k;sp+=uTint[i].rgb*w*pow(max(dot(n,normalize(d+V)),0.),shine);}
-vec3 d=vec3(.34,1.005,.575)-vL;float q=dot(d,d);l+=vec3(1.,.60,.24)*uWarm.x*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0030/(q+.006);d=vec3(-.02+uFit.y,.925,.585)-vL;q=dot(d,d);l+=vec3(1.,.50,.14)*uWarm.y*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0022/(q+.004);d=vec3(.075+uFit.y*.35,1.10,.69)-vL;q=dot(d,d);l+=vec3(1.,.09,.03)*uWarm.z*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0013/(q+.003);
+vec3 d=vec3(.34,1.005,.575)-vL;float q=dot(d,d);l+=vec3(1.,.60,.24)*uWarm.x*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0030/(q+.006);d=vec3(-.02+uFit.y,.925,.585)-vL;q=dot(d,d);l+=vec3(1.,.50,.14)*uWarm.y*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0022/(q+.004);d=(uFit.x>0.?vec3(.022,1.045,.56):vec3(.075,1.10,.69))-vL;q=dot(d,d);l+=vec3(1.,.09,.03)*uWarm.z*max(dot(n,d)/sqrt(q)*.6+.4,0.)*.0013/(q+.003);
 float fr=pow(1.-max(dot(n,V),0.),4.);vec3 c;
 if(vM==1.){float pore=texture(uNoise,vU*1.7).b;c=a*(l*1.12+vec3(.02,.006,.003)*l.r)*vA*(.86+.28*pore)+sp*.05*(.5+pore)+sheen(abroad(r),4.)*through(vL,r)*.05*fr;}
 else if(vM==2.){c=a*(sheen(abroad(r),.7+1.2*wear)*(.10+.95*through(vL,r))+l*.30)+sp*1.6;}

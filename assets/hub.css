@@ -190,6 +190,9 @@ body:not([data-mode=drive]) #snap{display:none}
   .hint{left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 112px)}
   .here{left:calc(var(--side) + 112px);right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
   .go{white-space:normal;padding-inline:10px}.onward{text-align:center;white-space:normal}
+  /* From the driver's seat the mirror needs the top of the screen, and the taxi has a meter of its own. */
+  .inside .rider:not(.bye){top:auto;left:calc(var(--side) + 108px);bottom:max(22px,env(safe-area-inset-bottom));min-height:92px;align-content:center}.inside .rider:not(.bye) .meter{display:none}
+  .inside .hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 138px)}
 }
 @media (max-width:1120px) and (min-width:761px){.mini{width:136px;height:136px}.here{left:calc(var(--side) + 156px)}.go small{display:none}.hint{left:50%;bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center}}
 @media (max-height:500px) and (orientation:landscape){
