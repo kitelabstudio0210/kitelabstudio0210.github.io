@@ -23,7 +23,7 @@
       out = gain(on ? 1 : 0, ac.destination); bus = node('DynamicsCompressor', { threshold: -16, ratio: 5, attack: .004, release: .18 }, out); noise = sample(2.2, function () { return Math.random() * 2 - 1; });
       // Four cylinders, none quite the same: sixteen strokes on a loop, sped up and slowed down.
       var amp = [], R = 31; for (var i = 0; i < 16; i++) amp.push(.72 + Math.random() * .28 - (i % 4 === 2 ? .16 : 0)); var stroke = sample(16 / R, function (t) { var n = Math.floor(t * R), u = t * R - n, q = u / R; return amp[n % 16] * (Math.sin(q * 6.283 * 74) * Math.exp(-u * 3.4) * .75 + Math.sin(q * 6.283 * 173 + 1) * Math.exp(-u * 6) * .34 + (Math.random() * 2 - 1) * Math.exp(-u * 9) * .24); });
-      eng = { g: gain(0, bus) }; eng.f = node('BiquadFilter', { type: 'lowpass', frequency: 420, Q: .8 }, eng.g); eng.s = loop(stroke, eng.f, .86);
+      eng = { g: gain(0, bus) }; eng.f = node('BiquadFilter', { type: 'lowpass', frequency: 420, Q: .8 }, node('BiquadFilter', { type: 'highpass', frequency: 58, Q: .7 }, eng.g)); eng.s = loop(stroke, eng.f, .86);
       hiss = { g: gain(0, bus) }; hiss.f = node('BiquadFilter', { type: 'bandpass', frequency: 520, Q: .6 }, hiss.g); loop(noise, hiss.f); wet = gain(0, bus); loop(noise, node('BiquadFilter', { type: 'highpass', frequency: 3400 }, wet), 1.1);
       slide = { g: gain(0, bus) }; slide.f = node('BiquadFilter', { type: 'bandpass', frequency: 1250, Q: 3.2 }, slide.g); loop(noise, slide.f, .8); rain = gain(0, bus); loop(noise, node('BiquadFilter', { type: 'highpass', frequency: 2500 }, rain), .7);
       fair = { g: gain(0, bus) }; fair.f = node('BiquadFilter', { type: 'lowpass', frequency: 900 }, fair.g); radio = { g: gain(0, bus) }; var top = node('BiquadFilter', { type: 'lowpass', frequency: 3300 }, radio.g); radio.f = node('BiquadFilter', { type: 'highpass', frequency: 260 }, top); S.next = S.tune = ac.currentTime + .3; t0 = ac.currentTime; return true;
@@ -55,8 +55,8 @@
     var DHAK = 'B..s..B.s.B.s.ssB..s..B.sBsBssss'.split('');
     function dhak() { while (S.next < ac.currentTime + .28) { var t = S.next, k = DHAK[S.beat % 32], a = S.beat % 8 === 0 ? 1.15 : 1; if (k === 'B') { tone({ f: 138, to: 66, glide: .07, d: .34, v: .55 * a, at: t, out: fair.f }); puff({ f: 420, d: .05, v: .18, at: t, out: fair.f }); } else if (k === 's') { puff({ f: 2100, q: 1.2, d: .055, v: .24 * a, at: t, out: fair.f }); tone({ f: 330, to: 250, d: .06, v: .12, at: t, out: fair.f }); } if (S.beat % 4 === 2) bell(1108, .22, .05, t, fair.f); S.beat++; S.next += 60 / 126 / 4; } }
     // A plucked string: a burst of noise that goes round and round and loses its edge.
-    var strings = {}; function pluck(n) { return strings[n] || (strings[n] = (function () { var f = 196 * Math.pow(2, n / 12), N = Math.round(ac.sampleRate / f), r = new Float32Array(N), i; for (i = 0; i < N; i++) r[i] = Math.random() * 2 - 1; for (var p = 0; p < 2; p++) for (i = 0; i < N; i++) r[i] = (r[i] + r[(i + 1) % N]) / 2; var k = 0; return sample(1.5, function (t) { var a = r[k], b = r[(k + 1) % N]; r[k] = (a * .52 + b * .48) * .9965; k = (k + 1) % N; return a * Math.min(1, t * 400) * Math.exp(-t * 1.5); }); })()); }
-    function string(n, at, v) { var g = gain(v, radio.f), s = node('BufferSource', { buffer: pluck(n) }, g); s.start(at); }
+    var strings = {}; function pluck(n) { return strings[n] || (strings[n] = (function () { var f = 196 * Math.pow(2, n / 12), N = Math.floor(ac.sampleRate / f), r = new Float32Array(N), i; for (i = 0; i < N; i++) r[i] = Math.random() * 2 - 1; for (var p = 0; p < 2; p++) for (i = 0; i < N; i++) r[i] = (r[i] + r[(i + 1) % N]) / 2; var k = 0; return sample(1.5, function (t) { var a = r[k], b = r[(k + 1) % N]; r[k] = (a * .52 + b * .48) * .9965; k = (k + 1) % N; return a * Math.min(1, t * 400) * Math.exp(-t * 1.5); }); })()); }
+    function string(n, at, v) { var g = gain(v, radio.f), s = node('BufferSource', { buffer: pluck(n) }, g), f = 196 * Math.pow(2, n / 12); s.playbackRate.value = f * (Math.floor(ac.sampleRate / f) - .48) / ac.sampleRate; s.start(at); }
     function song() {
       while (S.tune < ac.currentTime + .3) {
         var t = S.tune, i = S.note, L = TUNE.length, n = TUNE[i % L], pass = Math.floor(i / L) % 3, rest = pass === 2; if (!rest && n !== '-' && n !== '.') string(+n, t + Math.random() * .012, .5 * (i % 6 === 0 ? 1.1 : .85));
@@ -70,10 +70,10 @@
     function frame(dt, s) {
       if (!ac || !out) return; if (shut) return; var v = Math.abs(s.v || 0), live = s.drive ? 1 : 0, TOPS = [6.2, 11.2, 17, 30], g = S.gear;
       if (g < 3 && v > TOPS[g] * .90) S.gear++; else if (g > 0 && v < TOPS[g - 1] * .66) S.gear--; if (S.gear !== g) S.lull = .16; S.lull = Math.max(0, (S.lull || 0) - dt); var want = 780 + (s.gas || 0) * 260 + v / TOPS[S.gear] * 2900; S.rpm += (want - S.rpm) * Math.min(1, dt * 7);
-      set(eng.s.playbackRate, S.rpm / 60 * 2 / 31, .04); set(eng.f.frequency, 300 + S.rpm * .22 + (s.gas || 0) * 380); set(eng.g.gain, live * (.17 + (s.gas || 0) * .20 + v * .002) * (S.lull > 0 ? .45 : 1), .06);
-      set(hiss.g.gain, live * cl(v / 26, 0, 1) * (s.rough ? .20 : .09)); set(hiss.f.frequency, (s.rough ? 240 : 380) + v * 26); set(wet.gain, live * cl(v / 24, 0, 1) * .032); set(slide.g.gain, live * cl(((s.slip || 0) - 1.6) / 6, 0, 1) * .15, .05); set(rain.gain, (s.rain || 0) * .022, .4);
+      set(eng.s.playbackRate, S.rpm / 60 * 2 / 31, .04); set(eng.f.frequency, 300 + S.rpm * .22 + (s.gas || 0) * 380); set(eng.g.gain, live * (.13 + (s.gas || 0) * (.17 - v * .0035) + v * .001) * (S.lull > 0 ? .45 : 1), .06);
+      set(hiss.g.gain, live * cl(v / 26, 0, 1) * (s.rough ? .20 : .09)); set(hiss.f.frequency, (s.rough ? 240 : 380) + v * 26); set(wet.gain, live * cl(v / 24, 0, 1) * .032); set(slide.g.gain, live * cl(((s.slip || 0) - 1.6) / 6, 0, 1) * .24, .05); set(rain.gain, (s.rain || 0) * .022, .4);
       var near = cl(1 - (s.fair === undefined ? 999 : s.fair) / 130, 0, 1); set(fair.g.gain, near * near * .5, .3); set(fair.f.frequency, 380 + near * near * 5200, .3); if (near > 0) dhak(); else S.next = ac.currentTime + .1;
-      set(radio.g.gain, live && s.radio ? .15 * (1 - near * .8) : 0, .6); if (live && s.radio) song(); else S.tune = ac.currentTime + .1;
+      set(radio.g.gain, live && s.radio ? .36 * (1 - near * .8) : 0, .6); if (live && s.radio) song(); else S.tune = ac.currentTime + .1;
       // Somebody is always hooting somewhere.
       S.far -= dt; if (S.far < 0 && s.city) { S.far = 2.5 + Math.random() * 6; toot(['amby', 'hatch', 'auto', 'bus'][Math.floor(Math.random() * 4)], Math.random() * 2 - 1, .016 + Math.random() * .02); }
     }
