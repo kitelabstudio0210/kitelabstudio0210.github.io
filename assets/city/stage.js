@@ -194,12 +194,12 @@
     function cubeView(e, k) {
       var f = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][k], r = [[0, 0, -1], [0, 0, 1], [1, 0, 0], [1, 0, 0], [1, 0, 0], [-1, 0, 0]][k], u = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]][k], n = .5, fa = 260, A = (fa + n) / (fa - n), C = -2 * fa * n / (fa - n), m = new Float32Array(16), fd = -dot(f, e), i; for (i = 0; i < 3; i++) { m[i * 4] = r[i]; m[i * 4 + 1] = u[i]; m[i * 4 + 2] = A * f[i]; m[i * 4 + 3] = f[i]; } m[12] = -dot(r, e); m[13] = -dot(u, e); m[14] = A * fd + C; m[15] = fd; return { m: m, e: e, f: f, r: r, u: u, tx: 1, ty: 1 };
     }
-    var last = null;
+    var last = null, dbg = gl.getExtension('WEBGL_debug_renderer_info'), chip = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
     // Where a spot in the city lands on the page: 0 to 1 from the top left, and how far off it is.
     function project(x, y, z) { if (!last) return null; var m = last.m, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w < .5) return null; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5, .5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5, w]; }
     // And back: the point on the ground under a spot on the page.
     function pick(u, v) { if (!last) return null; var a = u * 2 - 1, b = 1 - v * 2, l = last, d = [0, 1, 2].map(function (i) { return l.f[i] + l.r[i] * a * l.tx + l.u[i] * b * l.ty; }); if (d[1] > -.01) return null; var t = -l.e[1] / d[1]; return [l.e[0] + d[0] * t, l.e[2] + d[2] * t]; }
-    return { gl: gl, ready: ready, resize: resize, add: add, picture: picture, gates: gates, panel: panel, draw: draw, project: project, pick: pick, clear: clear, stats: stats, cells: cells, movers: movers, soft: (function () { var i = gl.getExtension('WEBGL_debug_renderer_info'), n = i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''; return /swiftshader|llvmpipe|software|basic render/i.test(n); })() };
+    return { gl: gl, ready: ready, resize: resize, add: add, picture: picture, gates: gates, panel: panel, draw: draw, project: project, pick: pick, clear: clear, stats: stats, cells: cells, movers: movers, chip: chip, soft: /swiftshader|llvmpipe|software|basic render/i.test(chip) };
   }
   root.Stage = { create: create, LEVELS: LEVELS };
 })(typeof self !== 'undefined' ? self : globalThis);

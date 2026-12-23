@@ -71,13 +71,16 @@
   }
   async function boot() {
     P = Plan.make(); S = Stage.create(canvas, { plan: P, touch }); if (!S || S.soft && load('kl-soft') !== '1') throw new Error('No fast WebGL 2 here');
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); flat(); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); save('kl-level', Math.min(3, level + 1)); flat(); }); canvas.addEventListener('webglcontextrestored', () => { back = true; again(); });
+    if (load('kl-level') === undefined) level = guess(S.chip);
     await Promise.all([...ART.map(([n, u, o]) => picture(n).then(i => { S.picture(u, i, o); step(); })), street(), inTurn(Object.keys(Movers.LIST).map(k => () => Movers.make(k)), r => S.add(r))]);
     S.gates(Panels); while (!S.ready()) await wait(24); if (still) return;
     W = Sim.create(P, { on: happen, calm, story: Math.min(5, +load('kl-rides', 0) || 0) }); V = View.create(S, P, W, { calm }); W.coins.forEach(c => { if (day.got.includes(c.i)) c.got = -9; });
     size(); V.setup(vw / vh); V.settle(); W.waiting.length = 0; W.call(true); shop(); placards(); board(); live = true; window.__hub = { W, V, S, enter, leave, get mode() { return mode; }, pace };
     V.title = calm ? 1 : 0; if (!busy()) run(true); $('poster').classList.add('gone'); lit = 0; if (wanted) { $('drive').removeAttribute('aria-busy'); begin(); }
   }
+  // Phones take the graphics chip away from pages in the background. Once it is given back the street starts afresh, but never twice in a minute.
+  let back = false; function again() { if (!back || open || document.hidden) return; try { const t = Date.now(); if (t - (+sessionStorage.getItem('kl-again') || 0) < 6e4) return; sessionStorage.setItem('kl-again', t); } catch (e) { return; } location.reload(); }
   // No WebGL: the street stays a picture and every game is still a tap away.
   function flat(e) { if (e && e.message) console.info(e.message); still = true; live = false; run(false); mode = body.dataset.mode = 'title'; $('poster').classList.remove('gone'); const b = $('drive'); b.removeAttribute('aria-busy'); b.textContent = 'Play Last Fare'; document.documentElement.classList.add('still'); document.querySelector('.lead').textContent = 'Four free games from a small studio in Kolkata.'; if (wanted) { wanted = false; show('menu'); } }
 
@@ -88,7 +91,9 @@
   ] : Stage_levels(); function Stage_levels() { const m = [6, 4, 2.8, 1.9, 1.1]; return window.Stage ? Stage.LEVELS.map((l, i) => Object.assign({ most: m[i] }, l)) : []; }
   let vw = innerWidth, vh = innerHeight, level = Math.min(4, Math.max(0, +load('kl-level', 1) || 0)), work = 1;
   function size() { vw = innerWidth; vh = innerHeight; if (!S) return; const q = LV[level], k = Math.min(q.px, Math.max(1, devicePixelRatio || 1) * (q.px < 1 ? q.px : 1), Math.sqrt(q.most * 1e6 / (vw * vh))), w = Math.max(2, Math.round(vw * k)), h = Math.max(2, Math.round(vh * k)); if (canvas.width !== w || canvas.height !== h || size.q !== q) { canvas.width = w; canvas.height = h; S.resize(w, h, q); size.q = q; } work = w * h * (1 + q.mir + q.msaa * .1) * (.6 + q.far / 700); signs.forEach(s => { s.w = s.h = 0; }); }
-  /* Watches how long frames take. While they run long it steps down a level at a time and stays at the first that is fast enough.
+  // Where to begin on a first visit, going by the name of the graphics chip. The watch below puts right any wrong guess.
+  const guess = n => /apple/i.test(n) ? (touch || /m\d+ (pro|max|ultra)/i.test(n) ? 0 : 1) : /nvidia|geforce|quadro|radeon (rx|pro)|arc\(tm\) [ab]\d/i.test(n) ? 0 : /intel|adreno[^\d]*[2-5]\d\d|adreno[^\d]*6[01]\d|mali-(t|4|g[35])|powervr/i.test(n) ? 2 : 1;
+  /* Watches how long frames take. While they run long it steps down a level at a time, or two if they are very long, and stays at the first that is fast enough.
      If none is, it goes back to the best level that was as fast as any: a phone saving power shows 30 frames whatever is drawn. */
   const pace = (() => {
     let age = 0, times = [], sum = 0, tried = [], settled = 0, sure = 0;
@@ -97,7 +102,7 @@
       const kept = times.sort((a, b) => a - b).slice(0, Math.floor(times.length * .9)), mean = kept.reduce((a, b) => a + b, 0) / kept.length; times = []; sum = 0;
       if (mean <= Math.max(21.5, settled * 1.25)) { tried = []; if (++sure === 4) save('kl-level', level); if (sure === 5 && mean < 9.5 && level > 0) { level--; sure = 0; size(); } return; }
       sure = -40; settled = 0; tried.push({ level, ms: mean, work }); const was = level, quick = Math.min(...tried.map(t => t.ms)), top = tried.find(t => t.ms <= quick * 1.08);
-      if (level < 4 && work > top.work * .34) level++; else { level = top.level; settled = top.ms; tried = []; } if (level !== was) { size(); save('kl-level', Math.min(level, 3)); }
+      if (level < 4 && work > top.work * .34) level += mean > 55 && level < 3 ? 2 : 1; else { level = top.level; settled = top.ms; tried = []; } if (level !== was) { size(); save('kl-level', Math.min(level, 3)); }
     }, rest() { age = 0; times = []; sum = 0; }, get level() { return level; } };
   })();
 
@@ -236,7 +241,7 @@
   function leave(popped) {
     if (!open) return; const id = open; open = null; $('frame').querySelector('iframe').remove(); $('frame').hidden = true; document.title = title; if (sound) sound.hush(false);
     if (!popped) try { if (history.state && history.state.klg) history.back(); else history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sandboxed */ }
-    const won = board(); if (!live) { show('menu'); return; }
+    const won = board(); if (!live) { again(); show('menu'); return; }
     if (mode === 'title') { const p = W.PLACES.find(p => p.key === id), l = W.route(p.at[0], p.at[1], W.SPOTS.studio.x, W.SPOTS.studio.z), a = l[0], b = l[Math.min(1, l.length - 1)]; W.put(p.at[0], p.at[1], Math.atan2(b[0] - a[0], b[1] - a[1])); begin(); V.settle(); }
     run(true); near(W.near); canvas.focus({ preventScroll: true }); if (won) { toast(won, 4600); play('star'); }
   }
@@ -246,7 +251,7 @@
   function route() { const h = location.hash.slice(1); if (GAMES[h]) enter(h, true); else if (h === 'studio' || h === 'contact') show('studio'); else if (h === 'games' || h === 'menu') show('menu'); }
 
   /* ---------- start ---------- */
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); run(false); if (sound) sound.hush(true); } else { if (sound && !open) sound.hush(false); if (!busy()) run(true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); run(false); if (sound) sound.hush(true); } else { if (sound && !open) sound.hush(false); if (!busy()) run(true); again(); } });
   addEventListener('resize', size);
   money(0); board(); route();
   requestAnimationFrame(() => setTimeout(() => boot().catch(flat), 30));
