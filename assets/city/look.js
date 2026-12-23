@@ -74,7 +74,7 @@ else if(b.w<1.5){c=tile(k,vec2(abs(fract(b.x/S.z*.42+.29)*2.-1.),b.y/S.y),lod+.8
 else if(b.w<2.5){vec2 t=b.xy*2.2;float j=max(smoothstep(.95,.99,fract(t.x)),smoothstep(.95,.99,fract(t.y)));c=mix(vec3(.17,.14,.12),vec3(.09,.08,.075),mod(floor(t.x)+floor(t.y),2.))*(1.-.5*j)+tile(k,vec2(b.x/S.x,.18),4.)*.20;}
 else{float tube=smoothstep(.09,.05,abs(b.y-1.55))*step(abs(b.x-w*.5),w*.32);c=vec3(.13)+tube*vec3(5.);if(k==8.||k==3.)c=vec3(.05,.03,.03)+vec3(2.6,1.7,.8)*smoothstep(.12,.05,length(vec2(fract(b.x/1.3)-.5,(fract(b.y/1.3)-.5))*1.3));}
 c*=lit*tone;
-if(k!=3.&&k!=8.){ // counter and keeper
+if(k!=3.&&k!=13.&&k!=8.){ // counter and keeper
 vec2 q=u+d.xy/max(d.z,.05)*1.35;float L=.35,R=w-1.35,front=step(q.y,.92)*step(L,q.x)*step(q.x,R);vec2 g=u+d.xy/max(d.z,.05)*1.95;float who=floor(seed*7.99),mx=L+.5+(R-L-1.)*fract(seed*13.7);vec2 m=vec2((g.x-mx)/.84+.5,g.y/1.72);
 if(b.z>1.95&&m.x>0.&&m.x<1.&&m.y<1.&&m.y>0.){vec3 p=tile(14.,vec2((who+m.x)/8.,m.y),max(lod-.3,0.));float a=smoothstep(.012,.05,max(p.r,max(p.g,p.b)));c=mix(c,p*tone*1.25,a);}
 if(b.z>1.35&&front>0.)c=tile(15.,vec2(fract((q.x-L)/2.4),(q.y/.92+floor(mod(k,4.)))*.25),lod+.2)*tone*(1.1);}
@@ -145,6 +145,7 @@ else if(k==3.){a=mix(vec3(.020,.050,.016),vec3(.055,.075,.024),n1.r)*(.45+1.*n2.
 else if(k==5.){vec2 t=q*vec2(3.2,6.4);t.x+=.5*mod(floor(t.y),2.);float j=max(smoothstep(.90,.97,fract(t.x)),smoothstep(.84,.97,fract(t.y)));a=vec3(.17,.075,.045)*(.55+.7*h1(floor(t)))*(1.-.6*j*smoothstep(40.,10.,d))*(.6+.7*n2.r);rough=.6-.4*puddle;gloss=.50;}
 else if(k==6.){float s=step(.5,fract(vU.x/2.4));a=mix(vec3(.035,.12,.40),vec3(.62,.63,.62),s)*(.50+.65*n1.r)*(.7+.5*n4.g);rough=.8;gloss=.35;}
 else if(k==9.){a=mix(vec3(.080,.066,.040),vec3(.034,.060,.020),smoothstep(.35,.7,n1.r+.15*n2.g))*(.6+.7*n2.g);vec2 h=vec2(22.,15.);vec2 e=abs(vU);float w=.06+fwidth(vU.x),ln=0.;ln=max(ln,step(e.x,h.x-.5)*smoothstep(w,.05,abs(e.y-h.y+.6)));ln=max(ln,step(e.y,h.y-.5)*smoothstep(w,.05,abs(e.x-h.x+.6)));ln=max(ln,smoothstep(w,.05,e.x)*step(e.y,h.y-.6));ln=max(ln,smoothstep(w,.05,abs(length(vU)-4.)));ln=max(ln,step(e.y,6.5)*step(h.x-6.,e.x)*0.+smoothstep(w,.05,abs(e.x-h.x+5.5))*step(e.y,6.));ln=max(ln,smoothstep(w,.05,abs(e.y-6.))*step(h.x-5.5,e.x)*step(e.x,h.x-.6));a=mix(a,vec3(.50),ln*.7*smoothstep(.2,.6,n2.r+.2));gloss=.14;}
+else if(k==10.){a=vec3(.006,.010,.014);rough=.05;gloss=1.5;}
 else{a=vec3(.05,.042,.034)*(.5+n2.r);gloss=.3;}
 vec3 n=normalize(vN);vec3 l=lamps(q)*(k==6.&&n.y<.5?.7:1.)+beams(vP,vec3(0.,1.,0.))+uAmb.rgb;vec3 c=a*l*vA;
 if(uRes.w<.5){
@@ -181,7 +182,7 @@ layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in v
 layout(location=6)in vec4 iA;layout(location=7)in vec4 iB;layout(location=8)in vec4 iC;layout(location=9)in vec4 iD;layout(location=10)in vec4 iE;
 // iA: place, heading. iB: pitch, roll, wheel turn, steering. iC: paint, brake lights. iD: headlights, flash, lift, dirt. iE: spare
 out vec3 vP,vN,vC,vL,vT;out vec2 vU;out float vA;flat out float vM;flat out vec4 vG;
-void main(){vec3 p=aP,n=aN.xyz;
+void main(){vec3 p=aP,n=aN.xyz;if(iE.x>0.)p=vec3(p.x,p.y-.45,p.z)*iE.x+vec3(0.,.45,0.);
 if(aX.w>.5){vec3 hub=vec3(aX.x*4.-2.,aX.y*2.,aX.z*20.-10.);p-=hub;float a=iB.z,c=cos(a),s=sin(a);p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);if(aX.w<.8){a=iB.w;c=cos(a);s=sin(a);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}p+=hub;p.y+=0.;}
 else{float c=cos(iB.x),s=sin(iB.x);p.y-=.45;p.yz=vec2(p.y*c-p.z*s,p.y*s+p.z*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);c=cos(iB.y);s=sin(iB.y);p.xy=vec2(p.x*c-p.y*s,p.x*s+p.y*c);n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);p.y+=.45+iD.z;}
 float c=cos(iA.w),s=sin(iA.w);p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);p+=iA.xyz;vP=p;vN=n;vL=aP;vC=aC.rgb*aC.rgb;vM=floor(aC.a*255.+.5);vU=aU;vA=aN.w;vT=iC.rgb;vG=vec4(iC.w,iD.x,iD.y,iD.w);gl_Position=uVP*vec4(p,1.);}`;

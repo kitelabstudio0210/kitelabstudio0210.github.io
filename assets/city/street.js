@@ -31,7 +31,7 @@
     }
     P.blocks.forEach(function (b) { if (b.kind === 'maidan') { kerbed(b.x0, b.x1, b.z0, b.z1, 4, 2); flat(b.x0 + 2.6, b.x1 - 2.6, b.z0 + 2.6, b.z1 - 2.6, .166, 3); } else kerbed(b.x0, b.x1, b.z0, b.z1, b.kind === 'city' ? 3.4 : 0, b.kind === 'river' ? 5 : 2); });
     // Paths over the Maidan: to the fair, along the Memorial's water, and the football ground.
-    var M = P.memorial, W = P.wheel, F = P.pitch; flat(W.x + 5, 1, W.z - 4.6, W.z + 4.6, .172, 5); flat(W.x - 13, W.x + 13, W.z - 11, W.z + 11, .170, 5); flat(M.x - 34, M.x + 34, M.z - 21, M.z + 38, .170, 5); flat(M.x - 3.5, M.x + 3.5, M.z + 38, 62, .169, 5); flat(F.x - F.w / 2, F.x + F.w / 2, F.z - F.d / 2, F.z + F.d / 2, .170, 9, [-F.w / 2, -F.d / 2, F.w / 2, F.d / 2]); flat(-121, -60, -46.5, -43.5, .168, 5);
+    var M = P.memorial, W = P.wheel, F = P.pitch; flat(W.x + 5, 1, W.z - 4.6, W.z + 4.6, .172, 5); flat(W.x - 13, W.x + 13, W.z - 11, W.z + 11, .170, 5); flat(M.x - 34, M.x + 34, M.z - 21, M.z + 38, .170, 5); flat(M.x - 3.5, M.x + 3.5, M.z + 38, 62, .169, 5); [[-27, -5], [5, 27]].forEach(function (s) { flat(M.x + s[0], M.x + s[1], M.z + 23, M.z + 36, .176, 10); }); flat(F.x - F.w / 2, F.x + F.w / 2, F.z - F.d / 2, F.z + F.d / 2, .170, 9, [-F.w / 2, -F.d / 2, F.w / 2, F.d / 2]); flat(-121, -60, -46.5, -43.5, .168, 5);
     // The bridge's footways and the far bank.
     [[64.4, 67], [83, 85.6]].forEach(function (z) { kerbed(-300, -137, z[0], z[1], 0, 2); }); kerbed(-341, -336, 41, 109, 0, 2);
     // Tram lines.

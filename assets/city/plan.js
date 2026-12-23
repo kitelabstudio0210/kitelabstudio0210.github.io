@@ -226,7 +226,7 @@
 
     /* ---------- the Maidan ---------- */
     var M = P.blocks.filter(function (b) { return b.id === 'maidan'; })[0]; P.maidan = M; P.memorial = { x: -61, z: -124 }; P.wheel = { x: -44, z: -45, r: 13 }; P.pitch = { x: -76, z: 14, w: 44, d: 30 }; P.monument = { x: -22, z: 44 };
-    P.solid.push({ x0: -61 - 27, x1: -61 + 27, z0: -124 - 13, z1: -124 + 13, t: 1 }, { x0: -49.5, x1: -38.5, z0: -48.5, z1: -41.5, t: 1 }, { x: P.monument.x, z: P.monument.z, r: 3.4, t: 1 });
+    P.solid.push({ x0: -61 - 29, x1: -61 + 29, z0: -124 - 15, z1: -124 + 15, t: 1 }, { x0: -61 - 27, x1: -61 - 5, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -61 + 5, x1: -61 + 27, z0: -124 + 23, z1: -124 + 36, t: 4 }, { x0: -49.5, x1: -38.5, z0: -48.5, z1: -41.5, t: 1 }, { x: P.monument.x, z: P.monument.z, r: 3.4, t: 1 });
     [['w', -123, 'strand'], ['e', 1, 'chow']].forEach(function (q) { var s = q[0] === 'e' ? 1 : -1; for (var z = -150; z < 64; z += 24) if (Math.abs(z + 45) > 7) lamp(q[1] - s * .6, z, s, 0, q[2]); });
     for (var lx = -112; lx < -4; lx += 24) { lamp(lx, -157.4, 0, -1, 'south'); lamp(lx, 66.4, 0, 1, 'mg'); }
     function clearing(x, z) { return Math.abs(x + 61) < 36 && z < -86 || Math.hypot(x + 44, z + 45) < 24 || (x > -44 && Math.abs(z + 45) < 6.5) || Math.abs(x + 76) < 27 && Math.abs(z - 14) < 20 || Math.hypot(x + 22, z - 44) < 12; }
@@ -277,6 +277,9 @@
     var HUE = [R, Y, G, B];
     P.lines.forEach(function (l) { [-.55, 0, .55].forEach(function (t, i) { P.lights.push({ x: l.x + (l.v ? t * l.half : 0), y: l.y - 1.4, z: l.z + (l.v ? 0 : t * l.half), c: HUE[(l.hue + i) % 4], k: l.kind === 'zigzag' ? 2.6 : 3.4, r: 15 }); }); });
     [[-20, -22], [20, -22], [-20, 22], [20, 22], [0, -26], [0, 26], [-30, 0], [30, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 1.6, z: P.memorial.z + d[1], c: [1, .90, .74], k: 34, r: 40 }); });
+    [[0, 15], [0, -15], [15, 0], [-15, 0]].forEach(function (d) { P.lights.push({ x: P.memorial.x + d[0], y: 15, z: P.memorial.z + d[1], c: [1, .90, .74], k: 46, r: 30 }); }); P.lights.push({ x: P.monument.x + 5, y: 3, z: P.monument.z, c: [1, .92, .78], k: 34, r: 38 }, { x: P.monument.x - 5, y: 3, z: P.monument.z, c: [1, .92, .78], k: 34, r: 38 }, { x: P.pier.x - 6, y: 5, z: P.pier.z, c: C, k: 12, r: 22 }, { x: P.pier.x - 22, y: 5, z: P.pier.z, c: Y, k: 12, r: 24 }, { x: P.pier.x + 3, y: 9, z: P.pier.z, c: C, k: 16, r: 24 });
+    [-28, -14, 0, 14, 28].forEach(function (d) { P.lights.push({ x: P.station.x + 6, y: 3, z: P.station.z + d, c: [1, .80, .52], k: 26, r: 28 }); });
+    P.boards = [{ art: 'pier', x: P.pier.x + 3.36, y: 6.62, z: P.pier.z, h: -Math.PI / 2, w: 8.0 }, { art: 'arrows', x: P.pier.x + 3.4, y: 4.4, z: P.pier.z, h: -Math.PI / 2, w: 3.6 }, { art: 'fair', x: -6, y: 6.4, z: P.wheel.z, h: -Math.PI / 2, w: 9.4 }, { art: 'studio', x: 174.0, y: 4.3 + 3 * 3.45 + .7, z: -75, h: Math.PI / 2, w: 7.6 }];
     P.lights.push({ x: P.wheel.x + 6, y: 12, z: P.wheel.z, c: R, k: 30, r: 40 }, { x: P.wheel.x - 6, y: 12, z: P.wheel.z, c: B, k: 24, r: 40 });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { P.lights.push({ x: P.pitch.x + s[0] * 24, y: 8.5, z: P.pitch.z + s[1] * 17, c: [.86, .95, 1], k: 34, r: 34 }); });
 

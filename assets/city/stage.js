@@ -107,6 +107,7 @@
     // Gates of lights. table: name -> [x, y, w, h] in bulbs on the panel sheet; m: metres per bulb.
     function gates(table) {
       P.panels.forEach(function (p) { var t = table[p.art]; if (t) panel(p.art, p.x, p.y, p.z, p.v ? 0 : Math.PI / 2, t, (p.half * 2 - (p.wide || 0)) / t[2], .5); });
+      (P.boards || []).forEach(function (b) { var t = table[b.art]; if (t) panel(b.art, b.x, b.y, b.z, b.h, t, b.w / t[2], 0, true); });
     }
     // h: the heading of somebody looking at its face.
     function panel(name, x, y, z, h, t, m, gap, one) {
