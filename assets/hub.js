@@ -112,10 +112,10 @@
 
   /* ---------- the loop ---------- */
   let raf = 0, last = 0, lit = -1, tick = 0; const busy = () => open || document.querySelector('dialog[open]:not(#studio)');
-  function run(on) { if (!on) { cancelAnimationFrame(raf); raf = 0; if (sound) sound.frame(.1, { drive: 0 }); return; } if (raf || !live) return; last = performance.now(); pace.rest(); raf = requestAnimationFrame(frame); }
+  let going = false; function run(on) { if (!on) { cancelAnimationFrame(raf); raf = 0; if (sound) sound.frame(.1, { drive: 0 }); return; } if (raf || !live) return; last = performance.now(); pace.rest(); raf = requestAnimationFrame(frame); }
   function frame(t) {
     raf = requestAnimationFrame(frame); const ms = Math.min(400, Math.max(1, t - last)), dt = Math.min(.066, ms / 1000); last = t; tick++;
-    const I = read(dt); if (I.gas || I.brake || I.hand || Math.abs(I.turn) > .3) { rest = 0; V.film(0); if (W.fare && W.fare.state === 'board') paidDriver = false; } if (lit >= 0) power(ms / 1000); V.radio = loud && sound && sound.ready; W.step(dt, I); S.draw(V.frame(dt, vw / vh)); body.classList.toggle('film', V.filming()); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
+    const I = read(dt); going = I.gas > 0; if (I.gas || I.brake || I.hand || Math.abs(I.turn) > .3) { rest = 0; V.film(0); if (W.fare && W.fare.state === 'board') paidDriver = false; } if (lit >= 0) power(ms / 1000); V.radio = loud && sound && sound.ready; W.step(dt, I); S.draw(V.frame(dt, vw / vh)); body.classList.toggle('film', V.filming()); if (mode === 'drive') hud(dt); else if (mode === 'map') place(); talk(dt);
     if (sound && sound.ready) { const T = W.taxi, w = P.wheel; sound.frame(dt, { v: T.v, gas: T.gas, slip: T.slip, rough: T.rough, drive: mode === 'drive' || mode === 'car', radio: mode === 'drive', cab: V.inside > .5, wipe: V.wipe, party: P.party, rain: P.party ? 0 : .8, city: mode !== 'map', fair: Math.hypot(T.x - w.x, T.z - w.z) - 8 }); }
     pace.frame(ms);
   }
@@ -165,9 +165,10 @@
      The inside of the cab is fetched once the street is up, so nobody waits for it. */
   let seat = load('kl-seat') === '1', cabin = null;
   const fit = () => cabin = cabin || (async () => { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'city/cab.js' + STAMP; s.onload = ok; s.onerror = no; document.head.append(s); }); const i = await picture('dash'); S.picture('uDash', i, { mip: 4 }); await wait(0); S.cabin(Cab.build()); while (!S.seated()) await wait(40); return true; })().catch(() => { cabin = null; return false; });
-  function seatMark() { const b = $('seat'); b.setAttribute('aria-pressed', seat); b.setAttribute('aria-label', seat ? 'Go back behind the taxi' : 'Sit in the driver’s seat'); body.classList.toggle('inside', seat && mode === 'drive'); }
+  function seatMark() { const b = $('seat'); b.lastChild.textContent = seat ? 'Get out' : 'Get in'; b.setAttribute('aria-label', seat ? 'Get out, and drive from behind the taxi' : 'Get in the driver’s seat'); $('indoors').textContent = seat ? 'Drive from outside' : 'Drive from inside'; body.classList.toggle('inside', seat && mode === 'drive'); body.classList.toggle('fresh', rides < 3); }
   async function sit(on) { if (!live || mode !== 'drive') return; seat = on; save('kl-seat', on ? '1' : '0'); save('kl-sat', '1'); seatMark(); if (on && !await fit()) { seat = false; seatMark(); toast('The driver’s seat would not load'); return; } if (seat === on) V.sit(on); }
   $('seat').addEventListener('click', () => { wake(); sit(!seat); });
+  $('indoors').addEventListener('click', () => { seat = !seat; save('kl-seat', seat ? '1' : '0'); save('kl-sat', '1'); seatMark(); if (V) { if (seat) fit().then(ok => { if (ok && seat) V.sit(true); }); else V.sit(false); } begin(true); });
 
   /* ---------- a postcard ---------- */
   // The street as you see it, drawn again at postcard size, with a street sign for the place and the site's name on a number plate.
@@ -196,14 +197,14 @@
   /* ---------- what happens on the street ---------- */
   const SHOUTS = ['Arre dada!', 'Dheere!', 'Baap re!', 'Dekhe chalao!', 'Ei je!', 'Ki holo?', 'Uff!']; let bubble = null, spoke = 0, said = 0, bye = 0, wasFare = null;
   function happen(what, d) {
-    if (what === 'coin') { d.got = W.t; day.got.push(d.i); save('kl-coins8', JSON.stringify(day)); money(5); play('coin'); if (day.got.length === 1) { aside = '₹5. Find all ' + W.coins.length + ' today for ₹500 more'; asideT = 4.2; } else if (W.coins.length - day.got.length < 4 && day.got.length < W.coins.length) toast((W.coins.length - day.got.length) + ' to go today'); V.burst(d.x, .8, d.z, [1, .72, .2], 9, 2.4, .05); if (day.got.length === W.coins.length) { money(500); toast('Every coin today! +₹500. New ones tomorrow.', 4200); } return; }
+    if (what === 'coin') { d.got = W.t; day.got.push(d.i); save('kl-coins8', JSON.stringify(day)); money(5); play('coin'); if (day.got.length === 5) { aside = '₹5 a coin. Find all ' + W.coins.length + ' today for ₹500 more'; asideT = 4; } else if (W.coins.length - day.got.length < 4 && day.got.length < W.coins.length) toast((W.coins.length - day.got.length) + ' to go today'); V.burst(d.x, .8, d.z, [1, .72, .2], 9, 2.4, .05); if (day.got.length === W.coins.length) { money(500); toast('Every coin today! +₹500. New ones tomorrow.', 4200); } return; }
     if (what === 'horn') { if (mode === 'map') return; const h = heard(d.x, d.z, d.kind === 'me' ? 1 : .34, 70); if (sound && h[1] > .008) sound.horn(d.kind, h[0], h[1]); }
     else if (what === 'bump') { play('bump', d); V.burst(d.x, .55, d.z, d.what === 'stall' ? [[1, .5, .1], [.3, .8, .3], [1, .85, .3]] : [1, .8, .5], Math.min(22, 4 + d.force * 2 | 0), 2 + d.force * .25, .045); if (touch && navigator.vibrate) try { navigator.vibrate(Math.min(40, 8 + d.force * 3)); } catch (e) { /* not allowed */ } }
     else if (what === 'dodge') { const t = performance.now(); if (d.kind !== 'dog' && t - said > 2600 && Math.random() < .55) { said = t; const b = document.createElement('b'); b.textContent = SHOUTS[spoke++ % SHOUTS.length]; $('talk').replaceChildren(b); bubble = { b, x: d.x, z: d.z, t: 0 }; } }
     else if (what === 'kick') play('kick');
     else if (what === 'goal') { play('goal'); play('rocket', { v: .3 }); money(50); toast(d.n > 1 ? 'Goal! ' + d.n + ' tonight. +₹50' : 'Goal! +₹50'); if (!calm) for (let i = 0; i < 3; i++) setTimeout(() => V && V.rocket(d.x + (i - 1) * 16, d.z + 6), i * 330); }
     else if (what === 'stop') { play('near'); since = 0; } else if (what === 'latch') play('latch'); else if (what === 'slam') play('door'); else if (what === 'stuck') { since = 0; aside = touch ? 'Pull your thumb down to reverse' : 'Down arrow or S to reverse'; asideT = 4; }
-    else if (what === 'ride') { said = performance.now(); bye = since = rest = 0; rides++; if (paidDriver) { W.stop(); self(); if (rides === 1 && !W.story && !calm && !seat && Math.abs(W.taxi.z - P.title.z) < 6 && W.taxi.x < P.title.x) V.film(.9, 2.7); } }
+    else if (what === 'ride') { said = performance.now(); bye = since = rest = 0; rides++; seatMark(); if (paidDriver) { W.stop(); self(); if (rides === 1 && !W.story && !calm && !seat && Math.abs(W.taxi.z - P.title.z) < 6 && W.taxi.x < P.title.x) V.film(.9, 2.7); } }
     else if (what === 'mine') paidDriver = false;
     else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; V.lastFare = d.pay; bye = 6; rest = 0; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
     else if (what === 'near') { near(d); if (d && mode === 'drive') play('near'); }
@@ -219,7 +220,7 @@
   function talk(dt) { if (!bubble) return; bubble.t += dt; const p = S.project(bubble.x, 2.25, bubble.z); if (bubble.t > 1.7 || !p) { bubble.b.remove(); bubble = null; return; } bubble.w = bubble.w || bubble.b.offsetWidth; bubble.b.style.transform = 'translate(' + Math.round(Math.max(6, Math.min(vw - bubble.w - 6, p[0] * vw - bubble.w / 2))) + 'px,' + Math.round(p[1] * vh - 34 - bubble.t * 8) + 'px)'; }
 
   /* ---------- who is in the taxi, and what to do next ---------- */
-  const put = (id, s) => { const e = $(id); if (e.last !== s) e.textContent = e.last = s; }, tell = s => put('hint', s); let learned = +load('kl-learned', 0) || 0, since = 0, solo = 0, paidDriver = false, rest = 0, rides = 0, aside = '', asideT = 0;   // paidDriver: the taxi drives until somebody steers. rest: how long it has stood with nobody touching it
+  const put = (id, s) => { const e = $(id); if (e.last !== s) e.textContent = e.last = s; }, tell = s => { words = s; }; let words = '', learned = +load('kl-learned', 0) || 0, since = 0, solo = 0, paidDriver = false, rest = 0, rides = 0, aside = '', asideT = 0;   // paidDriver: the taxi drives until somebody steers. rest: how long it has stood with nobody touching it
   function self() { const f = W.fare; paidDriver = !W.auto; if (W.auto) W.stop(); else if (f && f.state === 'ride') W.go(f.spot.x, f.spot.z, f.spot.name, f.to); else { const q = W.waiting.find(q => q.story) || W.waiting[0]; if (q) { const s = Math.sin(q.h), c = Math.cos(q.h); W.go(q.x + s * 2.2, q.z + c * 2.2, q.who, 'fare'); } } }
   $('auto').addEventListener('click', () => { self(); canvas.focus({ preventScroll: true }); });
   const TAKE = touch ? 'Hold anywhere to drive it yourself' : 'Press an arrow key to drive', where = to => GAMES[to] ? GAMES[to].name : to === 'studio' ? 'The studio' : W.SPOTS[to].name.replace(/^the /, 'The '), once = {};
@@ -230,13 +231,18 @@
     if (!stood || W.auto || W.hold || f && f.state === 'board') rest = 0; else if ((rest += dt) > (f ? 13 : W.near ? 11 : 7)) { rest = 0; if (!f || !calm) onward(); }
     if (tick % 3 === 0) mini(); if (tick % 6) return; since += dt * 6;
     const riding = f && f.state === 'ride', here = !!W.near && (!f || f.state === 'off' || riding && !W.auto && Math.abs(T.v) < 5); if ($('here').hidden === here) { $('here').hidden = !here; if (here) rest = 0; } if (here) onword();
-    if (f && (riding || f.state === 'board')) { r.hidden = false; put('who', f.who); put('where', where(f.to) + (riding ? ', ' + Math.max(10, Math.round((f.left || f.far) / 10) * 10) + ' m' : '')); put('says', f.ask); put('fare', rupees(riding ? f.meter : 30)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = !riding; r.classList.toggle('told', riding && f.t > 6.5); r.classList.remove('bye'); }
+    if (f && (riding || f.state === 'board')) { r.hidden = false; put('who', f.who); put('where', where(f.to) + (riding ? ', ' + Math.max(10, Math.round((f.left || f.far) / 10) * 10) + ' m' : '')); put('says', f.ask); put('fare', rupees(riding ? f.meter : 30)); r.style.setProperty('--hue', HUE[f.to] || '#ff8f1f'); put('auto', W.auto ? 'I’ll drive' : 'Drive for me'); $('auto').hidden = !riding || touch && !!W.auto; r.classList.toggle('told', riding && f.t > 6.5); r.classList.remove('bye'); }
     else if (bye > 0 && wasFare) { r.hidden = false; r.classList.remove('told'); r.classList.add('bye'); put('who', wasFare.who); put('where', ''); put('says', wasFare.bye); put('fare', rupees(wasFare.pay + wasFare.tip)); $('auto').hidden = true; } else r.hidden = true;
-    // What to do next, each thing said once.
-    if (asideT > 0) { tell(aside); return; } const b = W.ball;
+    advise(dt, T, f, riding, here);
+    // In the driver's seat the dashboard is the picture, so what there is to say goes on the passenger's card.
+    const card = !r.hidden && body.classList.contains('inside') && !r.classList.contains('bye'); put('hint', card ? '' : words); if (card && words) { r.classList.remove('told'); put('says', words); }
+  }
+  // What to do next, each thing said once.
+  function advise(dt, T, f, riding, here) {
+    if (asideT > 0 && !here) { tell(aside); return; } const b = W.ball;
     if (W.auto) { if (!riding) tell((W.auto.name ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) + '. ' : '') + TAKE); else if (tip('take', TAKE, learned < 1) || tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat')) || tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) return; else tell(''); return; }
     if (here || f && !riding) { tell(''); return; }
-    const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? 'Hold anywhere to go. Slide to steer, pull down to brake.' : 'Hold the up arrow or W to go. A and D steer.'); return; }
+    const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? going ? 'Slide to steer, pull down to brake' : 'Hold anywhere to go' : going ? 'Left and right arrows steer, down brakes' : 'Hold the up arrow to go'); return; }
     const sn = Math.sin(T.h), cs = Math.cos(T.h); if (learned > 1 && tip('horn', touch ? 'A quick tap sounds the horn' : 'H sounds the horn', T.v > 2 && !load('kl-horn') && W.cars.some(c => { const x = c.x - T.x, z = c.z - T.z, k = x * sn + z * cs; return k > 3 && k < 17 && Math.abs(x * cs - z * sn) < 1.7; }))) return;
     if (!f) { if (W.hail && Math.abs(T.v) >= 1.4) tell('Stop here for ' + W.hail.who); else if (d < 85 && learned < 2) tell('Stop beside ' + q.who + ', under the gold kite'); else if (learned < 2 || since < 7) tell(q ? 'Look for the gold kite. ' + q.who + ' needs a taxi.' : 'Look for a kite. Somebody always needs a taxi.'); else if (!tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) tell(''); }
     else if (learned < 3) { if (learned < 2) { learned = 2; since = 0; } tell(since < 7 ? 'Follow the lights on the road' : ''); if (since > 7) { learned = 3; save('kl-learned', 3); } } else if (!tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat'))) tell('');
@@ -309,6 +315,6 @@
   /* ---------- start ---------- */
   document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); run(false); if (sound) sound.hush(true); } else { if (sound && !open) sound.hush(false); if (!busy()) run(true); again(); } });
   addEventListener('resize', size);
-  money(0); board(); route();
+  money(0); board(); seatMark(); route();
   requestAnimationFrame(() => setTimeout(() => boot().catch(flat), 30));
 })();

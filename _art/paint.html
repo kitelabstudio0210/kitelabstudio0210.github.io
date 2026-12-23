@@ -36,8 +36,8 @@ function go(){
   const o=C.w/2;rr(0,0,C.w,C.h,0,'#fff');wear(C.w,C.h,34);
   const rear=c=>{c.moveTo(o-.545,1.105);c.quadraticCurveTo(o,1.045,o+.545,1.105);c.quadraticCurveTo(o+.545,1.40,o+.40,1.455);c.quadraticCurveTo(o,1.515,o-.40,1.455);c.quadraticCurveTo(o-.545,1.40,o-.545,1.105)};
   shape(GL,'g',rear);[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:'#f0f2f4';c.lineWidth=.026;c.beginPath();rear(c);c.closePath();c.stroke()});
-  // The sun strip across the top of the back window, as every taxi has.
-  a.save();k.save();a.beginPath();rear(a);a.clip();k.beginPath();rear(k);k.clip();rr(o-.6,1.385,1.2,.2,0,'#a01019','o');rr(o-.6,1.375,1.2,.012,0,'#ffd36a','o');a.restore();k.restore();text('কাইট ল্যাব',o,1.427,.066,'#ffe9b0',.6,'Atma',700);
+  // A thin sun strip across the top of the back window, and the studio's name low on the glass, clear of the heads inside.
+  a.save();k.save();a.beginPath();rear(a);a.clip();k.beginPath();rear(k);k.clip();rr(o-.6,1.448,1.2,.2,0,'#a01019','o');rr(o-.6,1.440,1.2,.009,0,'#ffd36a','o');a.restore();k.restore();text('কাইট ল্যাব',o,1.150,.070,'#ffe9b0',.6,'Atma',700);
   // Boot lid, badge, the words every Calcutta taxi carries.
   a.strokeStyle=SEAM;a.lineWidth=.014;a.beginPath();a.moveTo(o-.45,.50);a.quadraticCurveTo(o-.52,.90,o-.42,.985);a.lineTo(o+.42,.985);a.quadraticCurveTo(o+.52,.90,o+.45,.50);a.stroke();
   text('NO REFUSAL',o,.795,.092,BLUE,.60);[a,k].forEach((c,i)=>{c.fillStyle=i?MASK.c:CH;c.beginPath();c.roundRect(o+.27,.70,.13,.016,.008);c.fill()});text('Ambassador',o-.345,.705,.05,'#2a1c0a',.17,'Galada',400);

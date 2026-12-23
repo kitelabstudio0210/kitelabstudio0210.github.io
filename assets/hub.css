@@ -23,6 +23,8 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .plain{background:none;border:0;font-weight:700;font-size:20px;min-height:44px;padding:8px 10px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--plate)}
 .square{width:44px;height:44px;padding:9px;border:2px solid var(--white);border-radius:5px;background:var(--night);display:grid;place-items:center;flex:none}
 .square svg{width:100%;height:100%;display:block}
+.seat{display:flex;gap:7px;justify-content:center;font-weight:700;font-size:18px;line-height:1;white-space:nowrap}.seat svg{flex:none;width:22px;height:22px}.seat span{padding:4px 3px 0 0}.seat svg+svg,.inside .seat svg:first-child{display:none}.inside .seat svg+svg{display:block}
+@media (min-width:761px),(orientation:landscape){.seat{width:auto}}
 .square .off{display:none}.square[aria-pressed=false] .off{display:block}
 
 /* First screen: the sign over the street says the name, so the page only adds what to do. */
@@ -32,18 +34,18 @@ a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 .title::before{content:"";position:fixed;z-index:-1;right:0;bottom:0;width:70vw;height:66vh;background:radial-gradient(ellipse 64% 74% at 68% 86%,rgb(11 7 20/.93),rgb(11 7 20/.80) 46%,rgb(11 7 20/.30) 76%,transparent);pointer-events:none}
 .title h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .title .lead{font-weight:700;font-size:clamp(24px,2.5vw,36px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
-.title .do{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px;padding-left:3px}
+.title .do{display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px 26px;margin-top:20px;padding-left:3px}#drive{grid-column:1/-1;justify-self:start}.title .do .plain{padding-inline:0;justify-self:start}
 .title .by{font-size:20px;font-weight:600;line-height:1.3;margin-top:22px;text-wrap:balance}
 .title .by a{display:block;width:max-content;max-width:100%;padding:5px 0 7px;font-size:22px;font-weight:700;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
 #drive{min-width:9.2em}
 #drive[aria-busy=true]{background:linear-gradient(90deg,var(--plate) var(--done,8%),#b98500 0)}
 /* No fast WebGL here: the street is a picture, and what only the drive can do is left out. */
-.still :is(.keys,.garage,.next p){display:none}
+.still :is(.keys,.garage,.next p,#indoors){display:none}
 body:not([data-mode=title]) .title{opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .3s,transform .3s,visibility 0s .3s}
 @media (max-aspect-ratio:8199/10000){
   .title{left:24px;right:24px;width:auto;text-align:center}
   .title::before{width:100vw;height:58vh;background:linear-gradient(to top,rgb(11 7 20/.95),rgb(11 7 20/.78) 46%,transparent)}
-  .title .do{justify-content:center;flex-direction:column;gap:8px;margin-top:16px}
+  .title .do{justify-content:center;gap:8px 30px;margin-top:16px;padding:0}#drive{justify-self:center}
   .title .by{margin-top:8px;font-size:18px}.title .by a{margin:0 auto;font-size:20px}
   .title .lead{font-size:clamp(22px,6.4vw,36px)}
 }
@@ -79,6 +81,8 @@ body[data-mode=title] .corner{opacity:0;visibility:hidden}
 .plain.small{font-size:17px;min-height:44px;padding:8px 0}
 .hint{position:fixed;left:calc(var(--side) + 198px);bottom:max(21px,env(safe-area-inset-bottom));width:max-content;max-width:min(23rem,calc(50vw - 320px));font-weight:700;font-size:clamp(18px,1.6vw,21px);line-height:1.25;text-wrap:pretty;padding:10px 16px 8px;background:rgb(11 7 20/.9);border-radius:5px}
 .hint:empty{display:none}
+/* The taxi has a meter of its own on the dashboard. */
+.inside .rider .meter{display:none}
 /* Where you have stopped: play what is here, or let the next passenger in and carry on. */
 .here{position:fixed;left:calc(var(--side) + 198px);right:calc(clamp(19rem,27vw,23rem) + 32px);bottom:max(30px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;animation:in2 .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}.here>*{pointer-events:auto}
 @media (min-width:1360px){.here{left:20vw;right:20vw}}
@@ -190,9 +194,11 @@ body:not([data-mode=drive]) #snap{display:none}
   .hint{left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 112px)}
   .here{left:calc(var(--side) + 112px);right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
   .go{white-space:normal;padding-inline:10px}.onward{text-align:center;white-space:normal}
-  /* From the driver's seat the mirror needs the top of the screen, and the taxi has a meter of its own. */
-  .inside .rider:not(.bye){top:auto;left:calc(var(--side) + 108px);bottom:max(22px,env(safe-area-inset-bottom));min-height:92px;align-content:center}.inside .rider:not(.bye) .meter{display:none}
-  .inside .hint{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 138px)}
+  /* From the driver's seat the mirror needs the top of the screen. */
+  .inside .rider{top:auto;left:calc(var(--side) + 108px);bottom:max(22px,env(safe-area-inset-bottom))}.inside .rider.bye{left:var(--side);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 148px)}.inside .rider .says{grid-area:2/1/3/-1}
+  .inside .hint{left:calc(var(--side) + 108px);right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;text-align:left}
+  /* The words on the wheel button go once they have been read for three rides. */
+  body:not(.fresh) .seat{width:44px}body:not(.fresh) .seat span,.fresh #snap{display:none}.fresh .seat{width:auto}
 }
 @media (max-width:1120px) and (min-width:761px){.mini{width:136px;height:136px}.here{left:calc(var(--side) + 156px)}.go small{display:none}.hint{left:50%;bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center}}
 @media (max-height:500px) and (orientation:landscape){

@@ -287,7 +287,7 @@
     // Lines of bulbs over the street: kind, where, how high, which way across.
     function across(road, u, kind, y, hue) { var q = ROAD[road], half = q.hw + PAVE; P.lines.push({ v: q.v, x: q.v ? q.at : u, z: q.v ? u : q.at, half: half, y: y, kind: kind, hue: hue }); }
     for (i = 0; i < 9; i++) { q = 29 + i * 15; if (q > TITLE.x - 6 && q < TITLE.x + 9 || Math.abs(q - 85) < 12 || Math.abs(q - 118) < 6) continue; across('park', q, 'scallop', 9.4, i); }   // nothing may hang in front of the two gates
-    [100, 127, 133, 141, 149].forEach(function (u, i) { across('park', u, i % 2 ? 'scallop' : i ? 'stars' : 'scallop', 9.4, i + 1); }); across('park', 18.5, 'stars', 9.4, 2);
+    [100, 127, 133, 141, 149].forEach(function (u, i) { across('park', u, i === 1 ? 'stars' : 'scallop', 9.4, i + 1); });   // no stars beyond that: they would hang in front of the studio's sign across('park', 18.5, 'stars', 9.4, 2);
     for (i = 0; i < 12; i++) { q = 24 + i * 11.5; if (Math.abs(q - 85) > 11 && q < 156) across('lindsay', q, 'zigzag', 7.2, i); }
     for (i = 0; i < 8; i++) { q = 96 + i * 12; across('lane', 88 + i * 7.4, 'zigzag', 7.4, i + 2); if (q < 156) across('college', q, 'scallop', 8.4, i); }
     [-100, -84, -36, -20, 30, 70].forEach(function (u, i) { across('college', u, 'scallop', 8.4, i + 1); });
