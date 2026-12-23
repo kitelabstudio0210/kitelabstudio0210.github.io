@@ -205,7 +205,7 @@
     else if (what === 'stop') { play('near'); since = 0; } else if (what === 'latch') play('latch'); else if (what === 'slam') play('door'); else if (what === 'stuck') { since = 0; aside = touch ? 'Pull your thumb down to reverse' : 'Down arrow or S to reverse'; asideT = 4; }
     else if (what === 'ride') { said = performance.now(); bye = since = rest = 0; rides++; if (paidDriver) { W.stop(); self(); if (rides === 1 && !W.story && !calm && !seat && Math.abs(W.taxi.z - P.title.z) < 6 && W.taxi.x < P.title.x) V.film(.9, 2.7); } }
     else if (what === 'mine') paidDriver = false;
-    else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; bye = 6; rest = 0; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
+    else if (what === 'paid') { play('paid'); money(d.pay + d.tip); wasFare = d; V.lastFare = d.pay; bye = 6; rest = 0; if (d.story) save('kl-rides', W.story); toast('+' + rupees(d.pay) + (d.tip ? ' and ' + rupees(d.tip) + ' tip' : ''), 2200); }
     else if (what === 'near') { near(d); if (d && mode === 'drive') play('near'); }
   }
   function near(p) { const g = $('go'); if (!p) { $('here').hidden = true; return; } rest = 0; const G = GAMES[p.key]; g.innerHTML = G ? 'Play ' + G.name + (best(p.key) ? '<small>Best: ' + G.say(best(p.key)) + '</small>' : touch ? '' : '<small>or press Enter</small>') : 'Go in<small>The studio<br>and garage</small>'; onword(); }

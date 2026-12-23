@@ -227,7 +227,7 @@ vec3 c=vC*l*vA+sheen(reflect(-V,n),3.)*.03;o=vec4(haze(c,vP),1.);}`.replace('mix
      a window, which is what makes patches of light slide over the dash and the arms as you drive. */
   var V_CAB = HEAD + FRAME + `
 layout(location=0)in vec3 aP;layout(location=1)in vec2 aU;layout(location=2)in vec4 aN;layout(location=3)in vec4 aC;layout(location=5)in vec4 aX;
-// uCar: where the taxi stands and which way it points (cosine, sine). uFit: how much higher the roof is on tall screens, how far loose things move over, melted away.
+// uCar: where the taxi stands and which way it points (cosine, sine). uFit: how much higher the roof is on tall screens, how far loose things move over, spare.
 uniform mat4 uCab;uniform vec4 uCar,uFit;uniform vec3 uPiv[12],uRot[12];uniform float uDig[5];uniform sampler2D uLight;out vec3 vL,vN,vC,vE;out vec2 vU;out float vA;flat out float vM;
 vec3 spin(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s+k*dot(k,p)*(1.-c);}
 void main(){vec3 p=aP,n=aN.xyz;int part=int(aX.x*255.+.5),only=int(aX.w*255.+.5);if(only==(uFit.x>0.?1:2)){gl_Position=vec4(2.,2.,2.,1.);return;}vU=aU;if(part==11)vU.x+=uDig[int(aX.y*255.+.5)]*80./1024.;else if(part>0){vec3 r=uRot[part];float a=length(r);if(a>1e-4){r/=a;a*=aX.y;p=uPiv[part]+spin(p-uPiv[part],r,a);n=spin(n,r,a);}}
@@ -236,9 +236,9 @@ p.x+=aX.z*uFit.y;p.y+=uFit.x*(part==4?1.:smoothstep(1.2,1.5,p.y));vL=p;vN=n;vA=a
 in vec3 vL,vN,vC,vE;in vec2 vU;in float vA;flat in float vM;out vec4 o;uniform sampler2D uDash,uRear,uPaint,uMirror;uniform vec3 uEye;uniform vec4 uCar,uFit,uLamp[3],uTint[3],uWarm;   // uFit.w: how high up the picture the horizon lies. uWarm: dials, radio, meter, wipers
 vec3 abroad(vec3 d){return vec3(d.x*uCar.z+d.z*uCar.w,d.y,d.z*uCar.z-d.x*uCar.w);}
 float slot(float v,float a,float b,float w){return smoothstep(a-w,a+w,v)*smoothstep(b+w,b-w,v);}
-float through(vec3 p,vec3 l){if(abs(p.x)>.77)return 1.;float w=0.,H=.50+uFit.x,k=dot(vec2(.717,.696),l.yz);if(k>.03){float t=(1.428-dot(vec2(.717,.696),p.yz))/k;vec3 q=p+l*t;float v=(q.y-1.045)/H,e=.012+max(t,0.)*.05,s=mix(.665,.59,v);w=t>0.?slot(v,0.,1.,e*2.)*slot(q.x,-s,s,e):0.;}
-if(abs(l.x)>.03){float t=(sign(l.x)*.715-p.x)/l.x;vec3 q=p+l*t;float v=clamp((q.y-1.03)/H,0.,1.),e=.012+max(t,0.)*.05;if(t>0.)w=max(w,slot(q.y,1.03,1.03+H,e)*slot(q.z,-1.,mix(.73,.39,v),e)*(1.-slot(q.z,-.42,-.30,e))*(1.-slot(q.z,.38,.44,e)*.6));}return w;}
-void main(){if(uFit.z>0.&&fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<uFit.z)discard;vec3 n=normalize(vN),V=normalize(uEye-vL),a=vC;
+float through(vec3 p,vec3 l){if(abs(p.x)>.77)return 1.;float w=0.,H=.50+uFit.x,k=dot(vec2(.717,.696),l.yz);if(k>.03){float t=(1.428-dot(vec2(.717,.696),p.yz))/k;vec3 q=p+l*t;float v=(q.y-1.045)/H,e=.012+max(t,0.)*.05,s=mix(.700,.625,v);w=t>0.?slot(v,0.,1.,e*2.)*slot(q.x,-s,s,e):0.;}
+if(abs(l.x)>.03){float t=(sign(l.x)*.715-p.x)/l.x;vec3 q=p+l*t;float v=clamp((q.y-1.03)/H,0.,1.),e=.012+max(t,0.)*.05;if(t>0.)w=max(w,slot(q.y,1.03,1.03+H,e)*slot(q.z,-1.,mix(.81,.43,v),e)*(1.-slot(q.z,-.42,-.30,e))*(1.-slot(q.z,.38,.44,e)*.6));}return w;}
+void main(){vec3 n=normalize(vN),V=normalize(uEye-vL),a=vC;
 if(vM==12.){vec3 d=-V,c=vec3(0.);float al=0.,t=6.28319/1.7;vec2 G=vec2(vL.x,vU.y*.718);   // the windscreen, in metres across the glass
 float age=1.,fan=0.,rim=0.;for(float s=-1.;s<2.;s+=2.){vec2 q=G-vec2(s*.30,.0);float r=length(q),f=atan(q.y,-q.x)/1.80;if(r<.515&&r>.10&&f>.04&&f<1.){fan=1.;float up=acos(1.-2.*f)/6.28319,now=fract(uCam.w/1.7);age=min(age,min(fract(now-up),fract(now-1.+up)));}rim+=smoothstep(.012,.0,abs(r-.52))*step(0.,f)*step(f,1.);}
 float film=texture(uNoise,G*vec2(.8,1.)).r*.55+texture(uNoise,G*vec2(7.,6.)).b*.45;film=film*(1.-.62*fan)+rim*.35;vec3 e=sheen(abroad(d),3.);c=e*film*.035;for(int i=0;i<3;i++){vec3 q=normalize(uLamp[i].xyz-uEye);c+=uTint[i].rgb*pow(max(dot(q,d),0.),18.)*film*.012;}
@@ -353,7 +353,7 @@ vec3 H=normalize(normalize(vec3(g.x,gl*.55+.02,g.z))+V);float rim=pow(1.-max(dot
 
   /* ---------- points of light, shadows, rain, sky ---------- */
   var V_GLOW = HEAD + FRAME + `layout(location=0)in vec2 aQ;layout(location=1)in vec4 iP;layout(location=2)in vec4 iC;uniform vec2 uSize;out vec2 vQ;out vec3 vK;flat out float vH,vS;
-void main(){vS=uFwd.w;vec3 p=iP.xyz,v=p-uCam.xyz;float z=dot(v,uFwd.xyz),d=max(z,.5),r=iP.w,big=max(r,d*uSize.x),dim=r*r/(big*big),halo=step(iC.a,-.5);float tw=iC.a>0.&&iC.a<1.5?.55+.45*sin(uCam.w*(2.+iC.a*7.)+iC.a*50.):1.;
+void main(){vS=uFwd.w;vec3 p=iP.xyz,v=p-uCam.xyz;float z=dot(v,uFwd.xyz),d=max(z,.5),r=min(iP.w,d*.062+.02),big=max(r,d*uSize.x),dim=r*r/(big*big),halo=step(iC.a,-.5);float tw=iC.a>0.&&iC.a<1.5?.55+.45*sin(uCam.w*(2.+iC.a*7.)+iC.a*50.):1.;
 vec3 w=p+(uRight.xyz*aQ.x+uUp.xyz*aQ.y)*big;vec4 c=uVP*vec4(w,1.);c.z-=(halo>.5?.6/max(c.w,1.):.0007*c.w)*1.;float f=exp(-pow(length(v)/(uFog.w*1.5),1.5));vK=iC.rgb*mix(dim,1.,.30)*tw*f*(halo>.5?smoothstep(2.5,6.,z):1.)*uSize.y;vQ=aQ;vH=halo;if(z<.4)c=vec4(2.,2.,2.,1.);gl_Position=c;}`;
   var F_GLOW = HEAD + 'in vec2 vQ;in vec3 vK;flat in float vH,vS;out vec4 o;void main(){float r=dot(vQ,vQ);if(r>1.)discard;float e=1.-r,g=vH>.5?e*e*.5:e*e*e*.32+smoothstep(.13,.02,r)*1.5;vec3 c=vK*g;o=vec4(c/(1.+vS*max(c.r,max(c.g,c.b))),0.);}';
   var V_SHADE = HEAD + FRAME + 'layout(location=0)in vec2 aQ;layout(location=1)in vec4 iP;layout(location=2)in vec4 iC;out vec2 vQ;flat out float vK;void main(){vQ=aQ;vK=iC.z;float c=cos(iP.w),s=sin(iP.w);vec2 q=aQ*iC.xy;vec3 p=vec3(q.x*c+q.y*s+iP.x,iP.y+.022,q.y*c-q.x*s+iP.z);vec4 k=uVP*vec4(p,1.);k.z-=.0005*k.w;gl_Position=k;}';
