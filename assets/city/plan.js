@@ -78,13 +78,14 @@
   var SHUTTERS = [[.10, .30, .22], [.12, .22, .38], [.34, .20, .12], [.20, .34, .32], [.42, .40, .34]];
 
   /* ---------- places ----------
-     at: where the taxi stops; r: how near counts; face: heading to look towards. */
+     at: where the taxi stops; r: how near counts; door: somewhere else that counts as being there.
+     The studio's stop is short of the crossing: from there its sign on the roof fits a phone held upright. */
   var PLACES = [
     { key: 'hue-drift', name: 'Hue Drift', spot: 'The big wheel', street: 'Maidan', at: [-26, -45], r: 9, sign: [-40, 21, -45] },
     { key: 'arrow-bay', name: 'Arrow Bay', spot: 'The pier', street: 'Strand Road', at: [-133.6, -15], r: 9, sign: [-143, 11, -15] },
     { key: 'kites', name: 'Bhokatta', spot: 'The kite shop', street: 'College Street', at: [52, 152.6], r: 9, sign: [52, 15, 158] },
     { key: 'last-fare', name: 'Last Fare', spot: 'The taxi rank', street: 'Park Street', at: [118, -71.4], r: 9, sign: [118, 14, -75] },
-    { key: 'studio', name: 'The studio', spot: 'Kite Lab Games', street: 'End of Park Street', at: [161.4, -75], r: 9.5, sign: [172, 23, -75] }
+    { key: 'studio', name: 'The studio', spot: 'Kite Lab Games', street: 'End of Park Street', at: [145, -71.4], r: 9, door: [168, -75], sign: [172, 23, -75] }
   ];
   var START = { x: 36, z: -71.6, h: Math.PI / 2 }, TITLE = { x: 63, z: -75 };
 
@@ -168,7 +169,7 @@
       });
       return S;
     }
-    // The studio, the kite shop, the market and the coffee house look like nothing else.
+    // The studio, the kite shop, the market and the coffee house look like nothing else, and their signs never flicker (houses.js: a seed over .93 does).
     function dress(o, id) {
       o.special = id; o.drape = 0;
       if (id === 'studio') { o.style = 1; o.floors = 3; o.h = 4.3 + 3 * 3.45; o.base = [.30, .36, .62]; o.shut = [.95, .70, .16]; }
@@ -176,7 +177,7 @@
       if (id === 'market') { o.style = 4; o.floors = 2; o.h = 4.3 + 2 * 3.45; o.base = WALLS[4][0]; o.shut = [.16, .30, .20]; }
       if (id === 'coffee') { o.style = 0; o.floors = 3; o.h = 4.3 + 3 * 3.45; o.base = [.74, .62, .44]; o.shut = [.12, .30, .22]; }
       o.faces.forEach(function (w, i) {
-        w.ups = []; w.shops.forEach(function (s, j) { s.open = true; s.awn = -1; if (id === 'kites') { s.kind = 7; s.board = 12; } if (id === 'studio') { s.kind = 5; s.board = i === 0 && j === Math.floor(w.shops.length / 2) ? 19 : -1; } if (id === 'coffee') { s.kind = 3; s.board = j ? -1 : 14; } if (id === 'market') { s.kind = 1; s.board = pick([2, 9, 15, 10]); s.awn = j % 6; } });
+        w.ups = []; w.shops.forEach(function (s, j) { s.open = true; s.awn = -1; s.seed = Math.min(s.seed, .92); if (id === 'kites') { s.kind = 7; s.board = 12; } if (id === 'studio') { s.kind = 5; s.board = i === 0 && j === Math.floor(w.shops.length / 2) ? 19 : -1; } if (id === 'coffee') { s.kind = 3; s.board = j ? -1 : 14; } if (id === 'market') { s.kind = 1; s.board = pick([2, 9, 15, 10]); s.awn = j % 6; } });
         if (id === 'kites' && !i) w.ups.push({ s: 1.4, y: 5.2, k: 14 });
       });
     }

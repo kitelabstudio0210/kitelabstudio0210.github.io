@@ -27,7 +27,7 @@ if (part('riders', 'Eight passengers get in, are taken where they asked, pay and
   const W = world(); W.put(51.7, -71, EAST); let stopped = 0, watched = 0;
   for (let i = 0; i < 8; i++) {
     // Every other one is found waving at the kerb. The rest walk over to the taxi by themselves.
-    const q = W.next(), waves = i % 2 && !q.still; if (waves) { const road = W.route(W.taxi.x, W.taxi.z, q.x, q.z, W.taxi.h), end = road[road.length - 2]; W.go(q.x - (q.x - end[0]) * .45, q.z - (q.z - end[1]) * .45, q.who); drive(W, 150); } else W.come();
+    const q = W.next(), waves = i % 2 && !q.still; if (waves) { const road = W.route(W.taxi.x, W.taxi.z, q.x, q.z, W.taxi.h), end = road[road.length - 2]; W.go(q.x - (q.x - end[0]) * .45, q.z - (q.z - end[1]) * .45, q.who, 'fare'); drive(W, 150); } else W.come();
     let t = 0; const in_ = until(W, () => { t += 1 / 60; return W.fare && W.fare.state === 'ride'; }, 14), who = in_ ? W.fare.who : q.who, paid = W.n.paid || 0; let to = null, out = false;
     if (in_) { to = W.fare.spot; W.go(to.x, to.z, to.name); for (let k = 0; W.auto && k < 200 * 30; k++) { W.step(1 / 30); watched += 1 / 30; if (Math.abs(W.taxi.v) < .3) stopped += 1 / 30; } out = until(W, () => !W.fare, 5); }
     say(in_ && out && (W.n.paid || 0) > paid && !W.hold && W.taxi.door < 1, who + (waves ? ', waving, ' : ', ') + (to ? 'in after ' + t.toFixed(1) + ' s, to ' + to.name : 'never got in'));
