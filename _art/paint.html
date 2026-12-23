@@ -24,7 +24,7 @@ function go(){
   shape(BLUE,'o',c=>{c.moveTo(.16,.60);c.lineTo(4.16,.60);c.lineTo(4.10,.672);c.lineTo(.20,.672)});line([[.17,.592],[4.15,.592]],.006,'rgba(255,255,255,.75)');line([[.20,.682],[4.10,.682]],.006,'rgba(255,255,255,.75)');
   [.66,-.14,-.94].forEach((d,i)=>{const x=Z(d);a.strokeStyle=SEAM;a.lineWidth=.013;a.beginPath();a.moveTo(x,1.02);a.lineTo(x,i===2?.80:.36);if(i===2)a.quadraticCurveTo(x+.02,.62,x+.16,.48);a.stroke()});line([[Z(-.78),.36],[Z(.66),.36]],.013,SEAM);
   [[-.10],[-.92]].forEach(d=>rr(Z(d[0])-.09,.838,.18,.05,.02,'#1a1206'));
-  [1.27,-1.21].forEach(z=>{disc(Z(z),.33,.405,'#080706')});line([[Z(-1.05),1.0],[Z(1.05),1.0]],.016,'#f4f4f4');[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:'#eceef0';c.lineWidth=.020;c.beginPath();c.moveTo(Z(-1.2),.998);c.lineTo(Z(1.0),.998);c.stroke()});
+  [1.27,-1.21].forEach(z=>{disc(Z(z),.305,.390,'#7d4a00');disc(Z(z),.305,.382,'#ffcf4a');disc(Z(z),.305,.369,'#080706')});line([[Z(-1.05),1.0],[Z(1.05),1.0]],.016,'#f4f4f4');[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:'#eceef0';c.lineWidth=.020;c.beginPath();c.moveTo(Z(-1.2),.998);c.lineTo(Z(1.0),.998);c.stroke()});
   // Side windows, each with its bright bead: rear quarter, back door, front door, quarter light.
   const win=path=>{shape(GL,'g',path);[a,k].forEach((c,i)=>{c.strokeStyle=i?MASK.c:CH;c.lineWidth=.020;c.beginPath();path(c);c.closePath();c.stroke()})};
   win(c=>{c.moveTo(Z(.80),1.045);c.lineTo(Z(.42),1.045);c.lineTo(Z(.42),1.425);c.quadraticCurveTo(Z(.60),1.33,Z(.80),1.045)});
