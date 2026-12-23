@@ -95,14 +95,16 @@
   // Where to begin on a first visit, going by the name of the graphics chip. The watch below puts right any wrong guess.
   const guess = n => /apple/i.test(n) ? (touch || /m\d+ (pro|max|ultra)/i.test(n) ? 0 : 1) : /nvidia|geforce|quadro|radeon (rx|pro)|arc\(tm\) [ab]\d/i.test(n) ? 0 : /intel|adreno[^\d]*[2-5]\d\d|adreno[^\d]*6[01]\d|mali-(t|4|g[35])|powervr/i.test(n) ? 2 : 1;
   /* Watches how long frames take. While they run long it steps down a level at a time, or two if they are very long, and stays at the first that is fast enough.
-     If none is, it goes back to the best level that was as fast as any: a phone saving power shows 30 frames whatever is drawn. */
+     If none is, it goes back to the best level that was as fast as any. A phone saving power shows 30 frames whatever is drawn, so a steady 30
+     is checked first with one quick look at the cheapest level: if that is no faster, the picture goes straight back and stays. */
   const pace = (() => {
-    let age = 0, times = [], sum = 0, tried = [], settled = 0, sure = 0;
+    let age = 0, times = [], sum = 0, tried = [], settled = 0, sure = 0, from = -1;
     return { frame(ms) {
-      age += ms; if (age < 1600 || ms > 300) return; times.push(ms); sum += ms; if (times.length < 60 && (sum < 1400 || times.length < 12)) return;
+      age += ms; if (age < (from < 0 ? 1600 : 350) || ms > 300) return; times.push(ms); sum += ms; if (times.length < (from < 0 ? 60 : 18) && (sum < 1400 || times.length < 12)) return;
       const kept = times.sort((a, b) => a - b).slice(0, Math.floor(times.length * .9)), mean = kept.reduce((a, b) => a + b, 0) / kept.length; times = []; sum = 0;
+      if (from >= 0) { const held = mean > 30; level = held ? from : from + 1; from = -1; if (held) { settled = mean; tried = []; } size(); return; }
       if (mean <= Math.max(21.5, settled * 1.25)) { tried = []; if (++sure === 4) save('kl-level', level); if (sure === 5 && mean < 9.5 && level > 0) { level--; sure = 0; size(); } return; }
-      sure = -40; settled = 0; tried.push({ level, ms: mean, work }); const was = level, quick = Math.min(...tried.map(t => t.ms)), top = tried.find(t => t.ms <= quick * 1.08);
+      sure = -40; settled = 0; tried.push({ level, ms: mean, work }); if (tried.length === 1 && level < 3 && mean > 31.5 && mean < 35.5) { from = level; level = 4; age = 0; size(); return; } const was = level, quick = Math.min(...tried.map(t => t.ms)), top = tried.find(t => t.ms <= quick * 1.08);
       if (level < 4 && work > top.work * .34) level += mean > 55 && level < 3 ? 2 : 1; else { level = top.level; settled = top.ms; tried = []; } if (level !== was) { size(); save('kl-level', Math.min(level, 3)); }
     }, rest() { age = 0; times = []; sum = 0; }, get level() { return level; } };
   })();
