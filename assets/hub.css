@@ -75,7 +75,7 @@ body[data-mode=title] .corner{opacity:0;visibility:hidden}
 .rider .meter{grid-column:2;grid-row:1/span 2;font-variant-numeric:tabular-nums;font-weight:800;font-size:34px;line-height:1;color:#ff5138;background:#050308;border-radius:4px;padding:11px 12px 6px;min-width:3.1em;text-align:right}
 .rider #auto{grid-column:1/-1;justify-self:start;margin-top:4px}
 .plain.small{font-size:17px;min-height:44px;padding:8px 0}
-.hint{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:700;font-size:clamp(18px,1.8vw,22px);line-height:1.25;padding:10px 16px 8px;background:rgb(11 7 20/.9);border-radius:5px}
+.hint{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:700;font-size:clamp(18px,1.8vw,22px);line-height:1.25;text-wrap:balance;padding:10px 16px 8px;background:rgb(11 7 20/.9);border-radius:5px}
 .hint:empty{display:none}
 .go{position:fixed;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;animation:in .3s cubic-bezier(.2,.8,.2,1)}
 .go:active,.back:active{transform:translate(-50%,2px)}
