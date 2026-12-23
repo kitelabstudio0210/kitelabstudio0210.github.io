@@ -131,7 +131,7 @@
     if (mode !== 'drive') { I.gas = I.brake = I.turn = 0; I.hand = I.boost = false; } return I;
   }
   const drop = () => { for (const k in held) delete held[k]; finger = null; second = 0; $('thumb').classList.remove('on'); };
-  let hornT = 0; function honk() { if (!live || mode !== 'drive') return; const t = performance.now(); if (t - hornT < 220) return; hornT = t; wake(); if (sound) sound.horn('me', 0, .5); W.folk.forEach(q => { if (!q.up && Math.hypot(q.x - W.taxi.x, q.z - W.taxi.z) < 9) q.up = .8; }); }
+  let hornT = 0; function honk() { if (!live || mode !== 'drive') return; const t = performance.now(); if (t - hornT < 220) return; hornT = t; save('kl-horn', '1'); wake(); if (sound) sound.horn('me', 0, .5); W.folk.forEach(q => { if (!q.up && Math.hypot(q.x - W.taxi.x, q.z - W.taxi.z) < 9) q.up = .8; }); }
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (open) leave(); else if (mode === 'map') map(false); else if (mode === 'drive' && !document.querySelector('dialog[open]')) { e.preventDefault(); show('menu'); } return; }
     if (open || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return; const onpage = e.target === body || e.target === canvas;
@@ -237,6 +237,7 @@
     if (W.auto) { if (!riding) tell((W.auto.name ? 'The taxi knows the way to ' + (W.auto.key === 'fare' ? W.auto.name : short(W.auto.name)) + '. ' : '') + TAKE); else if (tip('take', TAKE, learned < 1) || tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat')) || tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) return; else tell(''); return; }
     if (here || f && !riding) { tell(''); return; }
     const q = W.waiting.find(q => q.story), d = q ? Math.hypot(q.x - T.x, q.z - T.z) : 999; if (learned === 0) { if (T.v > 4 && (solo += dt * 6) > 2.5) { learned = 1; since = 0; } tell(touch ? 'Hold anywhere to go. Slide to steer, pull down to brake.' : 'Hold the up arrow or W to go. A and D steer.'); return; }
+    const sn = Math.sin(T.h), cs = Math.cos(T.h); if (learned > 1 && tip('horn', touch ? 'A quick tap sounds the horn' : 'H sounds the horn', T.v > 2 && !load('kl-horn') && W.cars.some(c => { const x = c.x - T.x, z = c.z - T.z, k = x * sn + z * cs; return k > 3 && k < 17 && Math.abs(x * cs - z * sn) < 1.7; }))) return;
     if (!f) { if (W.hail && Math.abs(T.v) >= 1.4) tell('Stop here for ' + W.hail.who); else if (d < 85 && learned < 2) tell('Stop beside ' + q.who + ', under the gold kite'); else if (learned < 2 || since < 7) tell(q ? 'Look for the gold kite. ' + q.who + ' needs a taxi.' : 'Look for a kite. Somebody always needs a taxi.'); else if (!tip('ball', 'That football on the Maidan pays ₹50 a goal', Math.hypot(b.x - T.x, b.z - T.z) < 40)) tell(''); }
     else if (learned < 3) { if (learned < 2) { learned = 2; since = 0; } tell(since < 7 ? 'Follow the lights on the road' : ''); if (since > 7) { learned = 3; save('kl-learned', 3); } } else if (!tip('seat', touch ? 'Tap the steering wheel, top right, to sit inside' : 'Press C to sit in the driver’s seat', rides > 1 && !load('kl-sat'))) tell('');
   }
