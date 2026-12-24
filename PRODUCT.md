@@ -12,13 +12,13 @@ Static HTML, CSS and plain JavaScript on GitHub Pages. No build step, no depende
 ## Users
 - Players who arrive from a link, usually on a phone, and want to know in seconds whether the games are fun.
 - Game portal reviewers (CrazyGames, Poki) and press who need to judge the studio and collect builds, covers and screenshots.
-- Small businesses looking at client work are a secondary audience, served by /work/.
+- Small businesses who follow a link from an email. They need to see within seconds who makes this, that the work is good, and how to write back: one line on the first screen says so. /work/ is not linked from the home page or from emails.
 
 ## Product Purpose
 The home of Kite Lab Games, a one-person game studio in Kolkata, India. It exists to get a visitor playing, and to make a portal or a journalist confident enough to write. Success is a visitor finishing a run in a game.
 
 ## Positioning
-The home page is itself a game: a taxi you drive around night-time Kolkata, with four games parked in it that open full screen. Arrow Bay is about 120 KB, fonts included, so it starts on a cheap phone over a weak connection.
+The home page is itself a game: you drive a taxi through night-time Kolkata at street level, in 3D, and your passengers take you to four games that open full screen. Every wall, car, person and sound is made in code. Arrow Bay is about 120 KB, fonts included, so it starts on a cheap phone over a weak connection.
 
 ## Capabilities and Constraints
 - Arrow Bay: arrow-escape puzzle. Release candidate, coming first to CrazyGames, not released yet.

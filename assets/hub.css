@@ -1,83 +1,136 @@
-/* The city you drive around: signs, score, menus and the frame games open in. Colours: DESIGN.md. */
+/* The street you drive: first screen, passengers, map, menus and the frame games open in. Colours: DESIGN.md. */
 @font-face{font-family:Anek;font-weight:500 800;font-display:swap;src:url(/assets/fonts/anek-bangla-hud.woff2) format('woff2')}
 :root{--night:#0b0714;--panel:#150e24;--lift:#251a3b;--soft:#d5cde4;--plate:#ffc21a;--ink:#17120a;--enamel:#1238a8;--white:#fff;--side:max(16px,env(safe-area-inset-left))}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 .js,.js body{overflow:hidden;overscroll-behavior:none}
+.js body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.js dialog,.js .by a{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body{background:var(--night);color:var(--white);font:500 18px/1.45 Anek,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 :focus-visible{outline:3px solid var(--white);outline-offset:3px}
-#city{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;background:var(--night) url(/assets/img/city.jpg) center/cover}
-.flat #city,.flat .hud,.flat .corner,.flat .frame,.flat #drive,.flat [data-open],.flat [data-shut],.flat #share,.flat .garage{display:none}
+#city{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;background:var(--night)}
+/* Without JavaScript the page is a picture of the street and a plain list of the games. */
+.flat #city,.flat .hud,.flat .corner,.flat .frame,.flat .do,.flat #drive,.flat [data-open],.flat [data-shut],.flat #share,.flat .garage,.flat #card,.flat .thumb,.flat .keys,.flat .title>.lead,.flat .next{display:none}
 
 /* Commercial number plate: every main action. */
 .plate{background:var(--plate);color:var(--ink);border:2px solid var(--ink);box-shadow:0 0 0 3px var(--plate);border-radius:5px;font-weight:800;font-size:20px;line-height:1;padding:12px 14px 9px;min-height:44px;white-space:nowrap}
 .plate.big{font-size:clamp(24px,3.4vw,34px);padding:.62em .8em .5em}
-.plate:hover,.plate:focus-visible{background:var(--white);box-shadow:0 0 0 3px var(--white)}
+.plate:focus-visible{background:var(--white);box-shadow:0 0 0 3px var(--white)}
 .plate:active,.square:active{transform:translateY(2px)}
 .plain{background:none;border:0;font-weight:700;font-size:20px;min-height:44px;padding:8px 10px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--plate)}
-.plain:hover{color:var(--plate)}
 .square{width:44px;height:44px;padding:9px;border:2px solid var(--white);border-radius:5px;background:var(--night);display:grid;place-items:center;flex:none}
-.square svg{width:100%;height:100%;display:block}.square:hover{background:var(--white);color:var(--night)}
+.square svg{width:100%;height:100%;display:block}
+.seat{display:flex;gap:7px;justify-content:center;font-weight:700;font-size:18px;line-height:1;white-space:nowrap}.seat svg{flex:none;width:22px;height:22px}.seat span{padding:4px 3px 0 0}.seat svg+svg,.inside .seat svg:first-child{display:none}.inside .seat svg+svg{display:block}
+@media (min-width:761px),(orientation:landscape){.seat{width:auto}}
 .square .off{display:none}.square[aria-pressed=false] .off{display:block}
 
-/* Title */
-.title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:clamp(20px,5vw,64px);padding-bottom:max(clamp(24px,7vh,72px),env(safe-area-inset-bottom));background:linear-gradient(to top,rgb(11 7 20/.94),rgb(11 7 20/.7) 34%,transparent 74%);pointer-events:none;transition:opacity .4s}
-.title>*{pointer-events:auto}
-.title h1{font-weight:800;font-size:clamp(52px,11.5vw,168px);line-height:.84;letter-spacing:-.03em;margin-left:-.04em}
-.title p{font-size:clamp(19px,2vw,26px);line-height:1.3;max-width:24em}
-.title .do{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px;padding-left:3px}
-.title .by{font-size:17px;line-height:1.4;color:var(--soft);max-width:none;margin-top:14px}
-.title .by a{color:var(--white);font-weight:700;white-space:nowrap;display:inline-block;padding:4px 0;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
-.title img{width:clamp(44px,6vw,72px);height:auto}
-body[data-mode=drive] .title{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+/* First screen: the sign over the street says the name, so the page only adds what to do. */
+.poster img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:opacity .7s}
+.poster.gone img{opacity:0;pointer-events:none}
+.title{position:fixed;right:clamp(28px,5.5vw,96px);bottom:max(clamp(28px,7vh,76px),env(safe-area-inset-bottom));width:min(31rem,40vw);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.title::before{content:"";position:absolute;z-index:-1;inset:-4px -14px -26px -22px;border-radius:30px;background:rgb(11 7 20/.76);box-shadow:0 0 46px 34px rgb(11 7 20/.76);pointer-events:none}
+.title h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.title .lead{font-weight:700;font-size:clamp(24px,2.5vw,36px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.title .do{display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px 26px;margin-top:20px;padding-left:3px}#drive{grid-column:1/-1;justify-self:start}.title .do .plain{padding-inline:0;justify-self:start}
+.title .by{font-size:20px;font-weight:600;line-height:1.3;margin-top:22px;text-wrap:balance}
+.title .by a{display:block;width:max-content;max-width:100%;padding:5px 0 7px;font-size:22px;font-weight:700;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
+#drive{min-width:9.2em}
+#drive[aria-busy=true]{background:linear-gradient(90deg,var(--plate) var(--done,8%),#b98500 0)}
+/* No fast WebGL here: the street is a picture, and what only the drive can do is left out. */
+.still :is(.keys,.garage,.next p,#indoors){display:none}
+body:not([data-mode=title]) .title{opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+@media (max-aspect-ratio:8199/10000){
+  .title{left:24px;right:24px;width:auto;text-align:center}
+  .title::before{position:fixed;inset:auto 0 0;height:58vh;border-radius:0;box-shadow:none;background:linear-gradient(to top,rgb(11 7 20/.95),rgb(11 7 20/.78) 46%,transparent)}
+  .title .do{justify-content:center;gap:8px 30px;margin-top:16px;padding:0}#drive{justify-self:center}
+  .title .by{margin-top:8px;font-size:18px}.title .by a{margin:0 auto;font-size:20px}
+  .title .lead{font-size:clamp(22px,6.4vw,36px)}
+}
 
 /* While driving */
+.hud{animation:hud .5s 1.25s backwards}   /* the first passenger gets in before anything covers the street */
+@keyframes hud{from{opacity:0}}
+body[data-mode=title] .hud{visibility:hidden}
+body.film :is(.mini,.rider,.purse,.hint){opacity:0;visibility:hidden}.mini,.rider,.purse,.hint{transition:opacity .3s,visibility .3s}
 .purse{position:fixed;left:var(--side);top:max(14px,env(safe-area-inset-top));font-weight:700;font-size:20px;line-height:1.1;text-shadow:0 1px 3px var(--night),0 0 14px var(--night)}
-.purse #cash{display:block;font-weight:800;font-size:clamp(34px,5vw,46px);line-height:1;color:var(--plate);font-variant-numeric:tabular-nums}
+.purse #cash{display:block;font-weight:800;font-size:clamp(34px,4.4vw,46px);line-height:1;color:var(--plate);font-variant-numeric:tabular-nums;transform-origin:0 60%}
 .purse #cash.up{animation:up .3s}
 @keyframes up{40%{transform:scale(1.14)}}
-.purse #cash{transform-origin:0 60%}
 .st{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:.2em;background:currentColor;clip-path:polygon(50% 2%,63% 36%,99% 38%,71% 60%,81% 96%,50% 75%,19% 96%,29% 60%,1% 38%,37% 36%)}
 .st.no{opacity:.32}
-.corner{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:12px;align-items:center}
+.corner{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:12px;align-items:center;transition:opacity .4s}
 .corner .plate{margin-right:3px}
-body[data-mode=title] .corner{display:none}
-.hint{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:700;font-size:clamp(18px,2vw,22px);line-height:1.25;padding:9px 16px 7px;background:rgb(11 7 20/.86);border-radius:5px;transition:opacity .4s}
-.hint:empty{opacity:0}
-.go{position:fixed;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px}
-.go:active{transform:translate(-50%,2px)}
-.go small{font-weight:700;font-size:16px;line-height:1.1;text-align:left;border-left:2px solid var(--ink);padding-left:14px;}
-.toast{position:fixed;left:50%;top:32%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;font-weight:800;font-size:clamp(24px,4vw,44px);line-height:1.05;color:var(--plate);text-shadow:0 2px 0 var(--ink),0 0 22px var(--night),0 0 8px var(--night);transition:opacity .25s,transform .25s;z-index:5}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+body[data-mode=title] .corner{opacity:0;visibility:hidden}
+.mini{position:fixed;left:var(--side);bottom:max(24px,env(safe-area-inset-bottom));width:176px;height:176px;padding:0;border:2px solid var(--white);outline:3px solid var(--enamel);border-radius:5px;background:var(--night);overflow:hidden}
+.mini canvas{width:100%;height:100%;display:block}
+.mini:focus-visible{outline:4px solid var(--plate);outline-offset:2px}
+/* The passenger: who, where to, the meter, and what they say. */
+.rider{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:clamp(19rem,27vw,23rem);display:grid;grid-template-columns:1fr auto;gap:0 16px;align-items:start;padding:14px 14px 10px 18px;background:rgb(11 7 20/.9);border-radius:5px;animation:in2 .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translate(-50%,16px)}}
+@keyframes in2{from{opacity:0;transform:translateY(12px)}}
+.rider .who{grid-area:1/1;font-size:22px;line-height:1.1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 9px;padding-top:2px}
+.rider .who b{font-weight:800}
+.rider .who span{grid-column:1/-1;font-size:19px;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.rider .flag{width:15px;height:19px;background:var(--hue,var(--plate));clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%);flex:none}
+.rider .says{grid-area:2/1/3/-1;font-size:19px;line-height:1.28;margin-top:9px;text-wrap:pretty}
+.rider .meter{grid-area:1/2;font-variant-numeric:tabular-nums;font-weight:800;font-size:34px;line-height:1;color:#ff5138;background:#050308;border-radius:4px;padding:11px 12px 6px;min-width:3.1em;text-align:right}
+.rider #auto{grid-area:3/1/4/-1;justify-self:start}
+.plain.small{font-size:17px;min-height:44px;padding:8px 0}
+.hint{position:fixed;left:calc(var(--side) + 198px);bottom:max(21px,env(safe-area-inset-bottom));width:max-content;max-width:min(23rem,calc(50vw - 320px));font-weight:700;font-size:clamp(18px,1.6vw,21px);line-height:1.25;text-wrap:pretty;padding:10px 16px 8px;background:rgb(11 7 20/.9);border-radius:5px}
+.hint:empty{display:none}
+/* The taxi has a meter of its own on the dashboard. */
+.inside .rider .meter{display:none}
+/* Where you have stopped: play what is here, or let the next passenger in and carry on. */
+.here{position:fixed;left:calc(var(--side) + 198px);right:calc(clamp(19rem,27vw,23rem) + 32px);bottom:max(30px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px;animation:in2 .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}.here>*{pointer-events:auto}
+@media (min-width:1360px){.here{left:20vw;right:20vw}}
+.back:active{transform:translate(-50%,2px)}
+.go{display:flex;align-items:center;justify-content:center;gap:14px}
+.onward{min-height:56px;padding:8px 14px 7px;border-radius:5px;background:rgb(11 7 20/.9);text-align:left;text-decoration:none;line-height:1.15;white-space:nowrap}
+.onward u{text-decoration-color:var(--plate);text-decoration-thickness:3px;text-underline-offset:5px}
+.onward small{display:block;font-weight:600;font-size:16px;color:var(--soft);margin-top:8px}
+.rider .who span:empty{display:none}
+.go small{font-weight:700;font-size:16px;line-height:1.1;text-align:left;border-left:2px solid var(--ink);padding-left:14px}
+.toast{position:fixed;left:calc(var(--side) + clamp(118px,11vw,160px));top:max(16px,calc(env(safe-area-inset-top) + 2px));transform:translateX(-12px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - var(--side) - 560px);padding:10px 16px 7px;background:rgb(11 7 20/.9);border-radius:5px;font-weight:800;font-size:clamp(21px,2vw,30px);line-height:1.1;color:var(--plate);transition:opacity .25s,transform .25s;z-index:5;text-wrap:balance}
+.toast.on{opacity:1;transform:none}
+.talk{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.talk b{position:absolute;left:0;top:0;font-weight:700;font-size:17px;line-height:1;padding:7px 9px 4px;background:var(--white);color:var(--ink);border-radius:4px;white-space:nowrap;will-change:transform}
+/* Where the thumb is resting: the ring is the taxi's wheel. */
+.thumb{position:fixed;left:-66px;top:-66px;width:132px;height:132px;border:3px solid rgb(255 255 255/.5);border-radius:50%;opacity:0;pointer-events:none;transition:opacity .15s}
+.thumb.on{opacity:1}
+.thumb i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgb(255 194 26/.92)}
+.thumb.brake i{background:#ff5138}
 
-/* Blue enamel street signs over each place */
+/* The map: the same city from high up. Blue enamel signs name the places. */
+.onmap,.back{position:fixed;left:50%;transform:translateX(-50%)}
+.onmap{top:max(22px,env(safe-area-inset-top));font-weight:700;font-size:clamp(19px,2vw,26px);text-shadow:0 1px 3px var(--night),0 0 14px var(--night);width:max-content;max-width:calc(100vw - 330px);text-align:center;line-height:1.15}
+.back{bottom:max(30px,env(safe-area-inset-bottom))}
+body:not([data-mode=map]) :is(.onmap,.back),body[data-mode=map] :is(.mini,.rider,.hint,.here,.seat){display:none}
 .signs{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.sign{position:absolute;left:0;top:0;pointer-events:auto;background:var(--enamel);border:2px solid var(--white);outline:3px solid var(--enamel);border-radius:4px;padding:7px 11px 4px;min-height:44px;font-weight:800;font-size:20px;line-height:1.05;text-align:center;white-space:nowrap;will-change:transform}
-.sign:hover{background:var(--white);color:var(--enamel)}
+body:not([data-mode=map]) .signs{visibility:hidden}.signs{transition:opacity .25s}.signs:not(.up){opacity:0}
+.sign{position:absolute;left:0;top:0;pointer-events:auto;background:var(--enamel);border:2px solid var(--white);outline:3px solid var(--enamel);border-radius:4px;padding:8px 12px 5px;min-height:44px;font-weight:800;font-size:21px;line-height:1.05;text-align:center;white-space:nowrap;will-change:transform}
+.sign::after{content:"";position:absolute;left:50%;top:calc(100% + 5px);width:4px;height:var(--stem,14px);margin-left:-2px;background:var(--white)}
+.sign small{display:block;font-weight:600;font-size:16px;margin-top:1px}
 .sign:focus-visible{outline:4px solid var(--plate);outline-offset:0}
-.sign .row{display:block;font-size:15px;margin-top:2px;color:var(--plate)}.sign:hover .row{color:inherit}
+.sign .row{display:block;font-size:15px;margin-top:2px;color:var(--plate)}
 .sign .st{margin:0 1px;vertical-align:0}
-.sign.far{font-size:16px;padding:10px 10px 7px}.sign.far .row{display:none}
-.sign .way{display:none}.sign.far .way{display:inline-block;margin-right:6px;width:.7em;height:.8em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-.sign.here{visibility:hidden}
-body[data-mode=title] .sign.far{visibility:hidden}
+.sign.you{background:var(--plate);color:var(--ink);border-color:var(--ink);outline-color:var(--plate);pointer-events:none;font-size:18px;padding:6px 9px 3px;min-height:0}.sign.you::after{background:var(--plate)}
 
 /* Menus */
 dialog{border:0;color:inherit;background:var(--panel);padding:clamp(18px,3vw,36px);width:min(1080px,100vw);max-width:none;max-height:100dvh;margin:auto;overflow:auto;overscroll-behavior:contain;border-radius:6px}
 dialog::backdrop{background:rgb(6 3 12/.72)}
-.flat dialog{display:block;position:static;margin:0 auto}
-.flat .title{position:static;pointer-events:auto}
+.flat dialog{display:block;position:relative;margin:0 auto;height:auto;max-height:none;min-height:0;width:min(1080px,100vw)}
+.flat .poster img{position:absolute;height:74vh}
+.flat .title{position:relative;left:auto;right:auto;bottom:auto;width:auto;margin:48vh 0 0;padding:22vh max(24px,calc(50vw - 504px)) 34px;text-align:left;background:linear-gradient(rgb(11 7 20/0),rgb(11 7 20/.9) 44%,var(--night) 66%)}
+.flat .title::before{display:none}.flat .title .by a{margin:0}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
 h2{font-weight:800;font-size:clamp(38px,6vw,64px);line-height:.95;letter-spacing:-.02em}
 h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
 .games{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .games a{display:block;text-decoration:none;height:100%}
 .games img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
-.games a:hover img{outline-color:var(--plate)}
 .games b{display:block;font-weight:800;font-size:26px;line-height:1.05;margin-top:12px}
 .games .what{display:block;font-size:17px;line-height:1.3;color:var(--soft);margin-top:3px}
 .games .got{display:block;font-weight:700;color:var(--plate);margin-top:6px}
@@ -85,18 +138,28 @@ h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
 .next{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center;margin-top:20px;font-weight:700;font-size:20px;line-height:1.3}
 .also{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:14px}
 .also a,.also button{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(213 205 228/.45)}
-.also a:hover,.also button:hover{color:var(--white);text-decoration-color:var(--plate)}
-#studio{width:min(860px,100vw)}
-.garage ul{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.garage button{width:100%;height:100%;border:2px solid transparent;border-radius:5px;background:var(--lift);padding:16px 14px 12px;text-align:left}
-.garage button:hover{border-color:var(--white)}.garage button[aria-pressed=true]{border-color:var(--plate)}
-.garage button b{display:block;font-weight:800;font-size:21px;line-height:1.1;margin-top:12px}.garage button span{display:block;font-weight:700;color:var(--plate);margin-top:3px}
+/* A postcard to send */
+#card{width:min(900px,100vw)}
+#shot{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 250px);margin:0 auto;border-radius:3px}
+#card[open] #shot{animation:develop .5s ease-out}@keyframes develop{from{filter:brightness(2.6) saturate(.4)}}
+#card .do{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center;margin-top:22px}#card .do .plate{text-decoration:none}
+body:not([data-mode=drive]) #snap{display:none}
+/* The studio opens beside the taxi, so what you buy shows on it straight away. */
+.sheet{margin:0 0 0 auto;width:min(480px,100vw);height:100dvh;border-radius:0;padding:24px 26px}
+.sheet::backdrop{background:none}
+.sheet h2{font-size:44px}
+.keys{margin-top:14px;font-size:16px;color:var(--soft);max-width:70ch}
+@media (pointer:coarse){.keys{display:none}}
+.garage ul{display:grid;gap:10px;margin-top:14px}
+.garage button{width:100%;height:100%;border:2px solid transparent;border-radius:5px;background:var(--lift);padding:12px;text-align:left;display:grid;grid-template-columns:112px 1fr;column-gap:14px;align-items:center}
+.garage button[aria-pressed=true]{border-color:var(--plate)}
+.garage button b{display:block;font-weight:800;font-size:21px;line-height:1.1;align-self:end}.garage button span{display:block;font-weight:700;color:var(--plate);align-self:start}
 .garage button.poor span{color:var(--soft)}
-.ic{display:block;height:44px;width:100%;background:0 50%/auto 44px no-repeat}
+.ic{display:block;grid-row:span 2;height:44px;width:100%;background:0 50%/auto 44px no-repeat}
 .ic.lights{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 44'%3E%3Cpath d='M2 6q53 46 106 0' fill='none' stroke='%23d5cde4' stroke-width='2'/%3E%3Cg%3E%3Ccircle cx='17' cy='21' r='6' fill='%23ff4d67'/%3E%3Ccircle cx='42' cy='31' r='6' fill='%23ffc21a'/%3E%3Ccircle cx='68' cy='31' r='6' fill='%2322c583'/%3E%3Ccircle cx='93' cy='21' r='6' fill='%234f8dff'/%3E%3C/g%3E%3C/svg%3E")}
 .ic.kite{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 44'%3E%3Cpath d='M22 23Q60 50 106 34' fill='none' stroke='%23d5cde4' stroke-width='2'/%3E%3Cpath d='M22 1 43 19 22 23Z' fill='%23ffc21a'/%3E%3Cpath d='M22 1 1 19 22 23Z' fill='%23ff4d67'/%3E%3Cpath d='M1 19 22 23V42Z' fill='%23ffc21a'/%3E%3Cpath d='M43 19 22 23V42Z' fill='%23ff4d67'/%3E%3C/svg%3E")}
 .ic.gold{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 44'%3E%3Cpath d='M3 34v-9q0-4 8-5l14-3L36 6q2-3 6-3h26q4 0 7 3l10 11 16 3q6 2 6 7v7z' fill='%23e2920c'/%3E%3Cpath d='M32 17 40 8h13v9zM57 8h11l9 9H57z' fill='%23150e24'/%3E%3Ccircle cx='26' cy='34' r='9' fill='%230b0714' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='85' cy='34' r='9' fill='%230b0714' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E")}
-.about{margin-top:28px;max-width:62ch}.about p+p{margin-top:10px}
+.about{margin-top:28px;max-width:62ch}.about p+p{margin-top:10px}.about p+h3{margin-top:22px}
 .about a{font-weight:700;text-decoration-color:var(--plate);text-decoration-thickness:2px;text-underline-offset:4px}
 
 /* A game, full screen */
@@ -105,13 +168,49 @@ h3{font-weight:800;font-size:26px;line-height:1.1;margin-bottom:6px}
 .frame .square{position:absolute;right:16px;top:16px;z-index:2}
 .wait{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:clamp(44px,9vw,110px);line-height:.9;text-align:center;color:var(--plate)}
 
+/* Hover belongs to a mouse. On a phone it would stay behind after a tap. */
+@media (hover:hover){
+  .plate:hover{background:var(--white);box-shadow:0 0 0 3px var(--white)}.plain:hover{color:var(--plate)}.square:hover{background:var(--white);color:var(--night)}.mini:hover{outline-color:var(--plate)}
+  .sign:hover{background:var(--white);color:var(--enamel)}.sign:hover .row{color:inherit}.sign.you:hover{background:var(--plate);color:var(--ink)}
+  .games a:hover img{outline-color:var(--plate)}.also :is(a,button):hover{color:var(--white);text-decoration-color:var(--plate)}.garage button:not([aria-pressed=true]):hover{border-color:var(--white)}
+}
 @media (max-width:760px){
   .games{grid-template-columns:1fr 1fr;gap:20px 14px}.games img{aspect-ratio:1}.games b{font-size:23px}.games .what{font-size:16px}
-  .garage ul{grid-template-columns:1fr;gap:10px}.garage button{display:grid;grid-template-columns:112px 1fr;column-gap:14px;align-items:center;padding:12px}.garage button b{margin:0;align-self:end}.garage button span{align-self:start}.ic{grid-row:span 2}
   dialog{border-radius:0;min-height:100dvh}
+  .sheet{margin:auto 0 0;width:100vw;min-height:0;height:auto;max-height:64dvh;border-radius:8px 8px 0 0;padding:18px 20px max(20px,env(safe-area-inset-bottom))}
   .corner{gap:9px}.corner .plate{font-size:18px;padding-inline:10px}
-  .sign{font-size:17px;padding-inline:9px}.sign.far{font-size:15px}
+  #card{margin:auto 0 0;min-height:0;border-radius:8px 8px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .sign{font-size:18px;padding-inline:9px}.sign small{font-size:15px}
+  .onmap{top:auto;bottom:calc(max(30px,env(safe-area-inset-bottom)) + 84px);max-width:calc(100vw - 40px)}
 }
-@media (max-width:380px){#horn{display:none}}
-@media (max-height:480px){.title img{display:none}.title h1{font-size:clamp(48px,20vh,96px)}.toast{top:14%}.go,.hint{bottom:12px}}
+/* On a phone held upright the street has the middle of the screen: the passenger is a strip under the purse, and the map sits in the corner, where a hold still drives and a tap opens it. */
+@media (max-width:760px) and (orientation:portrait){
+  .mini{width:92px;height:92px;bottom:max(22px,env(safe-area-inset-bottom));touch-action:none}
+  .rider{left:var(--side);right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 70px);bottom:auto;width:auto;padding:9px 9px 7px 13px;gap:0 12px}
+  .rider .who{display:flex;flex-wrap:wrap;gap:0 9px;font-size:19px}.rider .who span{font-size:19px}.rider .says{grid-area:2/1;font-size:17px;line-height:1.24;margin:0;padding:2px 0 3px}
+  .rider .meter{grid-area:1/2/3/3;font-size:27px;padding:9px 9px 4px;min-width:2.7em}
+  .rider #auto{grid-area:2/1;margin:0;padding:7px 0}
+  .rider.told .says,.rider:not(.told) #auto{display:none}
+  .hint{left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 112px)}
+  .toast{left:0;right:0;top:24%;margin-inline:auto;max-width:calc(100vw - 32px);text-align:center;font-size:clamp(23px,6.4vw,36px);transform:translateY(-12px)}
+  .here{left:calc(var(--side) + 112px);right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}
+  .go{white-space:normal;padding-inline:10px}.onward{text-align:center;white-space:normal}
+  /* From the driver's seat the mirror needs the top of the screen. */
+  .inside .rider{top:auto;left:calc(var(--side) + 108px);bottom:max(22px,env(safe-area-inset-bottom))}.inside .rider.bye{left:var(--side);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 148px)}.inside .rider .says{grid-area:2/1/3/-1}
+  .inside .hint{left:calc(var(--side) + 108px);right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;text-align:left}
+  /* The words on the wheel button go once they have been read for three rides. */
+  body:not(.fresh) .seat{width:44px}body:not(.fresh) .seat span,.fresh #snap{display:none}.fresh .seat{width:auto}
+}
+@media (max-width:1120px) and (min-width:761px){.mini{width:136px;height:136px}.here{left:calc(var(--side) + 156px)}.go small{display:none}.hint{left:50%;bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center}}
+@media (max-height:500px) and (orientation:landscape){
+  .title{bottom:max(12px,env(safe-area-inset-bottom));right:max(24px,env(safe-area-inset-right));width:22.8rem}.title .lead{font-size:20px}.title .do{margin-top:10px;gap:8px 14px}.title .by{margin-top:8px;font-size:15px;text-wrap:wrap}.title .by a{display:inline;font-size:15px;padding:6px 0}.plate.big{font-size:21px}#drive{min-width:8.2em}.title .plain{font-size:18px}
+  .mini{width:104px;height:104px;bottom:14px}
+  .rider{top:calc(max(16px,env(safe-area-inset-top)) + 58px);bottom:auto;width:15.6rem;padding:9px 9px 7px 13px;gap:0 10px}.rider .who{font-size:19px;gap:1px 8px}.rider .who span{font-size:17px}.rider .meter{font-size:25px;padding:9px 8px 4px;min-width:2.6em}.rider .says{font-size:17px;line-height:1.24;margin-top:5px}.rider.told .says,.rider:not(.told) #auto{display:none}
+  #card[open]{display:grid;grid-template:auto 1fr/1fr auto;gap:0 24px;min-height:100dvh;border-radius:0;width:100vw}#card .bar{grid-area:1/2;align-items:start}#card h2{width:min-content}#shot{grid-area:1/1/3;align-self:center;max-height:calc(100dvh - 36px)}#card .do{grid-area:2/2;flex-direction:column;align-self:end;margin:0}
+  .toast{left:calc(var(--side) + 86px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 474px);padding:8px 14px 6px;font-size:20px}.here{bottom:14px;left:calc(var(--side) + 122px);right:max(16px,env(safe-area-inset-right));flex-wrap:nowrap;gap:6px 14px}.go small{display:none}.hint{top:max(14px,env(safe-area-inset-top));bottom:auto;left:calc(var(--side) + 86px);right:calc(var(--side) + 192px);transform:none;margin:0 auto;width:fit-content;max-width:none;font-size:17px;padding:8px 14px 6px}
+}
+/* Wider sideways phones show more of the street, so the words keep clear of the road sign beside them. */
+@media (max-height:500px) and (orientation:landscape) and (min-width:761px){.title{width:20.6rem}}
+/* On the smallest phones the camera button and the picture on the seat's button make room for the money. */
+@media (max-width:345px){#snap,.fresh .seat svg,.fresh.inside .seat svg+svg{display:none}.fresh .seat{padding-inline:7px}.fresh .seat span{padding-right:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
